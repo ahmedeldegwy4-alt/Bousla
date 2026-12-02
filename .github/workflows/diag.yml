@@ -1,11 +1,16 @@
 name: Diag stream
 on: workflow_dispatch
+permissions: { contents: write }
 jobs:
   d:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - run: |
-          set +e
-          curl -s "https://api.github.com/repos/abodehq/Athan-MP3/git/trees/HEAD?recursive=1" | python3 -c "import sys,json;[print('F>>',t['path'],t.get('size')) for t in json.load(sys.stdin).get('tree',[])]"
-          curl -sG -m 20 "https://archive.org/advancedsearch.php" --data-urlencode 'q=(أذان OR اذان) AND (جازي OR "النداء الأخير" OR "النداء الاخير")' --data-urlencode "fl[]=identifier" --data-urlencode "fl[]=title" --data-urlencode "rows=20" --data-urlencode "output=json" | python3 -c "import sys,json;[print('G>>',d['identifier'],'|',str(d.get('title'))[:80]) for d in json.load(sys.stdin)['response']['docs']]"
-          curl -sG -m 20 "https://archive.org/advancedsearch.php" --data-urlencode 'q=(أذان OR اذان OR adhan OR azan) AND (العفاسي OR مشاري OR alafasy OR mishary)' --data-urlencode "fl[]=identifier" --data-urlencode "fl[]=title" --data-urlencode "rows=20" --data-urlencode "output=json" | python3 -c "import sys,json;[print('M>>',d['identifier'],'|',str(d.get('title'))[:80]) for d in json.load(sys.stdin)['response']['docs']]"
+          sudo apt-get install -y -qq ffmpeg >/dev/null
+          curl -sL "https://raw.githubusercontent.com/abodehq/Athan-MP3/master/Sounds/Athan%20Mishary%20Alafasi.mp3" -o in.mp3 || curl -sL "https://raw.githubusercontent.com/abodehq/Athan-MP3/main/Sounds/Athan%20Mishary%20Alafasi.mp3" -o in.mp3
+          ls -la in.mp3; ffprobe -v error -show_entries format=duration,bit_rate -of default=nw=1 in.mp3
+          ffmpeg -v error -y -i in.mp3 -ac 1 -ar 22050 -b:a 64k docs/adhan/alafasy.mp3
+          ls -la docs/adhan/
+          git config user.name Amado; git config user.email ahmedeldegwy4-alt@users.noreply.github.com
+          git add docs/adhan/alafasy.mp3; git commit -qm "Adhan: Mishary Alafasy audio"; git push -q
