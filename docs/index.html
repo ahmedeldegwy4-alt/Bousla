@@ -1039,19 +1039,42 @@ function ptCalc(date,lat,lon,method,asrFactor){
 const PRAYERS=[['fajr','الفجر'],['sunrise','الشروق'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']];
 function ptCfg(){return Object.assign({method:'egypt',asr:1},settings.pt||{});}
 const fmtT=d=>{let h=d.getHours(),m=d.getMinutes(),pm=h>=12;h=h%12||12;return AR(h)+':'+AR(String(m).padStart(2,'0'))+(pm?' م':' ص');};
-function ptToday(){if(!qbLoc)return null;const c=ptCfg();return ptCalc(new Date(),qbLoc[0],qbLoc[1],c.method,c.asr);}
+/* ===== الموقع: تلقائي أو مثبّت ===== */
+const CITIES=[['القاهرة',30.0444,31.2357],['الجيزة',30.0131,31.2089],['الإسكندرية',31.2001,29.9187],['القليوبية (بنها)',30.4659,31.1848],['الشرقية (الزقازيق)',30.5877,31.502],['الدقهلية (المنصورة)',31.0409,31.3785],['الغربية (طنطا)',30.7865,31.0004],['المنوفية (شبين الكوم)',30.5541,31.0109],['كفر الشيخ',31.1107,30.9388],['البحيرة (دمنهور)',31.0341,30.4682],['دمياط',31.4165,31.8133],['بورسعيد',31.2653,32.3019],['الإسماعيلية',30.5965,32.2715],['السويس',29.9668,32.5498],['الفيوم',29.3084,30.8428],['بني سويف',29.0661,31.0994],['المنيا',28.1099,30.7503],['أسيوط',27.1783,31.1859],['سوهاج',26.5591,31.6957],['قنا',26.1551,32.716],['الأقصر',25.6872,32.6396],['أسوان',24.0889,32.8998],['الغردقة',27.2579,33.8116],['شرم الشيخ',27.9158,34.33],['مرسى مطروح',31.3543,27.2373],['العريش',31.1316,33.7984],['مكة المكرمة',21.4225,39.8262],['المدينة المنورة',24.4672,39.6111],['الرياض',24.7136,46.6753],['جدة',21.4858,39.1925],['الكويت',29.3759,47.9774],['دبي',25.2048,55.2708],['الدوحة',25.2854,51.531],['عمّان',31.9454,35.9284]];
+function locCfg(){return Object.assign({mode:'auto'},settings.loc||{});}
+function ptLoc(){const l=locCfg();if(l.mode==='fixed'&&isFinite(l.lat))return [l.lat,l.lon];if(!qbLoc)return null;
+  // auto: keep the last used point unless we really moved (>3 km) — GPS jitter no longer shifts the adhan
+  const u=l.used;if(u&&kmBetween(u[0],u[1],qbLoc[0],qbLoc[1])<3)return u;
+  settings.loc=Object.assign(l,{used:[qbLoc[0],qbLoc[1]]});mark('settings');return qbLoc;}
+function kmBetween(a,b,c,d){const R=6371,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
+function locName(lat,lon,cb){const key='geo:'+lat.toFixed(2)+','+lon.toFixed(2);try{const v=localStorage.getItem(key);if(v){cb(v);return;}}catch(e){}
+  fetch('https://nominatim.openstreetmap.org/reverse?format=json&zoom=12&accept-language=ar&lat='+lat+'&lon='+lon).then(r=>r.json()).then(j=>{const a=j.address||{};
+    const n=[a.suburb||a.city_district||a.town||a.village||a.city||'',a.state||a.city||''].filter((x,i,arr)=>x&&arr.indexOf(x)===i).join('، ')||j.display_name||'';
+    if(n){try{localStorage.setItem(key,n);}catch(e){}cb(n);}}).catch(()=>{});}
+function locCard(){
+  const l=locCfg(),p=ptLoc();
+  let nm=l.mode==='fixed'?(l.name||'موقع مثبّت'):'';
+  let h='<div class="card"><div class="hs"><b>📍 المنطقة</b><span class="muted">'+(l.mode==='fixed'?'📌 مثبّتة':'🛰 تلقائي')+'</span></div><div id="locName" style="font-size:18px;margin:6px 0">'+(nm?esc(nm):(p?'جارٍ معرفة المنطقة…':'لسه الموقع ما اتحددش — شغّل الـ GPS'))+'</div>'+
+    (p?'<div class="muted">'+AR(p[0].toFixed(3))+'، '+AR(p[1].toFixed(3))+'</div>':'')+
+    '<div class="chips big"><span class="chip'+(l.mode==='auto'?' on':'')+'" data-locm="auto">🛰 تلقائي من الـ GPS</span>'+(qbLoc?'<span class="chip'+(l.mode==='fixed'&&!l.city?' on':'')+'" data-locm="here">📌 ثبّت مكاني الحالي</span>':'')+'</div>'+
+    '<label class="f">أو اختار مدينة ثابتة</label><select id="locCity"><option value="">—</option>'+CITIES.map((c,i)=>'<option value="'+i+'"'+(l.city===c[0]?' selected':'')+'>'+c[0]+'</option>').join('')+'</select>'+
+    '<div class="muted">التلقائي بيغيّر المواقيت لو اتنقلت أكتر من ٣ كيلو. المثبّت مش بيتغيّر خالص — مناسب لو الأذان بيتلخبط.</div></div>';
+  if(p&&!nm)setTimeout(()=>locName(p[0],p[1],n=>{const e=document.getElementById('locName');if(e)e.textContent=n;if(locCfg().mode==='fixed'&&!locCfg().name){settings.loc.name=n;mark('settings');}}),50);
+  return h;
+}
+function ptToday(){const L=ptLoc();if(!L)return null;const c=ptCfg();return ptCalc(new Date(),L[0],L[1],c.method,c.asr);}
 function ptNext(){
   if(!qbLoc)return null;const c=ptCfg(),now=new Date();
-  const t=ptCalc(now,qbLoc[0],qbLoc[1],c.method,c.asr);
+  const L=ptLoc();const t=ptCalc(now,L[0],L[1],c.method,c.asr);
   for(const [k,n] of PRAYERS){if(k==='sunrise')continue;if(t[k]&&t[k]>now)return {k,n,at:t[k]};}
-  const tm=new Date(now);tm.setDate(tm.getDate()+1);const t2=ptCalc(tm,qbLoc[0],qbLoc[1],c.method,c.asr);return {k:'fajr',n:'الفجر',at:t2.fajr};
+  const tm=new Date(now);tm.setDate(tm.getDate()+1);const t2=ptCalc(tm,L[0],L[1],c.method,c.asr);return {k:'fajr',n:'الفجر',at:t2.fajr};
 }
 function renderPrayerTimes(){
   const el=document.getElementById('ptBox');if(!el)return;
-  if(!qbLoc){el.innerHTML='<div class="card muted">مواقيت الصلاة هتظهر أول ما يتحدد موقعك.</div>';return;}
+  if(!ptLoc()){el.innerHTML=locCard()+'<div class="card muted">مواقيت الصلاة هتظهر أول ما يتحدد موقعك، أو اختار مدينة.</div>';return;}
   const t=ptToday(),nx=ptNext(),c=ptCfg(),now=new Date();
   const left=Math.max(0,Math.round((nx.at-now)/60000)),hh=Math.floor(left/60),mm=left%60;
-  let h='<h2>مواقيت الصلاة</h2><div class="card due"><div class="hs"><span>الصلاة الجاية</span><b style="font-size:20px">'+nx.n+' — '+fmtT(nx.at)+'</b></div><div class="muted">باقي '+(hh?AR(hh)+' ساعة و':'')+AR(mm)+' دقيقة</div></div><div class="card">';
+  let h='<h2>مواقيت الصلاة</h2>'+locCard()+'<div class="card due"><div class="hs"><span>الصلاة الجاية</span><b style="font-size:20px">'+nx.n+' — '+fmtT(nx.at)+'</b></div><div class="muted">باقي '+(hh?AR(hh)+' ساعة و':'')+AR(mm)+' دقيقة</div></div><div class="card">';
   h+=PRAYERS.map(([k,n])=>{const d=t[k];if(!d)return '';const isNext=nx.k===k&&nx.at.toDateString()===now.toDateString();const past=d<now&&!isNext;
     return '<div class="hs" style="padding:7px 0;border-top:1px solid var(--line)'+(isNext?';color:var(--gold2);font-weight:700':past?';opacity:.55':'')+'"><span>'+(isNext?'◀ ':'')+n+'</span><span>'+fmtT(d)+'</span></div>';}).join('');
   h+='</div><details class="card"><summary class="muted">طريقة الحساب: '+PT_METHODS[c.method].n+' · العصر '+(c.asr===2?'حنفي':'جمهور')+'</summary>'+
@@ -1180,10 +1203,10 @@ const ADHAN_PR=[['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'
 function adhanCfg(){return Object.assign({on:true,pre:10,wakeFajr:0,wakeSun:false,sheikh:'refaat',prayers:{fajr:true,dhuhr:true,asr:true,maghrib:true,isha:true}},settings.adhan||{});}
 let adhanSent='';
 function syncAdhan(){
-  if(!(window.Android&&Android.setAdhan)||!qbLoc)return;
+  if(!(window.Android&&Android.setAdhan)||!ptLoc())return;const L=ptLoc();
   const c=ptCfg(),a=adhanCfg(),times=[],d=new Date();d.setHours(0,0,0,0);
   const suns=[];
-  for(let i=0;i<30;i++){const day=new Date(d);day.setDate(d.getDate()+i);const t=ptCalc(day,qbLoc[0],qbLoc[1],c.method,c.asr);
+  for(let i=0;i<30;i++){const day=new Date(d);day.setDate(d.getDate()+i);const t=ptCalc(day,L[0],L[1],c.method,c.asr);
     ADHAN_PR.forEach(([k,n])=>{if(t[k])times.push([t[k].getTime(),k,n]);});if(t.sunrise)suns.push(t.sunrise.getTime());}
   const json=JSON.stringify({on:a.on,pre:a.pre,wakeFajr:a.wakeFajr,wakeSun:a.wakeSun,sheikh:a.sheikh,prayers:a.prayers,times,suns});
   const sig=json.slice(0,300)+times.length+(times[0]||[]).join();if(sig===adhanSent)return;adhanSent=sig;
@@ -1569,6 +1592,7 @@ function show(v){if(v!=='compass')qiblaOff();rdWatch(v==='radio');curV=v;documen
 document.addEventListener('change',e=>{
   if(e.target.id==='wisH'){settings.wis=Object.assign(wisCfg(),{h:+e.target.value,m:0});mark('settings');syncNative();return;}
   if(e.target.id==='mtS'){mtSurah=+e.target.value;renderMutash();window.scrollTo({top:0});return;}
+  if(e.target.id==='locCity'&&e.target.value!==''){const c=CITIES[+e.target.value];settings.loc={mode:'fixed',lat:c[1],lon:c[2],name:c[0],city:c[0]};mark('settings');adhanSent='';syncAdhan();renderPrayerTimes();return;}
   if(e.target.id==='mfSur'){const c=mfCfg();mfSet(MUSHAFS[c.ed].s[+e.target.value]);return;}
   if(e.target.id==='mfJuz'&&e.target.value){mfSet(+e.target.value);return;}
   if(e.target.id==='mshAuto'){localStorage.setItem('mshAuto',e.target.checked?'1':'0');return;}
@@ -1578,7 +1602,7 @@ document.addEventListener('change',e=>{
   if(e.target.id==='qSurah'||e.target.id==='qReciter'||e.target.id==='qTafsir')loadSurah(document.getElementById('qSurah').value,document.getElementById('qReciter').value,document.getElementById('qTafsir').value);
 });
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-mfed],[data-mfgo],[data-mfjump],[data-mfmark],[data-mffull],[data-mfclose],[data-rvall],[data-easy],[data-fchip],[data-step],[data-setc],#dlgX,#dlgX2,[data-msh],[data-sub],[data-tj],[data-tjclose],[data-tjread],[data-tjext],[data-rd],[data-rdst],[data-rdsleep],[data-ad],[data-wakef],[data-wakes],[data-adpre],[data-ads],[data-adp],[data-adplay],[data-hc],[data-wis],[data-bk],[data-mt],[data-mthz],[data-wtoggle],[data-wtype],[data-wday],[data-wstart],[data-wend],[data-wdel],[data-cmode],[data-qloc],[data-qlocset],[data-gap],[data-dk],[data-dkev],[data-dkoff],[data-dkph],[data-speak],[data-speaktest],[data-ttsset],[data-test],[data-zk],[data-adcat],[data-adlog],[data-adreset],[data-qmode],[data-hz],[data-hzall],[data-qplay],[data-qtaf],[data-qtdb],[data-qlog],#qPlayAll,#qPause,#qTafAll,[data-apk],[data-prove],[data-save],[data-undo],[data-close],[data-chip],[data-rchip],[data-snooze],[data-toggle],[data-etoggle],[data-skip],[data-unskip],[data-rv],[data-closerv],[data-del],[data-add],#sgClose,nav button,#resetActs,#dlgOk');
+  const t=e.target.closest('[data-locm],[data-mfed],[data-mfgo],[data-mfjump],[data-mfmark],[data-mffull],[data-mfclose],[data-rvall],[data-easy],[data-fchip],[data-step],[data-setc],#dlgX,#dlgX2,[data-msh],[data-sub],[data-tj],[data-tjclose],[data-tjread],[data-tjext],[data-rd],[data-rdst],[data-rdsleep],[data-ad],[data-wakef],[data-wakes],[data-adpre],[data-ads],[data-adp],[data-adplay],[data-hc],[data-wis],[data-bk],[data-mt],[data-mthz],[data-wtoggle],[data-wtype],[data-wday],[data-wstart],[data-wend],[data-wdel],[data-cmode],[data-qloc],[data-qlocset],[data-gap],[data-dk],[data-dkev],[data-dkoff],[data-dkph],[data-speak],[data-speaktest],[data-ttsset],[data-test],[data-zk],[data-adcat],[data-adlog],[data-adreset],[data-qmode],[data-hz],[data-hzall],[data-qplay],[data-qtaf],[data-qtdb],[data-qlog],#qPlayAll,#qPause,#qTafAll,[data-apk],[data-prove],[data-save],[data-undo],[data-close],[data-chip],[data-rchip],[data-snooze],[data-toggle],[data-etoggle],[data-skip],[data-unskip],[data-rv],[data-closerv],[data-del],[data-add],#sgClose,nav button,#resetActs,#dlgOk');
   if(!t){if(e.target.id==='dlg')closeDlg();return;}
   const D=t.dataset;
   if(D.rd==='toggle'){rdToggle();return;}
@@ -1599,6 +1623,8 @@ document.addEventListener('click',e=>{
   if(D.ad==='toggle'){settings.adhan=Object.assign(adhanCfg(),{on:!adhanCfg().on});mark('settings');adhanSent='';syncAdhan();renderAdhan();return;}
   if(D.ad==='stop'){try{Android.stopAdhan();}catch(e){}try{adPreview&&adPreview.pause();}catch(e){}return;}
   if(D.ads){settings.adhan=Object.assign(adhanCfg(),{sheikh:D.ads});mark('settings');adhanSent='';syncAdhan();renderAdhan();return;}
+  if(D.locm){const l=locCfg();if(D.locm==='auto')settings.loc={mode:'auto'};else if(qbLoc)settings.loc={mode:'fixed',lat:qbLoc[0],lon:qbLoc[1],name:'',city:''};
+    mark('settings');adhanSent='';syncAdhan();renderPrayerTimes();return;}
   if(D.wakef!==undefined){settings.adhan=Object.assign(adhanCfg(),{wakeFajr:+D.wakef});mark('settings');adhanSent='';syncAdhan();renderAdhan();return;}
   if(D.wakes!==undefined){settings.adhan=Object.assign(adhanCfg(),{wakeSun:D.wakes==='1'});mark('settings');adhanSent='';syncAdhan();renderAdhan();return;}
   if(D.adpre!==undefined){settings.adhan=Object.assign(adhanCfg(),{pre:+D.adpre});mark('settings');adhanSent='';syncAdhan();renderAdhan();return;}
