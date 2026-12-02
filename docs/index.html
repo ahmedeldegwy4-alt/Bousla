@@ -1200,7 +1200,7 @@ let rdNm='';function rdWatch(on){clearInterval(rdTimer);if(on)rdTimer=setInterva
 /* ---------- تبويب الصلاة: الأذان والتقويم الهجري ---------- */
 const SHEIKHS=[['refaat','الشيخ محمد رفعت'],['abdulbasit','الشيخ عبد الباسط عبد الصمد'],['minshawi','الشيخ محمد صديق المنشاوي'],['alafasy','الشيخ مشاري راشد العفاسي']];
 const ADHAN_PR=[['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']];
-function adhanCfg(){return Object.assign({on:true,pre:10,wakeFajr:0,wakeSun:false,sheikh:'refaat',prayers:{fajr:true,dhuhr:true,asr:true,maghrib:true,isha:true}},settings.adhan||{});}
+function adhanCfg(){return Object.assign({on:true,fajrSpecial:true,pre:10,wakeFajr:0,wakeSun:false,sheikh:'refaat',prayers:{fajr:true,dhuhr:true,asr:true,maghrib:true,isha:true}},settings.adhan||{});}
 let adhanSent='';
 function syncAdhan(){
   if(!(window.Android&&Android.setAdhan)||!ptLoc())return;const L=ptLoc();
@@ -1208,7 +1208,7 @@ function syncAdhan(){
   const suns=[];
   for(let i=0;i<30;i++){const day=new Date(d);day.setDate(d.getDate()+i);const t=ptCalc(day,L[0],L[1],c.method,c.asr);
     ADHAN_PR.forEach(([k,n])=>{if(t[k])times.push([t[k].getTime(),k,n]);});if(t.sunrise)suns.push(t.sunrise.getTime());}
-  const json=JSON.stringify({on:a.on,pre:a.pre,wakeFajr:a.wakeFajr,wakeSun:a.wakeSun,sheikh:a.sheikh,prayers:a.prayers,times,suns});
+  const json=JSON.stringify({on:a.on,fajrSpecial:a.fajrSpecial,pre:a.pre,wakeFajr:a.wakeFajr,wakeSun:a.wakeSun,sheikh:a.sheikh,prayers:a.prayers,times,suns});
   const sig=json.slice(0,300)+times.length+(times[0]||[]).join();if(sig===adhanSent)return;adhanSent=sig;
   try{Android.setAdhan(json);}catch(e){}
 }
@@ -1216,6 +1216,7 @@ function renderAdhan(){
   const el=document.getElementById('adhanBox');if(!el)return;const a=adhanCfg();
   let h='<h2>تنبيه الأذان</h2><div class="card"><div class="hs"><b>🔊 الأذان في المواعيد</b><span class="chip'+(a.on?' on':'')+'" data-ad="toggle">'+(a.on?'✓ شغّال':'مقفول')+'</span></div>';
   if(window.Android&&!Android.setAdhan)h+='<div class="due card" style="margin-top:8px">نزّل آخر نسخة من التطبيق عشان الأذان يشتغل.<div class="prow"><button class="gold" data-apk>تنزيل التحديث</button></div></div>';
+  h+='<div style="margin-top:8px"><b>🌙 أذان الفجر</b><div class="muted">أذان خاص للفجر فيه «الصلاة خير من النوم» (الشيخ مالك شيبة).</div><div class="chips big"><span class="chip'+(a.fajrSpecial?' on':'')+'" data-adfj="1">✓ أذان الفجر الخاص</span><span class="chip'+(!a.fajrSpecial?' on':'')+'" data-adfj="0">نفس المؤذّن</span><span class="chip" data-adtry="fajr">▶ اسمعه</span></div></div>';
   h+='<label class="f">المؤذّن</label>'+SHEIKHS.map(([k,n])=>'<div class="hs" style="padding:6px 0;border-top:1px solid var(--line)"><span class="chip'+(a.sheikh===k?' on':'')+'" data-ads="'+k+'">'+(a.sheikh===k?'✓ ':'')+n+'</span><button class="ghost" data-adplay="'+k+'">▶ اسمع</button></div>').join('')+
     '<label class="f">الصلوات</label><div class="chips">'+ADHAN_PR.map(([k,n])=>'<span class="chip'+(a.prayers[k]!==false?' on':'')+'" data-adp="'+k+'">'+n+'</span>').join('')+'</div>'+
     '<div class="prow"><button class="ghost" data-ad="stop">⏹ إيقاف الصوت</button></div>'+
@@ -1602,7 +1603,7 @@ document.addEventListener('change',e=>{
   if(e.target.id==='qSurah'||e.target.id==='qReciter'||e.target.id==='qTafsir')loadSurah(document.getElementById('qSurah').value,document.getElementById('qReciter').value,document.getElementById('qTafsir').value);
 });
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-locm],[data-mfed],[data-mfgo],[data-mfjump],[data-mfmark],[data-mffull],[data-mfclose],[data-rvall],[data-easy],[data-fchip],[data-step],[data-setc],#dlgX,#dlgX2,[data-msh],[data-sub],[data-tj],[data-tjclose],[data-tjread],[data-tjext],[data-rd],[data-rdst],[data-rdsleep],[data-ad],[data-wakef],[data-wakes],[data-adpre],[data-ads],[data-adp],[data-adplay],[data-hc],[data-wis],[data-bk],[data-mt],[data-mthz],[data-wtoggle],[data-wtype],[data-wday],[data-wstart],[data-wend],[data-wdel],[data-cmode],[data-qloc],[data-qlocset],[data-gap],[data-dk],[data-dkev],[data-dkoff],[data-dkph],[data-speak],[data-speaktest],[data-ttsset],[data-test],[data-zk],[data-adcat],[data-adlog],[data-adreset],[data-qmode],[data-hz],[data-hzall],[data-qplay],[data-qtaf],[data-qtdb],[data-qlog],#qPlayAll,#qPause,#qTafAll,[data-apk],[data-prove],[data-save],[data-undo],[data-close],[data-chip],[data-rchip],[data-snooze],[data-toggle],[data-etoggle],[data-skip],[data-unskip],[data-rv],[data-closerv],[data-del],[data-add],#sgClose,nav button,#resetActs,#dlgOk');
+  const t=e.target.closest('[data-adfj],[data-adtry],[data-locm],[data-mfed],[data-mfgo],[data-mfjump],[data-mfmark],[data-mffull],[data-mfclose],[data-rvall],[data-easy],[data-fchip],[data-step],[data-setc],#dlgX,#dlgX2,[data-msh],[data-sub],[data-tj],[data-tjclose],[data-tjread],[data-tjext],[data-rd],[data-rdst],[data-rdsleep],[data-ad],[data-wakef],[data-wakes],[data-adpre],[data-ads],[data-adp],[data-adplay],[data-hc],[data-wis],[data-bk],[data-mt],[data-mthz],[data-wtoggle],[data-wtype],[data-wday],[data-wstart],[data-wend],[data-wdel],[data-cmode],[data-qloc],[data-qlocset],[data-gap],[data-dk],[data-dkev],[data-dkoff],[data-dkph],[data-speak],[data-speaktest],[data-ttsset],[data-test],[data-zk],[data-adcat],[data-adlog],[data-adreset],[data-qmode],[data-hz],[data-hzall],[data-qplay],[data-qtaf],[data-qtdb],[data-qlog],#qPlayAll,#qPause,#qTafAll,[data-apk],[data-prove],[data-save],[data-undo],[data-close],[data-chip],[data-rchip],[data-snooze],[data-toggle],[data-etoggle],[data-skip],[data-unskip],[data-rv],[data-closerv],[data-del],[data-add],#sgClose,nav button,#resetActs,#dlgOk');
   if(!t){if(e.target.id==='dlg')closeDlg();return;}
   const D=t.dataset;
   if(D.rd==='toggle'){rdToggle();return;}
@@ -1625,6 +1626,8 @@ document.addEventListener('click',e=>{
   if(D.ads){settings.adhan=Object.assign(adhanCfg(),{sheikh:D.ads});mark('settings');adhanSent='';syncAdhan();renderAdhan();return;}
   if(D.locm){const l=locCfg();if(D.locm==='auto')settings.loc={mode:'auto'};else if(qbLoc)settings.loc={mode:'fixed',lat:qbLoc[0],lon:qbLoc[1],name:'',city:''};
     mark('settings');adhanSent='';syncAdhan();renderPrayerTimes();return;}
+  if(D.adfj!==undefined){settings.adhan=Object.assign(adhanCfg(),{fajrSpecial:D.adfj==='1'});mark('settings');adhanSent='';syncAdhan();renderAdhan();return;}
+  if(D.adtry){if(window.Android&&Android.testAdhan){try{Android.testAdhan(D.adtry);}catch(e){}}return;}
   if(D.wakef!==undefined){settings.adhan=Object.assign(adhanCfg(),{wakeFajr:+D.wakef});mark('settings');adhanSent='';syncAdhan();renderAdhan();return;}
   if(D.wakes!==undefined){settings.adhan=Object.assign(adhanCfg(),{wakeSun:D.wakes==='1'});mark('settings');adhanSent='';syncAdhan();renderAdhan();return;}
   if(D.adpre!==undefined){settings.adhan=Object.assign(adhanCfg(),{pre:+D.adpre});mark('settings');adhanSent='';syncAdhan();renderAdhan();return;}

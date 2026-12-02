@@ -63,7 +63,7 @@ public class AlarmReceiver extends BroadcastReceiver {
             long w0 = when > 0 ? when : System.currentTimeMillis();
             if (alreadyDone(c, "adhanDone", id, w0)) return;
             setDone(c, "adhanDone", id, w0);
-            startAdhan(c, title);
+            startAdhan(c, title, id);
             mark(c);
             return;
         }
@@ -266,9 +266,15 @@ public class AlarmReceiver extends BroadcastReceiver {
         } catch (Exception e) { return false; }
     }
 
-    static void startAdhan(Context c, String prayerName) {
+    static void startAdhan(Context c, String prayerName) { startAdhan(c, prayerName, ""); }
+    static void startAdhan(Context c, String prayerName, String id) {
         String sheikh = "refaat";
-        try { sheikh = new JSONObject(Store.p(c).getString("adhan", "{}")).optString("sheikh", "refaat"); } catch (Exception ignored) {}
+        try {
+            JSONObject a = new JSONObject(Store.p(c).getString("adhan", "{}"));
+            sheikh = a.optString("sheikh", "refaat");
+            // Fajr has its own adhan with «الصلاة خير من النوم»
+            if ("fajr".equals(id) && a.optBoolean("fajrSpecial", true)) sheikh = "fajr";
+        } catch (Exception ignored) {}
         Intent s = new Intent(c, AdhanService.class);
         s.putExtra("prayer", prayerName);
         s.putExtra("sheikh", sheikh);
