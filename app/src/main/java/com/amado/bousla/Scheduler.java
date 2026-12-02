@@ -55,6 +55,8 @@ final class Scheduler {
     static final int CODE_WISDOM = 900030;
     static final int CODE_ADHAN = 900040;
     static final int CODE_PRE = 900045;
+    static final int CODE_WAKE = 900046;
+    static final int CODE_WAKE_SNOOZE = 900047;
 
     /** Next enabled prayer from the list of upcoming times the page computed. */
     /** Reminder a few minutes before each prayer («اقترب وقت الصلاة»). */
@@ -84,8 +86,46 @@ final class Scheduler {
         } catch (Exception ignored) {}
     }
 
+    /** Wake-up alarms: N minutes before Fajr, and at sunrise. */
+    static void scheduleWake(Context c) {
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        Intent i = alarmIntent(c, "wake", "", "", 0, 0, false);
+        i.putExtra("code", CODE_WAKE);
+        am.cancel(broadcast(c, CODE_WAKE, i));
+        try {
+            JSONObject a = new JSONObject(Store.p(c).getString("adhan", "{}"));
+            int before = a.optInt("wakeFajr", 0);
+            boolean sun = a.optBoolean("wakeSun", false);
+            long now = System.currentTimeMillis(), best = Long.MAX_VALUE; String bid = null, btitle = null;
+            JSONArray t = a.optJSONArray("times");
+            if (before > 0 && t != null) for (int k = 0; k < t.length(); k++) {
+                JSONArray e = t.getJSONArray(k);
+                if (!"fajr".equals(e.getString(1))) continue;
+                long at = e.getLong(0) - before * 60_000L;
+                if (at > now + 5000 && at < best) { best = at; bid = "fajr"; btitle = "⏰ منبّه قبل الفجر"; break; }
+            }
+            JSONArray su = a.optJSONArray("suns");
+            if (sun && su != null) for (int k = 0; k < su.length(); k++) {
+                long at = su.getLong(k);
+                if (at > now + 5000) { if (at < best) { best = at; bid = "sunrise"; btitle = "🌅 منبّه الشروق"; } break; }
+            }
+            if (bid == null) return;
+            i.putExtra("id", bid); i.putExtra("title", btitle); i.putExtra("when", best);
+            setAt(c, CODE_WAKE, i, best);
+        } catch (Exception ignored) {}
+    }
+
+    static void wakeSnooze(Context c, String id, String title) {
+        Intent i = alarmIntent(c, "wake", id, title, 0, 0, false);
+        i.putExtra("code", CODE_WAKE_SNOOZE);
+        long at = System.currentTimeMillis() + 10 * 60_000L;
+        i.putExtra("when", at); i.putExtra("snoozed", true);
+        setAt(c, CODE_WAKE_SNOOZE, i, at);
+    }
+
     static void scheduleAdhan(Context c) {
         schedulePre(c);
+        scheduleWake(c);
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         Intent i = alarmIntent(c, "adhan", "", "", 0, 0, false);
         i.putExtra("code", CODE_ADHAN);

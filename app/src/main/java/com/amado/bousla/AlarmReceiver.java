@@ -65,6 +65,16 @@ public class AlarmReceiver extends BroadcastReceiver {
             return;
         }
 
+        if ("wake".equals(kind)) {
+            long when = in.getLongExtra("when", 0);
+            if (!in.getBooleanExtra("snoozed", false)) Scheduler.scheduleWake(c);
+            if (when > 0 && System.currentTimeMillis() - when > 10 * 60 * 1000L) return;
+            Intent w = new Intent(c, WakeService.class).putExtra("id", id).putExtra("title", title);
+            try { if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(w); else c.startService(w); } catch (Exception ignored) {}
+            mark(c);
+            return;
+        }
+
         if ("preadhan".equals(kind)) {
             long when = in.getLongExtra("when", 0);
             Scheduler.schedulePre(c);
