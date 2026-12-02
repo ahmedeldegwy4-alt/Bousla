@@ -1,0 +1,686 @@
+[
+    {
+        "id": 1,
+        "name_ar": "الفاتحة",
+        "start_page": 1,
+        "end_page": 2
+    },
+    {
+        "id": 2,
+        "name_ar": "البقرة",
+        "start_page": 2,
+        "end_page": 41
+    },
+    {
+        "id": 3,
+        "name_ar": "آل عمران",
+        "start_page": 41,
+        "end_page": 63
+    },
+    {
+        "id": 4,
+        "name_ar": "النساء",
+        "start_page": 63,
+        "end_page": 86
+    },
+    {
+        "id": 5,
+        "name_ar": "المائدة",
+        "start_page": 86,
+        "end_page": 104
+    },
+    {
+        "id": 6,
+        "name_ar": "الأنعام",
+        "start_page": 104,
+        "end_page": 122
+    },
+    {
+        "id": 7,
+        "name_ar": "الأعراف",
+        "start_page": 122,
+        "end_page": 143
+    },
+    {
+        "id": 8,
+        "name_ar": "الأنفال",
+        "start_page": 143,
+        "end_page": 152
+    },
+    {
+        "id": 9,
+        "name_ar": "التوبة",
+        "start_page": 152,
+        "end_page": 168
+    },
+    {
+        "id": 10,
+        "name_ar": "يونس",
+        "start_page": 168,
+        "end_page": 180
+    },
+    {
+        "id": 11,
+        "name_ar": "هود",
+        "start_page": 180,
+        "end_page": 192
+    },
+    {
+        "id": 12,
+        "name_ar": "يوسف",
+        "start_page": 192,
+        "end_page": 203
+    },
+    {
+        "id": 13,
+        "name_ar": "الرعد",
+        "start_page": 203,
+        "end_page": 209
+    },
+    {
+        "id": 14,
+        "name_ar": "ابراهيم",
+        "start_page": 209,
+        "end_page": 215
+    },
+    {
+        "id": 15,
+        "name_ar": "الحجر",
+        "start_page": 215,
+        "end_page": 220
+    },
+    {
+        "id": 16,
+        "name_ar": "النحل",
+        "start_page": 220,
+        "end_page": 232
+    },
+    {
+        "id": 17,
+        "name_ar": "الإسراء",
+        "start_page": 232,
+        "end_page": 242
+    },
+    {
+        "id": 18,
+        "name_ar": "الكهف",
+        "start_page": 242,
+        "end_page": 252
+    },
+    {
+        "id": 19,
+        "name_ar": "مريم",
+        "start_page": 252,
+        "end_page": 259
+    },
+    {
+        "id": 20,
+        "name_ar": "طه",
+        "start_page": 259,
+        "end_page": 267
+    },
+    {
+        "id": 21,
+        "name_ar": "الأنبياء",
+        "start_page": 267,
+        "end_page": 275
+    },
+    {
+        "id": 22,
+        "name_ar": "الحج",
+        "start_page": 275,
+        "end_page": 283
+    },
+    {
+        "id": 23,
+        "name_ar": "المؤمنون",
+        "start_page": 283,
+        "end_page": 290
+    },
+    {
+        "id": 24,
+        "name_ar": "النور",
+        "start_page": 290,
+        "end_page": 299
+    },
+    {
+        "id": 25,
+        "name_ar": "الفرقان",
+        "start_page": 299,
+        "end_page": 305
+    },
+    {
+        "id": 26,
+        "name_ar": "الشعراء",
+        "start_page": 305,
+        "end_page": 314
+    },
+    {
+        "id": 27,
+        "name_ar": "النمل",
+        "start_page": 314,
+        "end_page": 322
+    },
+    {
+        "id": 28,
+        "name_ar": "القصص",
+        "start_page": 322,
+        "end_page": 331
+    },
+    {
+        "id": 29,
+        "name_ar": "العنكبوت",
+        "start_page": 331,
+        "end_page": 337
+    },
+    {
+        "id": 30,
+        "name_ar": "الروم",
+        "start_page": 337,
+        "end_page": 342
+    },
+    {
+        "id": 31,
+        "name_ar": "لقمان",
+        "start_page": 342,
+        "end_page": 346
+    },
+    {
+        "id": 32,
+        "name_ar": "السجدة",
+        "start_page": 346,
+        "end_page": 348
+    },
+    {
+        "id": 33,
+        "name_ar": "الأحزاب",
+        "start_page": 348,
+        "end_page": 357
+    },
+    {
+        "id": 34,
+        "name_ar": "سبإ",
+        "start_page": 357,
+        "end_page": 363
+    },
+    {
+        "id": 35,
+        "name_ar": "فاطر",
+        "start_page": 363,
+        "end_page": 368
+    },
+    {
+        "id": 36,
+        "name_ar": "يس",
+        "start_page": 368,
+        "end_page": 373
+    },
+    {
+        "id": 37,
+        "name_ar": "الصافات",
+        "start_page": 373,
+        "end_page": 379
+    },
+    {
+        "id": 38,
+        "name_ar": "ص",
+        "start_page": 379,
+        "end_page": 384
+    },
+    {
+        "id": 39,
+        "name_ar": "الزمر",
+        "start_page": 384,
+        "end_page": 391
+    },
+    {
+        "id": 40,
+        "name_ar": "غافر",
+        "start_page": 391,
+        "end_page": 399
+    },
+    {
+        "id": 41,
+        "name_ar": "فصلت",
+        "start_page": 399,
+        "end_page": 404
+    },
+    {
+        "id": 42,
+        "name_ar": "الشورى",
+        "start_page": 404,
+        "end_page": 410
+    },
+    {
+        "id": 43,
+        "name_ar": "الزخرف",
+        "start_page": 410,
+        "end_page": 416
+    },
+    {
+        "id": 44,
+        "name_ar": "الدخان",
+        "start_page": 416,
+        "end_page": 418
+    },
+    {
+        "id": 45,
+        "name_ar": "الجاثية",
+        "start_page": 418,
+        "end_page": 421
+    },
+    {
+        "id": 46,
+        "name_ar": "الأحقاف",
+        "start_page": 421,
+        "end_page": 426
+    },
+    {
+        "id": 47,
+        "name_ar": "محمد",
+        "start_page": 426,
+        "end_page": 429
+    },
+    {
+        "id": 48,
+        "name_ar": "الفتح",
+        "start_page": 429,
+        "end_page": 433
+    },
+    {
+        "id": 49,
+        "name_ar": "الحجرات",
+        "start_page": 433,
+        "end_page": 436
+    },
+    {
+        "id": 50,
+        "name_ar": "ق",
+        "start_page": 436,
+        "end_page": 438
+    },
+    {
+        "id": 51,
+        "name_ar": "الذاريات",
+        "start_page": 438,
+        "end_page": 441
+    },
+    {
+        "id": 52,
+        "name_ar": "الطور",
+        "start_page": 441,
+        "end_page": 443
+    },
+    {
+        "id": 53,
+        "name_ar": "النجم",
+        "start_page": 443,
+        "end_page": 446
+    },
+    {
+        "id": 54,
+        "name_ar": "القمر",
+        "start_page": 446,
+        "end_page": 448
+    },
+    {
+        "id": 55,
+        "name_ar": "الرحمن",
+        "start_page": 448,
+        "end_page": 451
+    },
+    {
+        "id": 56,
+        "name_ar": "الواقعة",
+        "start_page": 451,
+        "end_page": 454
+    },
+    {
+        "id": 57,
+        "name_ar": "الحديد",
+        "start_page": 454,
+        "end_page": 458
+    },
+    {
+        "id": 58,
+        "name_ar": "المجادلة",
+        "start_page": 458,
+        "end_page": 461
+    },
+    {
+        "id": 59,
+        "name_ar": "الحشر",
+        "start_page": 461,
+        "end_page": 464
+    },
+    {
+        "id": 60,
+        "name_ar": "الممتحنة",
+        "start_page": 464,
+        "end_page": 467
+    },
+    {
+        "id": 61,
+        "name_ar": "الصف",
+        "start_page": 467,
+        "end_page": 468
+    },
+    {
+        "id": 62,
+        "name_ar": "الجمعة",
+        "start_page": 468,
+        "end_page": 469
+    },
+    {
+        "id": 63,
+        "name_ar": "المنافقون",
+        "start_page": 469,
+        "end_page": 471
+    },
+    {
+        "id": 64,
+        "name_ar": "التغابن",
+        "start_page": 471,
+        "end_page": 473
+    },
+    {
+        "id": 65,
+        "name_ar": "الطلاق",
+        "start_page": 473,
+        "end_page": 475
+    },
+    {
+        "id": 66,
+        "name_ar": "التحريم",
+        "start_page": 475,
+        "end_page": 477
+    },
+    {
+        "id": 67,
+        "name_ar": "الملك",
+        "start_page": 477,
+        "end_page": 479
+    },
+    {
+        "id": 68,
+        "name_ar": "القلم",
+        "start_page": 479,
+        "end_page": 481
+    },
+    {
+        "id": 69,
+        "name_ar": "الحاقة",
+        "start_page": 481,
+        "end_page": 483
+    },
+    {
+        "id": 70,
+        "name_ar": "المعارج",
+        "start_page": 483,
+        "end_page": 485
+    },
+    {
+        "id": 71,
+        "name_ar": "نوح",
+        "start_page": 485,
+        "end_page": 487
+    },
+    {
+        "id": 72,
+        "name_ar": "الجن",
+        "start_page": 487,
+        "end_page": 489
+    },
+    {
+        "id": 73,
+        "name_ar": "المزمل",
+        "start_page": 489,
+        "end_page": 490
+    },
+    {
+        "id": 74,
+        "name_ar": "المدثر",
+        "start_page": 490,
+        "end_page": 492
+    },
+    {
+        "id": 75,
+        "name_ar": "القيامة",
+        "start_page": 492,
+        "end_page": 493
+    },
+    {
+        "id": 76,
+        "name_ar": "الانسان",
+        "start_page": 493,
+        "end_page": 495
+    },
+    {
+        "id": 77,
+        "name_ar": "المرسلات",
+        "start_page": 495,
+        "end_page": 497
+    },
+    {
+        "id": 78,
+        "name_ar": "النبإ",
+        "start_page": 497,
+        "end_page": 498
+    },
+    {
+        "id": 79,
+        "name_ar": "النازعات",
+        "start_page": 498,
+        "end_page": 500
+    },
+    {
+        "id": 80,
+        "name_ar": "عبس",
+        "start_page": 500,
+        "end_page": 501
+    },
+    {
+        "id": 81,
+        "name_ar": "التكوير",
+        "start_page": 501,
+        "end_page": 502
+    },
+    {
+        "id": 82,
+        "name_ar": "الإنفطار",
+        "start_page": 502,
+        "end_page": 503
+    },
+    {
+        "id": 83,
+        "name_ar": "المطففين",
+        "start_page": 503,
+        "end_page": 504
+    },
+    {
+        "id": 84,
+        "name_ar": "الإنشقاق",
+        "start_page": 504,
+        "end_page": 505
+    },
+    {
+        "id": 85,
+        "name_ar": "البروج",
+        "start_page": 505,
+        "end_page": 506
+    },
+    {
+        "id": 86,
+        "name_ar": "الطارق",
+        "start_page": 506,
+        "end_page": 507
+    },
+    {
+        "id": 87,
+        "name_ar": "الأعلى",
+        "start_page": 507,
+        "end_page": 508
+    },
+    {
+        "id": 88,
+        "name_ar": "الغاشية",
+        "start_page": 508,
+        "end_page": 509
+    },
+    {
+        "id": 89,
+        "name_ar": "الفجر",
+        "start_page": 509,
+        "end_page": 510
+    },
+    {
+        "id": 90,
+        "name_ar": "البلد",
+        "start_page": 510,
+        "end_page": 511
+    },
+    {
+        "id": 91,
+        "name_ar": "الشمس",
+        "start_page": 511,
+        "end_page": 511
+    },
+    {
+        "id": 92,
+        "name_ar": "الليل",
+        "start_page": 511,
+        "end_page": 512
+    },
+    {
+        "id": 93,
+        "name_ar": "الضحى",
+        "start_page": 512,
+        "end_page": 512
+    },
+    {
+        "id": 94,
+        "name_ar": "الشرح",
+        "start_page": 512,
+        "end_page": 513
+    },
+    {
+        "id": 95,
+        "name_ar": "التين",
+        "start_page": 513,
+        "end_page": 513
+    },
+    {
+        "id": 96,
+        "name_ar": "العلق",
+        "start_page": 513,
+        "end_page": 514
+    },
+    {
+        "id": 97,
+        "name_ar": "القدر",
+        "start_page": 514,
+        "end_page": 514
+    },
+    {
+        "id": 98,
+        "name_ar": "البينة",
+        "start_page": 514,
+        "end_page": 515
+    },
+    {
+        "id": 99,
+        "name_ar": "الزلزلة",
+        "start_page": 515,
+        "end_page": 516
+    },
+    {
+        "id": 100,
+        "name_ar": "العاديات",
+        "start_page": 516,
+        "end_page": 516
+    },
+    {
+        "id": 101,
+        "name_ar": "القارعة",
+        "start_page": 516,
+        "end_page": 517
+    },
+    {
+        "id": 102,
+        "name_ar": "التكاثر",
+        "start_page": 517,
+        "end_page": 517
+    },
+    {
+        "id": 103,
+        "name_ar": "العصر",
+        "start_page": 517,
+        "end_page": 518
+    },
+    {
+        "id": 104,
+        "name_ar": "الهمزة",
+        "start_page": 518,
+        "end_page": 518
+    },
+    {
+        "id": 105,
+        "name_ar": "الفيل",
+        "start_page": 518,
+        "end_page": 518
+    },
+    {
+        "id": 106,
+        "name_ar": "قريش",
+        "start_page": 518,
+        "end_page": 519
+    },
+    {
+        "id": 107,
+        "name_ar": "الماعون",
+        "start_page": 519,
+        "end_page": 519
+    },
+    {
+        "id": 108,
+        "name_ar": "الكوثر",
+        "start_page": 519,
+        "end_page": 519
+    },
+    {
+        "id": 109,
+        "name_ar": "الكافرون",
+        "start_page": 519,
+        "end_page": 520
+    },
+    {
+        "id": 110,
+        "name_ar": "النصر",
+        "start_page": 520,
+        "end_page": 520
+    },
+    {
+        "id": 111,
+        "name_ar": "المسد",
+        "start_page": 520,
+        "end_page": 521
+    },
+    {
+        "id": 112,
+        "name_ar": "الإخلاص",
+        "start_page": 521,
+        "end_page": 521
+    },
+    {
+        "id": 113,
+        "name_ar": "الفلق",
+        "start_page": 521,
+        "end_page": 521
+    },
+    {
+        "id": 114,
+        "name_ar": "الناس",
+        "start_page": 521,
+        "end_page": 521
+    }
+]
