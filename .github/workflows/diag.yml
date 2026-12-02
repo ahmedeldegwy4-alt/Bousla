@@ -6,14 +6,12 @@ jobs:
     steps:
       - run: |
           set +e
-          for id in quran_pages_shamarly shamerly shamarly_202006 shamarly; do
-            curl -s -m 30 "https://archive.org/metadata/$id" | python3 -c "
-          import sys,json
-          d=json.load(sys.stdin); fs=d.get('files',[])
-          imgs=[f for f in fs if f['name'].lower().endswith(('.png','.jpg','.jpeg','.webp'))]
-          print('M>> $id files',len(fs),'imgs',len(imgs),'dir',d.get('dir'),'server',d.get('server'))
-          for f in sorted(imgs,key=lambda x:x['name'])[:4]+sorted(imgs,key=lambda x:x['name'])[-2:]: print('M>>   ',f['name'],f.get('size'))
-          other=[f['name'] for f in fs if not f['name'].lower().endswith(('.png','.jpg','.jpeg','.webp','.xml','.sqlite','.torrent'))][:6]; print('M>>   other',other)
-          "
-          done
-          u="https://archive.org/download/quran_pages_shamarly"; curl -sIL -m 15 "$u" | grep -iE '^HTTP|location' | sed 's/^/H>> /'
+          mkdir out; cd out
+          for n in 001 003 250 522; do curl -sL -m 30 "https://archive.org/download/shamerly/$n.png" -o sh_$n.png; done
+          for n in 1 3 250; do curl -sL -m 30 "https://archive.org/download/quran_pages_shamarly/$n.png" -o qps_$n.png; done
+          curl -sL -m 30 "https://archive.org/download/quran_pages_shamarly/shamarly_manual_index.json" -o qps_index.json
+          curl -sL -m 30 "https://archive.org/download/quran_pages_shamarly/README.md" -o qps_readme.md
+          curl -sL -m 30 "https://android.quran.com/data/width_1024/page003.png" -o md_003.png
+          ls -la; file *.png | cut -c1-120
+      - uses: actions/upload-artifact@v4
+        with: { name: samples, path: out }
