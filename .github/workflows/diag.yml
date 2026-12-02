@@ -1,0 +1,17 @@
+name: Diag stream
+on: workflow_dispatch
+permissions: { contents: write }
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq >/dev/null && sudo apt-get install -y -qq ffmpeg >/dev/null
+          curl -sfL "https://raw.githubusercontent.com/abodehq/Athan-MP3/master/Sounds/Athan%20Mishary%20Alafasi.mp3" -o in.mp3 || curl -sfL "https://raw.githubusercontent.com/abodehq/Athan-MP3/main/Sounds/Athan%20Mishary%20Alafasi.mp3" -o in.mp3
+          ls -la in.mp3; ffprobe -v error -show_entries format=duration,bit_rate -of default=nw=1 in.mp3
+          ffmpeg -v error -y -i in.mp3 -ac 1 -ar 22050 -b:a 64k docs/adhan/alafasy.mp3
+          ls -la docs/adhan/
+          git config user.name Amado; git config user.email ahmedeldegwy4-alt@users.noreply.github.com
+          git rm -q .github/workflows/diag.yml
+          git add docs/adhan/alafasy.mp3; git commit -qm "Adhan: Mishary Alafasy audio"; git push -q
