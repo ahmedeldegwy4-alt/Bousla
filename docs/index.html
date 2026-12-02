@@ -1198,7 +1198,7 @@ function rdPick(i){const r=rdGet(),on=r.st==='playing'||r.st==='buffering';if(on
 let rdNm='';function rdWatch(on){clearInterval(rdTimer);if(on)rdTimer=setInterval(()=>{const g=rdGet(),s=g.st;if(s!==rdState||s==='buffering'||g.nm!==rdNm){rdNm=g.nm;renderRadio();}},1000);}
 
 /* ---------- تبويب الصلاة: الأذان والتقويم الهجري ---------- */
-const SHEIKHS=[['refaat','الشيخ محمد رفعت'],['abdulbasit','الشيخ عبد الباسط عبد الصمد'],['minshawi','الشيخ محمد صديق المنشاوي']];
+const SHEIKHS=[['refaat','الشيخ محمد رفعت'],['abdulbasit','الشيخ عبد الباسط عبد الصمد'],['minshawi','الشيخ محمد صديق المنشاوي'],['alafasy','الشيخ مشاري راشد العفاسي']];
 const ADHAN_PR=[['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']];
 function adhanCfg(){return Object.assign({on:true,pre:10,wakeFajr:0,wakeSun:false,sheikh:'refaat',prayers:{fajr:true,dhuhr:true,asr:true,maghrib:true,isha:true}},settings.adhan||{});}
 let adhanSent='';

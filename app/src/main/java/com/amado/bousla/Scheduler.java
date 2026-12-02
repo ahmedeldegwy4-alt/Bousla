@@ -76,6 +76,7 @@ final class Scheduler {
                 JSONArray e = t.getJSONArray(k);
                 long at = e.getLong(0) - pre * 60_000L;
                 if (at <= now + 5000) continue;
+                if (AlarmReceiver.alreadyDone(c, "preDone", e.getString(1), at)) continue;
                 i.putExtra("id", e.getString(1));
                 i.putExtra("title", e.optString(2, ""));
                 i.putExtra("when", at);
@@ -143,6 +144,7 @@ final class Scheduler {
                 String key = e.getString(1);
                 if (ts <= now + 5000) continue;
                 if (en != null && !en.optBoolean(key, true)) continue;
+                if (AlarmReceiver.alreadyDone(c, "adhanDone", key, ts)) continue;   // same prayer, same day: never twice
                 i.putExtra("id", key);
                 i.putExtra("title", e.optString(2, ""));
                 i.putExtra("when", ts);

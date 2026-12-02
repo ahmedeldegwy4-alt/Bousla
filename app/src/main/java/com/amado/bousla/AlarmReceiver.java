@@ -60,6 +60,9 @@ public class AlarmReceiver extends BroadcastReceiver {
             Scheduler.scheduleAdhan(c);
             // skip a stale alarm (e.g. phone was off at prayer time)
             if (when > 0 && System.currentTimeMillis() - when > 10 * 60 * 1000L) return;
+            long w0 = when > 0 ? when : System.currentTimeMillis();
+            if (alreadyDone(c, "adhanDone", id, w0)) return;
+            setDone(c, "adhanDone", id, w0);
             startAdhan(c, title);
             mark(c);
             return;
@@ -79,6 +82,9 @@ public class AlarmReceiver extends BroadcastReceiver {
             long when = in.getLongExtra("when", 0);
             Scheduler.schedulePre(c);
             if (when > 0 && System.currentTimeMillis() - when > 5 * 60 * 1000L) return;
+            long w1 = when > 0 ? when : System.currentTimeMillis();
+            if (alreadyDone(c, "preDone", id, w1)) return;
+            setDone(c, "preDone", id, w1);
             String nm = title == null ? "" : title;
             String say = "اقترب وقت صلاة " + nm + ".";
             if (notifyPre(c, nm, in.getIntExtra("pre", 10))) {
@@ -197,6 +203,18 @@ public class AlarmReceiver extends BroadcastReceiver {
     static final String CH_DHIKR = "bousla_dhikr";
 
     /** Minimum minutes between two notifications (0 = off). */
+    /** One adhan / reminder per prayer per day, even if the times shift a minute after it played. */
+    static String dayTag(String id, long when) {
+        java.util.Calendar k = java.util.Calendar.getInstance(); k.setTimeInMillis(when);
+        return id + ":" + k.get(java.util.Calendar.YEAR) + "-" + k.get(java.util.Calendar.DAY_OF_YEAR);
+    }
+    static boolean alreadyDone(Context c, String store, String id, long when) {
+        return dayTag(id, when).equals(Store.p(c).getString(store, ""));
+    }
+    static void setDone(Context c, String store, String id, long when) {
+        Store.p(c).edit().putString(store, dayTag(id, when)).apply();
+    }
+
     static long gapMs(Context c) { return Store.p(c).getInt("gap", 10) * 60_000L; }
     static void mark(Context c) { Store.p(c).edit().putLong("lastNotif", System.currentTimeMillis()).apply(); }
     /** ms to wait before another notification may come, 0 if it can come now. */
