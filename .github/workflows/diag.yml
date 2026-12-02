@@ -6,6 +6,14 @@ jobs:
     steps:
       - run: |
           set +e
-          for q in "الشمرلي" "شمرلي" "shamarly" "shamerly" "shamarli"; do
-            curl -sG -m 20 "https://archive.org/advancedsearch.php" --data-urlencode "q=$q" --data-urlencode "fl[]=identifier" --data-urlencode "fl[]=title" --data-urlencode "fl[]=item_size" --data-urlencode "rows=25" --data-urlencode "output=json" | python3 -c "import sys,json;[print('A>>',d.get('identifier'),'|',str(d.get('title'))[:90],'|',d.get('item_size')) for d in json.load(sys.stdin)['response']['docs']]"
+          for id in quran_pages_shamarly shamerly shamarly_202006 shamarly; do
+            curl -s -m 30 "https://archive.org/metadata/$id" | python3 -c "
+          import sys,json
+          d=json.load(sys.stdin); fs=d.get('files',[])
+          imgs=[f for f in fs if f['name'].lower().endswith(('.png','.jpg','.jpeg','.webp'))]
+          print('M>> $id files',len(fs),'imgs',len(imgs),'dir',d.get('dir'),'server',d.get('server'))
+          for f in sorted(imgs,key=lambda x:x['name'])[:4]+sorted(imgs,key=lambda x:x['name'])[-2:]: print('M>>   ',f['name'],f.get('size'))
+          other=[f['name'] for f in fs if not f['name'].lower().endswith(('.png','.jpg','.jpeg','.webp','.xml','.sqlite','.torrent'))][:6]; print('M>>   other',other)
+          "
           done
+          u="https://archive.org/download/quran_pages_shamarly"; curl -sIL -m 15 "$u" | grep -iE '^HTTP|location' | sed 's/^/H>> /'
