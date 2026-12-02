@@ -1,5 +1,6 @@
 name: Diag stream
 on: workflow_dispatch
+permissions: { contents: write }
 jobs:
   d:
     runs-on: ubuntu-latest
@@ -12,6 +13,6 @@ jobs:
           curl -sL -m 30 "https://archive.org/download/quran_pages_shamarly/shamarly_manual_index.json" -o qps_index.json
           curl -sL -m 30 "https://archive.org/download/quran_pages_shamarly/README.md" -o qps_readme.md
           curl -sL -m 30 "https://android.quran.com/data/width_1024/page003.png" -o md_003.png
-          ls -la; file *.png | cut -c1-120
-      - uses: actions/upload-artifact@v4
-        with: { name: samples, path: out }
+          git init -q; git checkout -q -b samples; git add -A
+          git -c user.name=bot -c user.email=bot@x commit -qm samples
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" samples
