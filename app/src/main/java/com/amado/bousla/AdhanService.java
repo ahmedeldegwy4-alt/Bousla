@@ -57,18 +57,49 @@ public class AdhanService extends Service {
         release();
         guard = new CallGuard(this, this::stopSelf);
         if (!guard.start(AudioAttributes.USAGE_ALARM)) { stopSelf(); return; }   // in a call: no adhan sound
+        // The adhan must never be silent: the chosen voice from the app, else from the website, else Sheikh Refaat.
+        if (playAsset(sheikh)) return;
+        if (playUrl("https://ahmedeldegwy4-alt.github.io/Bousla/adhan/" + sheikh + ".mp3")) return;
+        if (!"refaat".equals(sheikh) && playAsset("refaat")) return;
+        stopSelf();
+    }
+
+    private MediaPlayer newPlayer() {
+        MediaPlayer m = new MediaPlayer();
+        m.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
+                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
+        m.setOnCompletionListener(x -> stopSelf());
+        return m;
+    }
+
+    private boolean playAsset(String name) {
         try {
-            AssetFileDescriptor fd = getAssets().openFd("adhan/" + sheikh + ".mp3");
-            mp = new MediaPlayer();
-            mp.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
+            AssetFileDescriptor fd = getAssets().openFd("adhan/" + name + ".mp3");
+            mp = newPlayer();
             mp.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength());
             fd.close();
-            mp.setOnCompletionListener(m -> stopSelf());
             mp.setOnErrorListener((m, w, e) -> { stopSelf(); return true; });
             mp.prepare();
             mp.start();
-        } catch (Exception e) { stopSelf(); }
+            return true;
+        } catch (Exception e) {
+            if (mp != null) { try { mp.release(); } catch (Exception ignored) {} mp = null; }
+            return false;
+        }
+    }
+
+    private boolean playUrl(String url) {
+        try {
+            mp = newPlayer();
+            mp.setDataSource(url);
+            mp.setOnErrorListener((m, w, e) -> { release(); if (!playAsset("refaat")) stopSelf(); return true; });
+            mp.setOnPreparedListener(MediaPlayer::start);
+            mp.prepareAsync();
+            return true;
+        } catch (Exception e) {
+            if (mp != null) { try { mp.release(); } catch (Exception ignored) {} mp = null; }
+            return false;
+        }
     }
 
     private void release() {
