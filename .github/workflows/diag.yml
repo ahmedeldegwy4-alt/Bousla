@@ -1,0 +1,25 @@
+name: Diag stream
+on: workflow_dispatch
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          set +e
+          for u in \
+            https://android.quran.com/data/width_1024/page001.png \
+            https://android.quran.com/data/width_1024/page001.jpg \
+            https://android.quran.com/data/shamerly/width_1024/page001.png \
+            https://android.quran.com/data/width_1024/shamerly/page001.png \
+            https://surahquran.com/img/pages-quran/page001.png \
+            https://www.searchtruth.org/quran/images1/1.jpg \
+            https://quran.ksu.edu.sa/png_big/1.png \
+            https://raw.githubusercontent.com/QuranHub/quran-pages-images/main/easyquran.com/hafs-tajweed/1.jpg ; do
+            echo "U>> $u $(curl -s -o /dev/null -m 10 -L -w '%{http_code} %{content_type} %{size_download}' "$u")"
+          done
+          curl -sL -m 15 -A "Mozilla/5.0" https://surahquran.com/pages.html -o p.html
+          grep -oE '(src|href)="[^"]*(page|Page|safha|pages)[^"]*"' p.html | sort -u | head -15 | sed 's/^/S>> /'
+          curl -sL -m 15 -A "Mozilla/5.0" https://surahquran.com/page-1.html -o p1.html; grep -oE 'src="[^"]+\.(png|jpg|webp)"' p1.html | sort -u | head -10 | sed 's/^/P>> /'
+          curl -sL -m 15 https://raw.githubusercontent.com/quran/quran_android/main/app/src/main/java/com/quran/labs/androidquran/data/Constants.kt | grep -iE 'http|host' | head -10 | sed 's/^/Q>> /'
+          curl -sL -m 15 "https://api.github.com/search/code?q=shamerly+repo:quran/quran_android" | head -c 300; echo
+          curl -sL -m 15 "https://api.github.com/repos/quran/quran_android/git/trees/main?recursive=1" | grep -oE '"path": "[^"]*shamerly[^"]*"' | head -15 | sed 's/^/T>> /'
