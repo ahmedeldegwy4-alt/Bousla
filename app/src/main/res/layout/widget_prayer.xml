@@ -3,7 +3,7 @@
     android:orientation="vertical" android:padding="10dp"
     android:background="@drawable/widget_bg" android:layoutDirection="rtl">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-        <ImageView android:layout_width="34dp" android:layout_height="34dp" android:src="@drawable/ic_launcher"/>
+        <ImageView android:layout_width="34dp" android:layout_height="34dp" android:src="@drawable/logo3d"/>
         <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:paddingStart="6dp"
             android:text="مواقيت الصلاة" android:textColor="#D9B45A" android:textSize="17sp" android:textStyle="bold"/>
         <TextView android:id="@+id/p_date" android:layout_width="wrap_content" android:layout_height="wrap_content"
@@ -18,7 +18,7 @@
             <TextView android:id="@+id/p_next" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:textColor="#0F2A23" android:textSize="32sp" android:textStyle="bold" android:maxLines="1" android:text="…"/>
         </LinearLayout>
-        <ImageView android:layout_width="72dp" android:layout_height="72dp" android:src="@drawable/ic_launcher"
+        <ImageView android:layout_width="72dp" android:layout_height="72dp" android:src="@drawable/logo3d"
             android:layout_marginStart="6dp" android:layout_marginEnd="6dp" android:scaleType="fitCenter"/>
         <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="باقي"

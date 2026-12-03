@@ -1,5 +1,9 @@
 package com.amado.bousla;
 
+import android.os.Looper;
+
+import android.os.Handler;
+
 import android.Manifest;
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -65,6 +69,15 @@ public class AlarmReceiver extends BroadcastReceiver {
             setDone(c, "adhanDone", id, w0);
             startAdhan(c, title, id);
             mark(c);
+            return;
+        }
+
+        if ("updcheck".equals(kind)) {
+            final PendingResult pr = goAsync();
+            new Thread(() -> {
+                try { checkUpdate(c); } catch (Exception ignored) {}
+                try { pr.finish(); } catch (Exception ignored) {}
+            }).start();
             return;
         }
 
@@ -242,6 +255,45 @@ public class AlarmReceiver extends BroadcastReceiver {
     }
     static final String CH_WISDOM = "bousla_wisdom";
     static final String CH_PRE = "bousla_pre";
+
+    /** Once a day: if a newer version is out, a notification with a voice (only once per version). */
+    static void checkUpdate(Context c) throws Exception {
+        java.net.HttpURLConnection h = (java.net.HttpURLConnection) new java.net.URL(Updater.VERSION_URL + "?t=" + System.currentTimeMillis()).openConnection();
+        h.setInstanceFollowRedirects(true); h.setConnectTimeout(15000); h.setReadTimeout(15000);
+        String body;
+        try (java.io.InputStream in = h.getInputStream()) { body = new String(Updater.readAll(in), java.nio.charset.StandardCharsets.UTF_8).trim(); }
+        int remote = Integer.parseInt(body);
+        int mine = c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionCode;
+        Store.p(c).edit().putInt("remoteApk", remote).apply();
+        if (remote <= mine || Store.p(c).getInt("updNotified", 0) >= remote) return;
+        Store.p(c).edit().putInt("updNotified", remote).apply();
+        new Handler(Looper.getMainLooper()).post(() -> {
+            if (notifyUpdate(c, remote) && Speaker.enabled(c))
+                Speaker.say(c, "update", "يوجد تحديث جديد لتطبيق بوصلة قلبك.", null);
+        });
+    }
+
+    static boolean notifyUpdate(Context c, int v) {
+        try {
+            if (Build.VERSION.SDK_INT >= 33 &&
+                    c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return false;
+            NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel("bousla_update") == null) {
+                NotificationChannel ch = new NotificationChannel("bousla_update", "التحديثات", NotificationManager.IMPORTANCE_DEFAULT);
+                ch.setDescription("إشعار لما ينزل تحديث جديد للتطبيق");
+                nm.createNotificationChannel(ch);
+            }
+            Intent open = new Intent(c, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            open.putExtra("kind", "update"); open.putExtra("id", "");
+            PendingIntent pi = PendingIntent.getActivity(c, 7997, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, "bousla_update") : new Notification.Builder(c);
+            b.setSmallIcon(R.drawable.ic_stat).setContentTitle("🆕 تحديث جديد لبوصلة قلبك")
+                    .setContentText("النسخة " + Widgets.arDigits(String.valueOf(v)) + " نزلت — دوس هنا وبعدين «حدّث الآن».")
+                    .setAutoCancel(true).setDeleteIntent(hush(c)).setContentIntent(pi);
+            nm.notify(7997, b.build());
+            return true;
+        } catch (Exception e) { return false; }
+    }
 
     static boolean notifyPre(Context c, String prayer, int mins) {
         try {
