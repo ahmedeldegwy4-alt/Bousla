@@ -7,6 +7,10 @@ import android.media.AudioManager;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
 
 /** Keeps the app quiet during phone/VoIP calls: checks the call state and stops the sound when another app takes audio focus. */
 final class CallGuard {
@@ -16,6 +20,12 @@ final class CallGuard {
     private Object req;
     private AudioManager.OnAudioFocusChangeListener l;
     private boolean active = false;
+    // Turning the phone face down silences it (only after it was seen face up, so a phone already lying face down still rings)
+    private final Context ctx;
+    private SensorManager sm;
+    private SensorEventListener flipL;
+    private boolean armed = false;
+    private long downSince = 0;
     private final Runnable poll = new Runnable() {
         @Override public void run() {
             if (!active) return;
@@ -25,6 +35,7 @@ final class CallGuard {
     };
 
     CallGuard(Context c, Runnable onLoss) {
+        this.ctx = c.getApplicationContext();
         this.am = (AudioManager) c.getApplicationContext().getSystemService(Context.AUDIO_SERVICE);
         this.onLoss = onLoss;
     }
@@ -62,6 +73,7 @@ final class CallGuard {
             }
         } catch (Exception ignored) {}
         h.postDelayed(poll, 500);
+        startFlip();
         return true;
     }
 
@@ -71,8 +83,34 @@ final class CallGuard {
         try { onLoss.run(); } catch (Exception ignored) {}
     }
 
+    static boolean flipEnabled(Context c) { return Store.p(c).getBoolean("flip", true); }
+
+    private void startFlip() {
+        if (!flipEnabled(ctx)) return;
+        try {
+            sm = (SensorManager) ctx.getSystemService(Context.SENSOR_SERVICE);
+            Sensor acc = sm == null ? null : sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+            if (acc == null) return;
+            flipL = new SensorEventListener() {
+                @Override public void onSensorChanged(SensorEvent e) {
+                    float z = e.values[2];
+                    if (z > -3f) { armed = true; downSince = 0; return; }
+                    if (armed && z < -8f) {
+                        long now = System.currentTimeMillis();
+                        if (downSince == 0) downSince = now;
+                        else if (now - downSince > 400) h.post(CallGuard.this::fire);
+                    }
+                }
+                @Override public void onAccuracyChanged(Sensor s, int a) {}
+            };
+            sm.registerListener(flipL, acc, SensorManager.SENSOR_DELAY_UI, h);
+        } catch (Exception ignored) {}
+    }
+
     void stop() {
         active = false;
+        try { if (sm != null && flipL != null) sm.unregisterListener(flipL); } catch (Exception ignored) {}
+        flipL = null;
         h.removeCallbacks(poll);
         try {
             if (Build.VERSION.SDK_INT >= 26 && req != null) am.abandonAudioFocusRequest((AudioFocusRequest) req);

@@ -201,6 +201,12 @@ public class Bridge {
     public void setGap(int minutes) { Store.p(c).edit().putInt("gap", Math.max(0, Math.min(60, minutes))).apply(); }
 
     @JavascriptInterface
+    public void setFlip(boolean on) { Store.p(c).edit().putBoolean("flip", on).apply(); }
+
+    @JavascriptInterface
+    public boolean getFlip() { return CallGuard.flipEnabled(c); }
+
+    @JavascriptInterface
     public int getGap() { return Store.p(c).getInt("gap", 10); }
 
     @JavascriptInterface
