@@ -241,4 +241,62 @@ public class Bridge {
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try { c.startActivity(i); } catch (Exception ignored) {}
     }
+
+    /* ---------- نسخة احتياطية ---------- */
+    private static final String[] BK_PREFS = {"gap", "flip", "speak"};
+
+    @JavascriptInterface
+    public void backupExport(String ls) {
+        MainActivity a = MainActivity.current;
+        if (a == null) return;
+        try {
+            org.json.JSONObject o = new org.json.JSONObject();
+            o.put("bousla", 1);
+            o.put("t", System.currentTimeMillis());
+            o.put("app", loadData());
+            org.json.JSONObject p = new org.json.JSONObject();
+            java.util.Map<String, ?> all = Store.p(c).getAll();
+            for (String k : BK_PREFS) if (all.containsKey(k)) p.put(k, all.get(k));
+            o.put("prefs", p);
+            o.put("ls", new org.json.JSONObject(ls == null || ls.isEmpty() ? "{}" : ls));
+            a.saveBackup(o.toString());
+        } catch (Exception ignored) {}
+    }
+
+    @JavascriptInterface
+    public void backupImport() {
+        MainActivity a = MainActivity.current;
+        if (a != null) a.pickBackup();
+    }
+
+    @JavascriptInterface
+    public boolean backupApply(String json) {
+        try {
+            org.json.JSONObject o = new org.json.JSONObject(json);
+            if (o.optInt("bousla", 0) < 1) return false;
+            String app = o.optString("app", "");
+            org.json.JSONObject d = new org.json.JSONObject(app);
+            if (!d.has("settings")) return false;
+            saveData(app);
+            org.json.JSONObject p = o.optJSONObject("prefs");
+            if (p != null) {
+                SharedPreferences.Editor e = Store.p(c).edit();
+                for (String k : BK_PREFS) {
+                    if (!p.has(k)) continue;
+                    Object v = p.get(k);
+                    if (v instanceof Boolean) e.putBoolean(k, (Boolean) v);
+                    else if (v instanceof Number) e.putInt(k, ((Number) v).intValue());
+                    else if (v instanceof String) e.putString(k, (String) v);
+                }
+                e.apply();
+            }
+            return true;
+        } catch (Exception e) { return false; }
+    }
+
+    @JavascriptInterface
+    public void reloadPage() {
+        MainActivity a = MainActivity.current;
+        if (a != null) a.reloadPage();
+    }
 }

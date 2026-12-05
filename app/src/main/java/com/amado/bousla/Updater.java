@@ -52,6 +52,7 @@ final class Updater {
                 if (v != null) {
                     int n = Integer.parseInt(new String(v, StandardCharsets.UTF_8).trim());
                     Store.p(c).edit().putInt("remoteApk", n).apply();
+                    MainActivity.askUpdate();
                 }
             } catch (Exception ignored) {}
         }).start();

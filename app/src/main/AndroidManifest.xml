@@ -14,6 +14,9 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <application android:networkSecurityConfig="@xml/net"
+        android:allowBackup="true"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_rules"
         android:label="بوصلة قلبك"
         android:icon="@drawable/ic_launcher"
         android:roundIcon="@drawable/ic_launcher"

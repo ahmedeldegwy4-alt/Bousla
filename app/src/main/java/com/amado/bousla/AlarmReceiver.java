@@ -73,6 +73,7 @@ public class AlarmReceiver extends BroadcastReceiver {
         }
 
         if ("updcheck".equals(kind)) {
+            Scheduler.scheduleUpd(c);
             final PendingResult pr = goAsync();
             new Thread(() -> {
                 try { checkUpdate(c); } catch (Exception ignored) {}

@@ -46,7 +46,7 @@ final class Scheduler {
         setDaily(c, CODE_REVIEW, "review", "", "", 21, 0);
         setDaily(c, CODE_REVIEW2, "review2", "", "", 22, 30);
         setDaily(c, CODE_YCHECK, "ycheck", "", "", 9, 30);
-        setDaily(c, CODE_UPD, "updcheck", "", "", 13, 7);
+        scheduleUpd(c);
         p.edit().putString("codes", codes.toString()).apply();
         scheduleDhikr(c);
         scheduleWisdom(c);
@@ -242,5 +242,14 @@ final class Scheduler {
         } catch (SecurityException se) {
             am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, pi);
         }
+    }
+
+    /** Look for a new version every hour (inexact, battery friendly). */
+    static void scheduleUpd(Context c) {
+        Intent i = alarmIntent(c, "updcheck", "", "", 0, 0, false);
+        i.putExtra("code", CODE_UPD);
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        try { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + 60 * 60 * 1000L, broadcast(c, CODE_UPD, i)); }
+        catch (Exception ignored) {}
     }
 }

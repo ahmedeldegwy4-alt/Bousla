@@ -390,7 +390,9 @@ function proofTxt(a,d){if(!d)return'';const v=d.v;if(a.k==='count')return AR(v);
 /* ---------- persistence: one doc per day + settings doc ---------- */
 let db=null,base=null,dirtyKeys=new Set(),writing=false,tmr=null;
 const setStatus=t=>document.getElementById('status').textContent=t;
+let bkLock=false;
 function lsSave(){
+  if(bkLock)return;
   const json=JSON.stringify({settings,days});
   if(window.Android&&Android.saveData){try{Android.saveData(json);return;}catch(e){}}
   try{localStorage.setItem(LS,json);}catch(e){}
@@ -704,7 +706,7 @@ function speakTest(){
       else m.innerHTML='محرك تحويل النص لكلام مش شغال على الموبايل. <button data-ttsset>افتح الإعدادات</button>';}},500);
 }
 function womenCard(){const on=!!(settings.women&&settings.women.on);return '<div class="card"><div class="hs"><b>🌸 قسم النساء (فترة العذر الشرعي)</b><span class="chip'+(on?' on':'')+'" data-wtoggle>'+(on?'✓ ظاهر':'مخفي')+'</span></div><div class="muted">لو مستخدمة التطبيق ستّ، فعّلي القسم ده عشان تسجّلي فترة العذر والتطبيق يراعيها.</div></div>';}
-function backupCard(){return '<div class="card"><b>💾 نسخة احتياطية</b><div class="muted">انسخ بياناتك واحفظها عندك (مثلاً ابعتها لنفسك على واتساب)، وترجّعها في أي وقت.</div><div class="prow"><button class="gold" data-bk="export">انسخ نسخة احتياطية</button><button data-bk="import">استرجاع نسخة</button></div><div id="bkBox"></div></div>';}
+function backupCard(){if(window.Android&&Android.backupExport)return fileBackupCard();return '<div class="card"><b>💾 نسخة احتياطية</b><div class="muted">انسخ بياناتك واحفظها عندك (مثلاً ابعتها لنفسك على واتساب)، وترجّعها في أي وقت.</div><div class="prow"><button class="gold" data-bk="export">انسخ نسخة احتياطية</button><button data-bk="import">استرجاع نسخة</button></div><div id="bkBox"></div></div>';}
 function versionCard(){if(!window.Android)return '';let v=0,r=0;try{v=Android.getAppVersion();r=Android.getApkUpdate();}catch(e){}
   return '<div class="card"><div class="hs"><span>📱 نسخة التطبيق: '+AR(v)+'</span>'+(r>v?'<button class="gold" data-apk>⬆ تحديث لنسخة '+AR(r)+'</button>':'<span class="muted">✓ أحدث نسخة</span>')+'</div></div>';}
 function renderEdit(){
@@ -1587,9 +1589,10 @@ document.addEventListener('change',e=>{
   if(e.target.id==='qSurah'||e.target.id==='qReciter'||e.target.id==='qTafsir')loadSurah(document.getElementById('qSurah').value,document.getElementById('qReciter').value,document.getElementById('qTafsir').value);
 });
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-flip],[data-adfj],[data-adtry],[data-locm],[data-mfed],[data-mfgo],[data-mfjump],[data-mfmark],[data-mffull],[data-mfclose],[data-rvall],[data-easy],[data-fchip],[data-step],[data-setc],#dlgX,#dlgX2,[data-msh],[data-sub],[data-tj],[data-tjclose],[data-tjread],[data-tjext],[data-rd],[data-rdst],[data-rdsleep],[data-ad],[data-wakef],[data-wakes],[data-adpre],[data-ads],[data-adp],[data-adplay],[data-hc],[data-wis],[data-bk],[data-mt],[data-mthz],[data-wtoggle],[data-wtype],[data-wday],[data-wstart],[data-wend],[data-wdel],[data-cmode],[data-qloc],[data-qlocset],[data-gap],[data-dk],[data-dkev],[data-dkoff],[data-dkph],[data-speak],[data-speaktest],[data-ttsset],[data-test],[data-zk],[data-adcat],[data-adlog],[data-adreset],[data-qmode],[data-hz],[data-hzall],[data-qplay],[data-qtaf],[data-qtdb],[data-qlog],#qPlayAll,#qPause,#qTafAll,[data-apk],[data-prove],[data-save],[data-undo],[data-close],[data-chip],[data-rchip],[data-snooze],[data-toggle],[data-etoggle],[data-skip],[data-unskip],[data-rv],[data-closerv],[data-del],[data-add],#sgClose,nav button,#resetActs,#dlgOk');
+  const t=e.target.closest('[data-bku],[data-flip],[data-adfj],[data-adtry],[data-locm],[data-mfed],[data-mfgo],[data-mfjump],[data-mfmark],[data-mffull],[data-mfclose],[data-rvall],[data-easy],[data-fchip],[data-step],[data-setc],#dlgX,#dlgX2,[data-msh],[data-sub],[data-tj],[data-tjclose],[data-tjread],[data-tjext],[data-rd],[data-rdst],[data-rdsleep],[data-ad],[data-wakef],[data-wakes],[data-adpre],[data-ads],[data-adp],[data-adplay],[data-hc],[data-wis],[data-bk],[data-mt],[data-mthz],[data-wtoggle],[data-wtype],[data-wday],[data-wstart],[data-wend],[data-wdel],[data-cmode],[data-qloc],[data-qlocset],[data-gap],[data-dk],[data-dkev],[data-dkoff],[data-dkph],[data-speak],[data-speaktest],[data-ttsset],[data-test],[data-zk],[data-adcat],[data-adlog],[data-adreset],[data-qmode],[data-hz],[data-hzall],[data-qplay],[data-qtaf],[data-qtdb],[data-qlog],#qPlayAll,#qPause,#qTafAll,[data-apk],[data-prove],[data-save],[data-undo],[data-close],[data-chip],[data-rchip],[data-snooze],[data-toggle],[data-etoggle],[data-skip],[data-unskip],[data-rv],[data-closerv],[data-del],[data-add],#sgClose,nav button,#resetActs,#dlgOk');
   if(!t){if(e.target.id==='dlg')closeDlg();return;}
   const D=t.dataset;
+  if(D.bku){bkAct(D.bku);return;}
   if(D.rd==='toggle'){rdToggle();return;}
   if(D.msh){const r=rdGet(),on=(r.st==='playing'||r.st==='buffering')&&r.nm&&r.nm.indexOf(MSH.n)===0;if(on&&mshFromName(r.nm))mshCur=mshFromName(r.nm);const sel=+(document.getElementById('mshSel')||{value:mshIdx()}).value;
     if(D.msh==='play'){if(on)rdStop();else mshPlay(sel);}else mshPlay(D.msh==='next'?Math.min(114,(on?mshCur:sel)+1):Math.max(1,(on?mshCur:sel)-1));return;}
@@ -1704,6 +1707,46 @@ setInterval(()=>{if(today()!==lastDay){lastDay=today();suggestFor=null;rvKey=nul
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset)return;
   if(t.dataset.fix&&t.dataset.rk)rvDraftSet(t.dataset.rk,t.dataset.fix,'fix',t.value);
   else if(t.id==='rvNote'&&t.dataset.rk)rvDraftSet(t.dataset.rk,'_note','t',t.value);});
+/* ---------- نسخة احتياطية في ملف + طلب التحديث ---------- */
+const BK_LS=['mshAuto','mshS','mushafCfg','rdSt','rvDraft','tjDone'];
+let bkPending=null;
+function fileBackupCard(){
+  return '<div class="card"><h3>💾 نسخة احتياطية</h3><div class="muted">احفظ كل بياناتك (المحاسبة والأعمال والإعدادات) في ملف. احفظه على درايف أو ابعته لنفسك على الواتساب. لو غيّرت الموبايل، نزّل التطبيق ودوس «استرجع نسخة» واختار الملف.</div><div class="muted">وكمان التطبيق بيتحفظ لوحده على حساب جوجل بتاعك لو «النسخ الاحتياطي» شغّال في إعدادات الموبايل.</div><div class="prow"><button class="gold" data-bku="out">💾 احفظ نسخة</button><button class="ghost" data-bku="in">📂 استرجع نسخة</button></div></div>';
+}
+function bkAct(a){
+  if(a==='out'){const ls={};BK_LS.forEach(k=>{try{const v=localStorage.getItem(k);if(v!==null)ls[k]=v;}catch(e){}});
+    try{lsSave();}catch(e){}
+    try{Android.backupExport(JSON.stringify(ls));}catch(e){}return;}
+  if(a==='in'){try{Android.backupImport();}catch(e){}return;}
+  if(a==='ok'&&bkPending){const txt=bkPending;bkPending=null;let o;try{o=JSON.parse(txt);}catch(e){return;}
+    bkLock=true;try{clearTimeout(tmr);clearTimeout(lsT);}catch(e){}
+    let ok=false;try{ok=Android.backupApply(txt);}catch(e){}
+    if(!ok){bkLock=false;openDlg('<h3>⚠ ما نفعش</h3><div>الملف ده مش نسخة سليمة من بوصلة قلبك.</div><div class="prow"><button class="gold" data-close>تمام</button></div>');return;}
+    const ls=o.ls||{};BK_LS.forEach(k=>{try{if(ls[k]!=null)localStorage.setItem(k,ls[k]);else localStorage.removeItem(k);}catch(e){}});
+    openDlg('<h3>✅ اترجعت بياناتك</h3><div>ثواني والتطبيق هيفتح من جديد ببياناتك.</div>');
+    setTimeout(()=>{try{Android.reloadPage();}catch(e){location.reload();}},1200);return;}
+}
+window.backupDone=function(r){
+  if(r===1)openDlg('<h3>✅ اتحفظت النسخة</h3><div>خلّي الملف في مكان أمان (درايف أو ابعته لنفسك على الواتساب).</div><div class="prow"><button class="gold" data-close>تمام</button></div>');
+  else if(r===0)openDlg('<h3>⚠ ما اتحفظتش</h3><div>جرّب تاني واختار مكان تاني للملف.</div><div class="prow"><button class="gold" data-close>تمام</button></div>');
+};
+window.backupGot=function(txt){
+  let o=null;try{o=JSON.parse(txt);}catch(e){}
+  if(!o||!o.bousla||!o.app){openDlg('<h3>⚠ الملف ده مش نسخة</h3><div>اختار ملف النسخة اللي حفظته من «احفظ نسخة» (اسمه بيبدأ بـ bousla-backup).</div><div class="prow"><button class="gold" data-close>تمام</button></div>');return;}
+  bkPending=txt;const d=o.t?new Date(o.t).toLocaleString('ar-EG'):'';
+  openDlg('<h3>📂 استرجاع نسخة</h3><div>النسخة دي متاخدة '+d+'.</div><div>بياناتك الحالية هتتشال وتتحط مكانها بيانات النسخة. موافق؟</div><div class="prow"><button class="gold" data-bku="ok">✓ استرجع</button><button class="ghost" data-close>لأ</button></div>');
+};
+let apkAsked=false;
+window.apkPrompt=function(){
+  if(apkAsked||!window.Android)return;
+  try{if(!(Android.getApkUpdate&&Android.getApkUpdate()>Android.getAppVersion()))return;}catch(e){return;}
+  const d=document.getElementById('dlg');if(d&&d.classList.contains('on'))return;
+  apkAsked=true;
+  openDlg('<h3>⬆ فيه تحديث جديد</h3><div>نزلت نسخة جديدة من بوصلة قلبك. حدّث دلوقتي عشان توصلك آخر المزايا.</div><div class="muted">بياناتك مش هتتمسح.</div><div class="prow"><button class="gold" data-apk>حدّث الآن</button><button class="ghost" data-close>بعدين</button></div>');
+};
+(function(){let n=0;const iv=setInterval(()=>{n++;apkPrompt();if(apkAsked||n>20)clearInterval(iv);},3000);})();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){apkAsked=false;setTimeout(apkPrompt,2500);}});
+
 initDb();
 </script>
 </body>

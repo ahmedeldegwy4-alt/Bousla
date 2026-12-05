@@ -17,6 +17,8 @@ import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
 import android.os.Looper;
+import java.io.InputStream;
+import java.io.OutputStream;
 import android.os.SystemClock;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -234,5 +236,61 @@ public class MainActivity extends Activity {
     public void onBackPressed() {
         web.evaluateJavascript("(function(){var d=document.getElementById('dlg');if(d&&d.classList.contains('on')){d.classList.remove('on');return 1}return 0})()",
                 v -> { if (!"1".equals(v)) MainActivity.super.onBackPressed(); });
+    }
+
+    /* ---------- نسخة احتياطية: حفظ واسترجاع ملف ---------- */
+    private static final int REQ_BK_SAVE = 7101, REQ_BK_OPEN = 7102;
+    private String backupOut;
+
+    void saveBackup(String json) {
+        runOnUiThread(() -> {
+            backupOut = json;
+            String day = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date());
+            Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.setType("application/json");
+            i.putExtra(Intent.EXTRA_TITLE, "bousla-backup-" + day + ".json");
+            try { startActivityForResult(i, REQ_BK_SAVE); }
+            catch (Exception e) { backupOut = null; js("window.backupDone&&backupDone(0)"); }
+        });
+    }
+
+    void pickBackup() {
+        runOnUiThread(() -> {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.setType("*/*");
+            try { startActivityForResult(i, REQ_BK_OPEN); } catch (Exception ignored) {}
+        });
+    }
+
+    void reloadPage() {
+        runOnUiThread(() -> { loadPage(); Scheduler.scheduleAll(this); });
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        Uri u = (res == RESULT_OK && data != null) ? data.getData() : null;
+        if (req == REQ_BK_SAVE) {
+            String out = backupOut; backupOut = null;
+            if (u == null || out == null) return;
+            try (OutputStream os = getContentResolver().openOutputStream(u)) {
+                os.write(out.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                js("window.backupDone&&backupDone(1)");
+            } catch (Exception e) { js("window.backupDone&&backupDone(0)"); }
+        } else if (req == REQ_BK_OPEN) {
+            if (u == null) return;
+            try (InputStream is = getContentResolver().openInputStream(u)) {
+                String txt = new String(Updater.readAll(is), java.nio.charset.StandardCharsets.UTF_8);
+                js("window.backupGot&&backupGot(" + org.json.JSONObject.quote(txt) + ")");
+            } catch (Exception e) { js("window.backupGot&&backupGot('')"); }
+        }
+    }
+
+    /** Called after a new version number was fetched: ask for the update right away. */
+    static void askUpdate() {
+        MainActivity a = current;
+        if (a != null) a.js("window.apkPrompt&&apkPrompt()");
     }
 }
