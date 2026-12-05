@@ -80,7 +80,7 @@ public final class Widgets {
             for (int j = 0; j < 5; j++) {
                 boolean isN = j == nextIdx, isC = j == curIdx;
                 v.setInt(PC[j], "setBackgroundResource", isN ? R.drawable.wp_cell_next : isC ? R.drawable.wp_cell_cur : R.drawable.wp_cell);
-                v.setTextViewText(PL[j], isN ? "الجاية" : isC ? "الحالية" : " ");
+                v.setTextViewText(PL[j], isN ? "القادمة" : isC ? "الحالية" : " ");
                 v.setTextColor(PL[j], isN ? 0xFF0F2A23 : 0xFF5FC59A);
                 v.setTextViewText(PN[j], rowN[j] != null ? rowN[j] : "—");
                 v.setTextViewText(PT[j], rowT[j] > 0 ? hm(rowT[j]).replace(" ص", "").replace(" م", "") : "");
@@ -168,7 +168,7 @@ public final class Widgets {
                 v.setTextViewText(R.id.w_prayer, prayer);
                 v.setTextViewText(R.id.w_hijri, hijri);
                 if (next > 0) {
-                    v.setChronometer(R.id.w_count, SystemClock.elapsedRealtime() + (next - now), "باقي %s", true);
+                    v.setChronometer(R.id.w_count, SystemClock.elapsedRealtime() + (next - now), "بقي %s", true);
                     v.setChronometerCountDown(R.id.w_count, true);
                 } else v.setChronometer(R.id.w_count, SystemClock.elapsedRealtime(), "", false);
                 if (big) {

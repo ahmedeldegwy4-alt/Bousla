@@ -183,7 +183,7 @@ body.compact .status{display:none}
     <div id="force"></div>
     <div id="due"></div>
     <div class="summary">
-      <div class="box"><div class="num" id="s-pillars">٠</div><div class="lbl">أسباب اشتغلت عليها</div></div>
+      <div class="box"><div class="num" id="s-pillars">٠</div><div class="lbl">أسباب عملتَ عليها</div></div>
       <div class="box"><div class="num" id="s-acts">٠</div><div class="lbl">أعمال بإثبات</div></div>
       <div class="box"><div class="num" id="s-streak">٠</div><div class="lbl">أيام محاسبة متتالية</div></div>
     </div>
@@ -258,7 +258,7 @@ body.compact .status{display:none}
     <div id="qiblaBox"></div>
     <div id="statsBox" style="display:none">
     <h2>بوصلتك في آخر ٧ أيام</h2>
-    <p class="muted">السهم القصير هو الاتجاه اللي محتاج تشتغل عليه.</p>
+    <p class="muted">السهم القصير هو الاتجاه الذي تحتاج إلى العمل عليه.</p>
     <svg class="compass" id="compass" viewBox="-215 -215 430 430"></svg>
     <h2>آخر ١٤ يوم</h2>
     <table class="heat" id="heat"></table>
@@ -273,7 +273,7 @@ body.compact .status{display:none}
 
   <section class="view" id="v-edit">
     <h2>تعديل الأعمال</h2>
-    <p class="muted">كل عمل ليه سؤال إثبات ووقت تذكير. ضيف اللي يناسبك.</p>
+    <p class="muted">لكل عمل سؤال إثبات ووقت تذكير. أضف ما يناسبك.</p>
     <div id="edit"></div>
     <div class="prow" style="margin:16px 0"><button class="warn" id="resetActs">استرجاع الأعمال الافتراضية</button></div>
   </section>
@@ -298,63 +298,67 @@ body.compact .status{display:none}
 /* proof kinds: text(min chars) · count(min / max) · choice(opts, min) · list(n items) */
 const PILLARS = [
  {id:'p1',t:'قراءة القرآن بالتدبر والتفهم لمعانيه',acts:[
-  {t:'ورد يومي من القرآن',w:[6,22],k:'count',q:'قريت كام صفحة النهاردة؟',min:1},
-  {t:'قراءة تفسير اللي قريته',w:[6,22],k:'text',q:'إيه أهم معنى فهمته من التفسير؟',min:15},
-  {t:'تدبر آية واحدة',w:[6,22],k:'text',q:'اكتب الآية (أو رقمها) والمعنى اللي وصل لقلبك',min:20},
-  {t:'سماع تلاوة بخشوع',w:null,k:'text',q:'سمعت أي سورة؟',min:3},
-  {t:'حفظ جديد',w:null,k:'text',q:'حفظت إيه؟ (سورة ومن آية لآية)',min:5,v:2},
-  {t:'مراجعة الحفظ',w:null,k:'text',q:'راجعت إيه؟',min:5,v:2}]},
+  {t:'ورد يومي من القرآن',w:[6,22],k:'count',q:'كم صفحة قرأت اليوم؟',min:1},
+  {t:'قراءة تفسير ما قرأته',w:[6,22],k:'text',q:'ما أهم معنى فهمته من التفسير؟',min:15},
+  {t:'تدبر آية واحدة',w:[6,22],k:'text',q:'اكتب الآية (أو رقمها) والمعنى الذي وصل إلى قلبك',min:20},
+  {t:'سماع تلاوة بخشوع',w:null,k:'text',q:'أي سورة سمعت؟',min:3},
+  {t:'حفظ جديد',w:null,k:'text',q:'ماذا حفظت؟ (السورة ومن آية إلى آية)',min:5,v:2},
+  {t:'مراجعة الحفظ',w:null,k:'text',q:'ماذا راجعت؟',min:5,v:2}]},
  {id:'p2',t:'التقرب إلى الله بالنوافل بعد الفرائض',acts:[
-  {t:'الصلوات الخمس في وقتها',w:null,k:'choice',q:'علّم على اللي صليتها في وقتها',opts:['الفجر','الظهر','العصر','المغرب','العشاء'],min:5},
-  {t:'السنن الرواتب',w:null,k:'choice',q:'علّم على اللي صليتها',opts:['قبل الفجر','قبل الظهر','بعد الظهر','بعد المغرب','بعد العشاء'],min:1},
-  {t:'صلاة الضحى',w:[7,11],k:'count',q:'صليت كام ركعة؟',min:2},
-  {t:'صلاة الوتر',w:[20,5],k:'count',q:'كام ركعة وتر؟',min:1},
-  {t:'صيام نافلة',w:null,k:'text',q:'صمت إيه؟ (اثنين / خميس / أيام بيض…)',min:3},
-  {t:'صدقة ولو قليلة',w:null,k:'text',q:'اتصدقت بإيه؟ (كلمة تكفي)',min:3}]},
+  {t:'الصلوات الخمس في وقتها',w:null,k:'choice',q:'ضع علامة على ما صليته في وقته',opts:['الفجر','الظهر','العصر','المغرب','العشاء'],min:5},
+  {t:'السنن الرواتب',w:null,k:'choice',q:'ضع علامة على ما صليته',opts:['قبل الفجر','قبل الظهر','بعد الظهر','بعد المغرب','بعد العشاء'],min:1},
+  {t:'صلاة الضحى',w:[7,11],k:'count',q:'كم ركعة صليت؟',min:2},
+  {t:'صلاة الوتر',w:[20,5],k:'count',q:'كم ركعة أوترت؟',min:1},
+  {t:'صيام نافلة',w:null,k:'text',q:'ماذا صمت؟ (الاثنين / الخميس / الأيام البيض…)',min:3},
+  {t:'صدقة ولو قليلة',w:null,k:'text',q:'بماذا تصدقت؟ (كلمة تكفي)',min:3}]},
  {id:'p3',t:'دوام ذكر الله على كل حال',acts:[
-  {t:'أذكار الصباح',w:[5,11],k:'text',q:'إيه الذكر اللي وقفت عنده واستشعرته؟',min:5},
-  {t:'أذكار المساء',w:[15,20],k:'text',q:'إيه الذكر اللي وقفت عنده واستشعرته؟',min:5},
-  {t:'استغفار',w:null,k:'count',q:'استغفرت كام مرة؟',min:100},
-  {t:'الصلاة على النبي ﷺ',w:null,k:'count',q:'كام مرة؟',min:10},
-  {t:'أذكار النوم',w:[21,3],k:'text',q:'قلت إيه قبل ما تنام؟',min:5},
-  {t:'أذكار بعد الصلاة',w:null,k:'choice',q:'بعد أنهي صلاة قلتها؟',opts:['الفجر','الظهر','العصر','المغرب','العشاء'],min:1,v:2},
-  {t:'أذكار الاستيقاظ',w:[4,9],k:'text',q:'قلت إيه أول ما صحيت؟',min:5,v:2}]},
+  {t:'أذكار الصباح',w:[5,11],k:'text',q:'ما الذكر الذي وقفت عنده واستشعرته؟',min:5},
+  {t:'أذكار المساء',w:[15,20],k:'text',q:'ما الذكر الذي وقفت عنده واستشعرته؟',min:5},
+  {t:'استغفار',w:null,k:'count',q:'كم مرة استغفرت؟',min:100},
+  {t:'الصلاة على النبي ﷺ',w:null,k:'count',q:'كم مرة؟',min:10},
+  {t:'أذكار النوم',w:[21,3],k:'text',q:'ماذا قلت قبل أن تنام؟',min:5},
+  {t:'أذكار بعد الصلاة',w:null,k:'choice',q:'بعد أي صلاة قلتها؟',opts:['الفجر','الظهر','العصر','المغرب','العشاء'],min:1,v:2},
+  {t:'أذكار الاستيقاظ',w:[4,9],k:'text',q:'ماذا قلت عند استيقاظك؟',min:5,v:2}]},
  {id:'p4',t:'إيثار محابّ الله على محابّ النفس عند غلبات الهوى',acts:[
-  {t:'قاومت هوى لوجه الله',w:null,k:'text',q:'إيه الهوى اللي قاومته؟ (بكلمات عامة)',min:8},
-  {t:'قدمت طاعة على راحتي',w:null,k:'text',q:'إيه الطاعة وإيه الراحة اللي سبتها؟',min:8},
-  {t:'تركت كلام لا يرضي الله',w:null,k:'text',q:'سكتّ عن إيه؟ (غيبة، جدال، …)',min:4}]},
+  {t:'قاومت هوى لوجه الله',w:null,k:'text',q:'ما الهوى الذي قاومته؟ (بكلمات عامة)',min:8},
+  {t:'قدمت طاعة على راحتي',w:null,k:'text',q:'ما الطاعة، وما الراحة التي تركتها؟',min:8},
+  {t:'تركت كلامًا لا يرضي الله',w:null,k:'text',q:'عمّ سكتّ؟ (غيبة، جدال، …)',min:4}]},
  {id:'p5',t:'مطالعة القلب لأسماء الله وصفاته ومعرفتها',acts:[
-  {t:'تعلمت اسم من أسماء الله',w:null,k:'text',q:'الاسم ومعناه في سطر',min:12},
+  {t:'تعلمت اسمًا من أسماء الله',w:null,k:'text',q:'الاسم ومعناه في سطر',min:12},
   {t:'دعوت الله باسم يناسب حاجتي',w:null,k:'text',q:'دعوت بأي اسم؟',min:3},
-  {t:'تأملت أثر اسم في حياتي',w:null,k:'text',q:'شفت أثر أي اسم النهاردة؟ إزاي؟',min:15}]},
+  {t:'تأملت أثر اسم في حياتي',w:null,k:'text',q:'أثرَ أيِّ اسم رأيت اليوم؟ وكيف؟',min:15}]},
  {id:'p6',t:'استشعار نعم الله',acts:[
-  {t:'٣ نعم النهاردة',w:[18,23],k:'list',q:'اكتب ٣ نعم محددة عشتها النهاردة',n:3},
-  {t:'سجدة شكر',w:null,k:'text',q:'سجدت شكر على إيه؟',min:3},
-  {t:'استخدمت نعمة في طاعة',w:null,k:'text',q:'أي نعمة وفي إيه؟',min:8}]},
+  {t:'٣ نعم اليوم',w:[18,23],k:'list',q:'اكتب ٣ نعم محددة عشتها اليوم',n:3},
+  {t:'سجدة شكر',w:null,k:'text',q:'على أي نعمة سجدت شكرًا؟',min:3},
+  {t:'استخدمت نعمة في طاعة',w:null,k:'text',q:'أي نعمة، وفي أي طاعة؟',min:8}]},
  {id:'p7',t:'انكسار القلب بين يدي الله',acts:[
-  {t:'دعاء بتضرع وإلحاح',w:null,k:'text',q:'دعوت بإيه؟ (عنوان الدعاء بس)',min:5},
-  {t:'استغفرت من ذنب بعينه',w:null,k:'text',q:'استغفرت من إيه؟ (كلمة تكفي)',min:2},
-  {t:'سجود طويل بخشوع',w:null,k:'count',q:'تقريباً كام دقيقة؟',min:2}]},
+  {t:'دعاء بتضرع وإلحاح',w:null,k:'text',q:'بماذا دعوت؟ (عنوان الدعاء فقط)',min:5},
+  {t:'استغفرت من ذنب بعينه',w:null,k:'text',q:'مِمَّ استغفرت؟ (كلمة تكفي)',min:2},
+  {t:'سجود طويل بخشوع',w:null,k:'count',q:'كم دقيقة تقريبًا؟',min:2}]},
  {id:'p8',t:'الخلوة به وقت النزول الإلهي',acts:[
-  {t:'قيام الثلث الأخير',w:[1,5],k:'count',q:'صليت كام ركعة؟',min:2},
-  {t:'مناجاة ودعاء في السحر',w:[1,5],k:'text',q:'ناجيت ربنا في إيه؟ (عنوان)',min:5},
-  {t:'استغفار بالأسحار',w:[1,5],k:'count',q:'كام مرة؟',min:30}]},
+  {t:'قيام الثلث الأخير',w:[1,5],k:'count',q:'كم ركعة صليت؟',min:2},
+  {t:'مناجاة ودعاء في السحر',w:[1,5],k:'text',q:'بماذا ناجيت ربك؟ (عنوان)',min:5},
+  {t:'استغفار بالأسحار',w:[1,5],k:'count',q:'كم مرة؟',min:30}]},
  {id:'p9',t:'مجالسة المحبين الصادقين',acts:[
-  {t:'درس علم أو مجلس ذكر',w:null,k:'text',q:'اسم الدرس أو الشيخ + فايدة واحدة',min:15},
-  {t:'صاحب صالح',w:null,k:'text',q:'كلمت مين واتكلمتوا في إيه نافع؟',min:10},
-  {t:'محاضرة أو سيرة',w:null,k:'text',q:'سمعت/قريت إيه؟ وإيه الفايدة؟',min:15}]},
+  {t:'درس علم أو مجلس ذكر',w:null,k:'text',q:'اسم الدرس أو الشيخ + فائدة واحدة',min:15},
+  {t:'صاحب صالح',w:null,k:'text',q:'مع من تحدثت، وفي أي أمر نافع؟',min:10},
+  {t:'محاضرة أو سيرة',w:null,k:'text',q:'ماذا سمعت أو قرأت؟ وما الفائدة؟',min:15}]},
  {id:'p10',t:'مباعدة كل سبب يحول بين القلب وبين الله',acts:[
-  {t:'السوشيال ميديا أقل من ساعة',w:[20,23],k:'count',q:'قضيت كام دقيقة؟ (من إعدادات الموبايل)',max:60},
-  {t:'تركت ذنب معين',w:null,k:'text',q:'تركت إيه؟ (كلمة تكفي)',min:2},
-  {t:'ابتعدت عن مكان أو محتوى يبعدني',w:null,k:'text',q:'ابتعدت عن إيه؟',min:3}]},
+  {t:'مواقع التواصل أقل من ساعة',w:[20,23],k:'count',q:'كم دقيقة قضيت؟ (من إعدادات الهاتف)',max:60},
+  {t:'تركت ذنبًا معينًا',w:null,k:'text',q:'ماذا تركت؟ (كلمة تكفي)',min:2},
+  {t:'ابتعدت عن مكان أو محتوى يبعدني',w:null,k:'text',q:'عمّ ابتعدت؟',min:3}]},
 ];
-const REASONS=['نسيت','كسل / فتور','انشغال بالشغل','تعب أو عذر','سهرت / نمت متأخر','ما خططتش له'];
+const REASONS=['نسيت','كسل / فتور','انشغال بالعمل','تعب أو عذر','سهرت / نمت متأخرًا','لم أخطط له'];
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const LS='bousla-v2';
 function defaults(){const o={};PILLARS.forEach(p=>o[p.id]=p.acts.map((a,i)=>Object.assign({id:p.id+'a'+i},a)));return o;}
 const DEFV=2;
 function ensureDefaults(){
-  if((settings.defv||1)>=DEFV)return false;
+  let ch=false;
+  if((settings.txv||0)<1){const d=defaults();Object.keys(settings.actions||{}).forEach(pid=>{(settings.actions[pid]||[]).forEach(x=>{
+    const a=(d[pid]||[]).find(y=>y.id===x.id);if(!a)return;['t','q','o','opts','ph'].forEach(k=>{if(a[k]!==undefined)x[k]=a[k];});});});
+    settings.txv=1;ch=true;}
+  if((settings.defv||1)>=DEFV)return ch;
   const d=defaults(),rm=settings.removed||[];
   Object.keys(d).forEach(pid=>{d[pid].forEach(a=>{
     if((a.v||1)>(settings.defv||1)&&!rm.includes(a.id)&&!(settings.actions[pid]||[]).some(x=>x.id===a.id))
@@ -416,19 +420,19 @@ async function flush(){
     setStatus('✓ محفوظ في حسابك');
   }catch(e){
     if(e&&e.code==='unavailable'){dirtyKeys.add(key);}
-    else setStatus('تعذر الحفظ في الحساب — محفوظ على الجهاز ده');
+    else setStatus('تعذر الحفظ في الحساب — محفوظ على هذا الجهاز');
   }
   writing=false;if(dirtyKeys.size)setTimeout(flush,300);
 }
 async function initDb(){
   lsLoad();render();
-  if(window.Android){setStatus('محفوظ على الموبايل · التنبيهات شغالة');return;}
-  if(!(window.claude&&claude.use)){setStatus('محفوظ على الجهاز ده');return;}
-  const t=setTimeout(()=>setStatus('لسه ما اتصلش بالحساب — بيتحفظ على الجهاز مؤقتاً'),10000);
+  if(window.Android){setStatus('محفوظ على الهاتف · التنبيهات مفعّلة');return;}
+  if(!(window.claude&&claude.use)){setStatus('محفوظ على هذا الجهاز');return;}
+  const t=setTimeout(()=>setStatus('لم يتصل بالحساب بعد — يُحفظ على هذا الجهاز مؤقتًا'),10000);
   try{
     const[d,u]=await Promise.all([claude.use('db'),claude.use('user')]);
     const uid=u?await u.id():null;
-    if(!d||!uid){clearTimeout(t);setStatus('محفوظ على الجهاز ده (سجّل دخول للمزامنة)');return;}
+    if(!d||!uid){clearTimeout(t);setStatus('محفوظ على هذا الجهاز (سجّل الدخول للمزامنة)');return;}
     db=d;base='data/users/'+uid;
     const sref=db.doc(base+'/settings');
     const s=await sref.get();
@@ -442,43 +446,43 @@ async function initDb(){
       if(first){Object.keys(days).forEach(k=>{if(!seen.has(k)&&k>=ago(90))mark(k);});}
       if(first&&!snap.metadata.fromCache){setStatus('✓ متزامن مع حسابك على كل أجهزتك');first=false;}
       lsSave();render();
-    },err=>{clearTimeout(t);setStatus('تعذر الوصول للحساب — بيتحفظ على الجهاز ده');base=null;});
-  }catch(e){clearTimeout(t);setStatus('محفوظ على الجهاز ده');}
+    },err=>{clearTimeout(t);setStatus('تعذر الوصول إلى الحساب — يُحفظ على هذا الجهاز');base=null;});
+  }catch(e){clearTimeout(t);setStatus('محفوظ على هذا الجهاز');}
 }
 
 
-/* ---------- الوضع السهل: من غير كتابة ---------- */
-const EASY_DEF=['✓ عملتها الحمد لله'];
+/* ---------- الوضع السهل: بلا كتابة ---------- */
+const EASY_DEF=['✓ فعلتها، الحمد لله'];
 const NAMES=['الرحمن','الرحيم','الغفور','الرزّاق','الودود','اللطيف','الحليم','الكريم','السميع','البصير','الحفيظ','الوكيل','الشافي','القريب','المجيب'];
 const DUAS=['المغفرة','الهداية','الرزق','الشفاء','الأهل والأولاد','الجنة','الثبات على الدين','حاجة في نفسي'];
-const SINS=['ذنب من الكلام','ذنب من النظر','تقصير في صلاة','ذنب في معاملة','عادة سيئة','ذنب بيني وبين ربنا'];
+const SINS=['ذنب من الكلام','ذنب من النظر','تقصير في صلاة','ذنب في معاملة','عادة سيئة','ذنب بيني وبين ربي'];
 const QUICK={
- p1a1:['فهمت المعنى العام','عرفت سبب النزول','فهمت كلمة كانت صعبة','خدت منها عمل هعمله'],
+ p1a1:['فهمت المعنى العام','عرفت سبب النزول','فهمت كلمة كانت صعبة','أخذت منها عملًا سأعمل به'],
  p1a2:['آية رحمة','آية تخويف','آية عن الجنة','آية عن النار','آية عن الصبر','آية فيها دعاء','قصة نبي'],
- p1a3:['سورة قصيرة','جزء عمّ','سورة الكهف','سورة يس','سورة الملك','سورة الرحمن','سورة البقرة','سورة تانية'],
- p1a4:['آية أو اتنين','ربع صفحة','نص صفحة','صفحة','أكتر من صفحة'],
- p1a5:['سورة قصيرة','جزء عمّ','جزء تبارك','ربع حزب','حزب','أكتر'],
- p2a4:['الاثنين','الخميس','الأيام البيض','قضاء','صيام تاني'],
- p2a5:['فلوس','أكل','لبس','ساعدت حد','كلمة طيبة'],
+ p1a3:['سورة قصيرة','جزء عمّ','سورة الكهف','سورة يس','سورة الملك','سورة الرحمن','سورة البقرة','سورة أخرى'],
+ p1a4:['آية أو آيتان','ربع صفحة','نصف صفحة','صفحة','أكثر من صفحة'],
+ p1a5:['سورة قصيرة','جزء عمّ','جزء تبارك','ربع حزب','حزب','أكثر'],
+ p2a4:['الاثنين','الخميس','الأيام البيض','قضاء','صيام آخر'],
+ p2a5:['مال','طعام','كسوة','ساعدت أحدًا','كلمة طيبة'],
  p3a0:['آية الكرسي','المعوّذات','سيد الاستغفار','حسبي الله…','بسم الله الذي لا يضر…','رضيت بالله ربًّا','قلتها كلها'],
  p3a1:['آية الكرسي','المعوّذات','سيد الاستغفار','حسبي الله…','بسم الله الذي لا يضر…','رضيت بالله ربًّا','قلتها كلها'],
  p3a4:['آية الكرسي','المعوّذات','باسمك ربي وضعت جنبي','التسبيح والتحميد والتكبير','قلتها كلها'],
  p3a6:['الحمد لله الذي أحيانا','قلت الذكر كامل'],
- p4a0:['النوم','الأكل','الموبايل','الغضب','النظر','الكسل','حاجة تانية'],
- p4a1:['قمت للصلاة','قريت قرآن بدل الراحة','ساعدت حد','صحيت بدري','حاجة تانية'],
- p4a2:['غيبة','جدال','كذب','سخرية','كلام ملوش لازمة'],
+ p4a0:['النوم','الطعام','الهاتف','الغضب','النظر','الكسل','شيء آخر'],
+ p4a1:['قمت للصلاة','قرأت القرآن بدل الراحة','ساعدت أحدًا','استيقظت مبكرًا','شيء آخر'],
+ p4a2:['غيبة','جدال','كذب','سخرية','كلام لا فائدة منه'],
  p5a0:NAMES,p5a1:NAMES,p5a2:NAMES,
- p6a0:['الصحة','الأهل','الأكل والشرب','الأمان','البيت','الرزق','النوم','الإسلام','الصلاة','الأصحاب','راحة البال','العافية'],
- p6a1:['نعمة جديدة','فرج من همّ','نجاح','عافية','خبر حلو'],
- p6a2:['الصحة في الصلاة','الفلوس في صدقة','الوقت في قرآن','اللسان في ذكر','الموبايل في سماع درس'],
+ p6a0:['الصحة','الأهل','الطعام والشراب','الأمان','البيت','الرزق','النوم','الإسلام','الصلاة','الأصدقاء','راحة البال','العافية'],
+ p6a1:['نعمة جديدة','فرج من همّ','نجاح','عافية','خبر سار'],
+ p6a2:['الصحة في الصلاة','المال في صدقة','الوقت في قرآن','اللسان في ذكر','الهاتف في سماع درس'],
  p7a0:DUAS,p7a1:SINS,p8a1:DUAS,
- p9a0:['درس في المسجد','درس على النت','مجلس ذكر','خطبة','برنامج ديني'],
- p9a1:['اتكلمنا في الدين','نصحني أو نصحته','صلينا مع بعض','ذكّرني بالله'],
+ p9a0:['درس في المسجد','درس عبر الإنترنت','مجلس ذكر','خطبة','برنامج ديني'],
+ p9a1:['تحدثنا في الدين','نصحني أو نصحته','صلينا معًا','ذكّرني بالله'],
  p9a2:['سيرة النبي ﷺ','قصة صحابي','محاضرة','كتاب نافع'],
  p10a1:SINS,
- p10a2:['محتوى على الموبايل','مكان','صحبة','أغاني','مسلسل أو فيلم']
+ p10a2:['محتوى على الهاتف','مكان','صحبة','أغاني','مسلسل أو فيلم']
 };
-const FIXES=['هعمله بدري الصبح','هحط له منبّه','هعمله بعد أول صلاة','هبدأ بحاجة صغيرة','هستعين بالله وأحاول تاني'];
+const FIXES=['سأعمله مبكرًا في الصباح','سأضبط له منبّهًا','سأعمله بعد أول صلاة','سأبدأ بشيء صغير','سأستعين بالله وأحاول مجددًا'];
 function easy(){return settings.easy!==false;}
 function quickFor(a){return QUICK[a.id]||EASY_DEF;}
 function countPresets(a){if(a.max!=null)return [0,15,30,45,60];const m=a.min||1;if(m>=10)return [m,m*2,m*3,m*5,m*10];return [1,2,3,4,5,6,8,10,12].filter(x=>x>=m||x===1);}
@@ -492,11 +496,11 @@ function proveDlg(aid,ctx){
   dlgCtx=ctx||{};
   const k=today(),prev=peek(k).done[aid];
   let body='';
-  if(dlgCtx.prefix)body+='<div class="qref">'+esc(dlgCtx.prefix)+'</div>'+(dlgCtx.append&&prev?'<div class="muted">هيتضاف لتدبّرك السابق النهاردة.</div>':'');
+  if(dlgCtx.prefix)body+='<div class="qref">'+esc(dlgCtx.prefix)+'</div>'+(dlgCtx.append&&prev?'<div class="muted">سيُضاف إلى تدبّرك السابق اليوم.</div>':'');
   const tv=dlgCtx.pre!=null?dlgCtx.pre:(prev&&!dlgCtx.append?prev.v:'');
   if(easy()&&(a.k==='text'||a.k==='list')){
     const q=quickFor(a),need=a.k==='list'?(a.n||3):1;
-    body+='<div class="muted">'+(need>1?'اختار '+AR(need)+' على الأقل':'اختار اللي ينطبق')+'</div><div class="chips big">'+q.map(o=>'<span class="chip" data-chip="'+esc(o)+'">'+esc(o)+'</span>').join('')+'</div>';
+    body+='<div class="muted">'+(need>1?'اختر '+AR(need)+' على الأقل':'اختر ما ينطبق')+'</div><div class="chips big">'+q.map(o=>'<span class="chip" data-chip="'+esc(o)+'">'+esc(o)+'</span>').join('')+'</div>';
   } else {
   if(a.k==='text')body+='<textarea id="pv" placeholder="'+(dlgCtx.ph||'اكتب هنا…')+'">'+esc(tv)+'</textarea>';
   if(a.k==='list'){const v=prev?prev.v:[];for(let i=0;i<(a.n||3);i++)body+='<input type="text" class="pl" style="margin:4px 0" placeholder="'+AR(i+1)+'." value="'+esc(v[i]||'')+'">';}
@@ -505,29 +509,29 @@ function proveDlg(aid,ctx){
     if(easy()){const start=tv!==''&&tv!=null?+tv:(a.max!=null?0:(a.min||1));
       body+='<div class="stepper"><button type="button" data-step="-1">−</button><b id="pvShow">'+AR(start)+'</b><button type="button" data-step="1">+</button></div><input type="hidden" id="pv" value="'+start+'">'+
         '<div class="chips big" style="justify-content:center">'+countPresets(a).map(x=>'<span class="chip" data-setc="'+x+'">'+AR(x)+'</span>').join('')+'</div>';}
-    else body+='<input type="number" inputmode="numeric" id="pv" value="'+esc(tv)+'" placeholder="'+(a.max!=null?'الحد: '+AR(a.max):'أقل حاجة: '+AR(a.min||1))+'">';
+    else body+='<input type="number" inputmode="numeric" id="pv" value="'+esc(tv)+'" placeholder="'+(a.max!=null?'الحد: '+AR(a.max):'الحد الأدنى: '+AR(a.min||1))+'">';
   }
   if(a.k==='choice'){const v=prev?prev.v:[];body+='<div class="chips">'+a.opts.map(o=>'<span class="chip'+(v.includes(o)?' on':'')+'" data-chip="'+esc(o)+'">'+esc(o)+'</span>').join('')+'</div>';}
   const h=new Date().getHours();
-  const note=a.w&&!inWin(a.w,h)?'<div class="muted" style="color:var(--warn)">ملاحظة: إنت برّه وقته ('+winTxt(a.w)+') — هيتسجل «متأخر».</div>':'';
+  const note=a.w&&!inWin(a.w,h)?'<div class="muted" style="color:var(--warn)">ملاحظة: أنت خارج وقته ('+winTxt(a.w)+') — سيُسجَّل «متأخرًا».</div>':'';
   openDlg('<h3>'+esc(a.t)+'</h3><div class="muted">الإثبات: '+esc(a.q)+'</div>'+note+'<div style="margin-top:8px">'+body+'</div><div class="err" id="perr"></div>'+
-    '<div class="prow"><button class="gold" data-save="'+aid+'">'+(easy()?'✓ سجّل':'سجّل بالإثبات')+'</button>'+(prev?'<button class="warn" data-undo="'+aid+'">إلغاء التسجيل</button>':'')+'<button class="ghost" data-close>لسه</button></div>');
+    '<div class="prow"><button class="gold" data-save="'+aid+'">'+(easy()?'✓ سجّل':'سجّل بالإثبات')+'</button>'+(prev?'<button class="warn" data-undo="'+aid+'">إلغاء التسجيل</button>':'')+'<button class="ghost" data-close>ليس بعد</button></div>');
 }
 function saveProof(aid){
   const a=allActs().find(x=>x.id===aid);const err=m=>document.getElementById('perr').textContent=m;let v;
   if(easy()&&(a.k==='text'||a.k==='list')){const sel=[...document.querySelectorAll('#dlgIn .chip.on')].map(c=>c.dataset.chip),need=a.k==='list'?(a.n||3):1;
-    if(sel.length<need)return err(need>1?'اختار '+AR(need)+' على الأقل.':'اختار حاجة واحدة على الأقل.');
+    if(sel.length<need)return err(need>1?'اختر '+AR(need)+' على الأقل.':'اختر شيئًا واحدًا على الأقل.');
     v=a.k==='list'?sel:sel.join('، ');
     if(a.k==='text'){if(dlgCtx.prefix)v=dlgCtx.prefix+' — '+v;const pr=peek(today()).done[aid];if(dlgCtx.append&&pr&&pr.v)v=(pr.v+'\n'+v).slice(-1500);}
   }
   else if(a.k==='text'){v=document.getElementById('pv').value.trim();if(v.length<(a.min||3))return err('الإثبات قصير — اكتب على الأقل '+AR(a.min||3)+' حروف بصدق.');v=v.slice(0,600);
     if(dlgCtx.prefix)v=dlgCtx.prefix+' — '+v;
     const pr=peek(today()).done[aid];if(dlgCtx.append&&pr&&pr.v)v=(pr.v+'\n'+v).slice(-1500);}
-  if(a.k==='count'){v=Number(document.getElementById('pv').value);if(!isFinite(v)||document.getElementById('pv').value==='')return err('اكتب رقم.');
-    if(a.max!=null&&v>a.max)return err('ده أكتر من الحد ('+AR(a.max)+'). ما يتحسبش — جاهد نفسك بكرة.');
-    if(a.min!=null&&v<a.min)return err('لسه أقل من المطلوب ('+AR(a.min)+'). كمّل وارجع سجّل.');}
-  if(a.k==='list'&&!easy()){v=[...document.querySelectorAll('.pl')].map(i=>i.value.trim()).filter(Boolean).map(s=>s.slice(0,120));if(v.length<(a.n||3))return err('محتاج '+AR(a.n||3)+' حاجات محددة.');}
-  if(a.k==='choice'){v=[...document.querySelectorAll('#dlgIn .chip.on')].map(c=>c.dataset.chip);if(v.length<(a.min||1))return err(a.min===a.opts.length?'لازم كلهم عشان يتحسب. اللي فاتك اقضيه واستغفر.':'علّم على واحدة على الأقل.');}
+  if(a.k==='count'){v=Number(document.getElementById('pv').value);if(!isFinite(v)||document.getElementById('pv').value==='')return err('اكتب رقمًا.');
+    if(a.max!=null&&v>a.max)return err('هذا أكثر من الحد ('+AR(a.max)+'). لن يُحتسب — جاهد نفسك غدًا.');
+    if(a.min!=null&&v<a.min)return err('ما زال أقل من المطلوب ('+AR(a.min)+'). أكمل ثم عُد وسجّل.');}
+  if(a.k==='list'&&!easy()){v=[...document.querySelectorAll('.pl')].map(i=>i.value.trim()).filter(Boolean).map(s=>s.slice(0,120));if(v.length<(a.n||3))return err('تحتاج إلى '+AR(a.n||3)+' أشياء محددة.');}
+  if(a.k==='choice'){v=[...document.querySelectorAll('#dlgIn .chip.on')].map(c=>c.dataset.chip);if(v.length<(a.min||1))return err(a.min===a.opts.length?'يجب إتمامها كلها ليُحتسب. اقضِ ما فاتك واستغفر.':'ضع علامة على واحدة على الأقل.');}
   const h=new Date().getHours();
   day(today()).done[aid]={at:Date.now(),v,late:!!(a.w&&!inWin(a.w,h))};
   delete snooze[aid];closeDlg();mark(today());render();
@@ -540,23 +544,23 @@ function dueNow(){
 }
 function apkBanner(){
   try{if(window.Android&&Android.getApkUpdate&&Android.getApkUpdate()>Android.getAppVersion())
-    return '<div class="card due"><h3>⬆ فيه نسخة جديدة من التطبيق</h3><div>دوس «حدّث الآن» وبعدها «تحديث» — بياناتك مش هتتمسح.</div><div class="prow"><button class="gold" data-apk>حدّث الآن</button></div></div>';}catch(e){}
+    return '<div class="card due"><h3>⬆ توجد نسخة جديدة من التطبيق</h3><div>اضغط «حدّث الآن» ثم «تحديث» — لن تُحذف بياناتك.</div><div class="prow"><button class="gold" data-apk>حدّث الآن</button></div></div>';}catch(e){}
   return '';
 }
 function renderForce(){
   const y=ago(1),f=document.getElementById('force');
   const hadData=Object.keys(days).some(k=>k<today());
-  if(hadData&&!peek(y).review){f.innerHTML=apkBanner()+'<div class="card force"><h3>⚖ ما حاسبتش نفسك امبارح</h3><div>قبل ما تكمّل يومك، اقفل حساب امبارح.</div><div class="prow"><button class="gold" data-rv="'+y+'">حاسب نفسك على امبارح</button></div></div>';return;}
+  if(hadData&&!peek(y).review){f.innerHTML=apkBanner()+'<div class="card force"><h3>⚖ لم تحاسب نفسك أمس</h3><div>قبل أن تكمل يومك، أغلق محاسبة الأمس.</div><div class="prow"><button class="gold" data-rv="'+y+'">حاسب نفسك على يوم أمس</button></div></div>';return;}
   const h=new Date().getHours();
-  if(h>=21&&!peek(today()).review){f.innerHTML=apkBanner()+'<div class="card force"><h3>⚖ وقت المحاسبة</h3><div>«حاسبوا أنفسكم قبل أن تحاسبوا». قبل ما تنام، راجع يومك.</div><div class="prow"><button class="gold" data-rv="'+today()+'">ابدأ المحاسبة</button></div></div>';return;}
+  if(h>=21&&!peek(today()).review){f.innerHTML=apkBanner()+'<div class="card force"><h3>⚖ وقت المحاسبة</h3><div>«حاسبوا أنفسكم قبل أن تحاسبوا». قبل أن تنام، راجع يومك.</div><div class="prow"><button class="gold" data-rv="'+today()+'">ابدأ المحاسبة</button></div></div>';return;}
   f.innerHTML=apkBanner();
 }
 function renderDue(){
   const list=dueNow(),el=document.getElementById('due');
   if(!list.length){el.innerHTML='';return;}
-  el.innerHTML='<div class="card due"><h3>⏰ دلوقتي وقته — عملتها؟</h3>'+list.slice(0,3).map(a=>
-    '<div style="padding:6px 0;border-top:1px solid #4a5a3a"><b>'+esc(a.t)+'</b> <span class="muted">'+winTxt(a.w)+'</span><div class="prow" style="margin-top:4px"><button class="gold" data-prove="'+a.id+'">أيوه — هثبت</button><button class="ghost" data-snooze="'+a.id+'">لسه (فكّرني بعد ٣٠ د)</button></div></div>').join('')+
-    (list.length>3?'<div class="muted">و'+AR(list.length-3)+' كمان…</div>':'')+'</div>';
+  el.innerHTML='<div class="card due"><h3>⏰ حان وقته الآن — هل فعلته؟</h3>'+list.slice(0,3).map(a=>
+    '<div style="padding:6px 0;border-top:1px solid #4a5a3a"><b>'+esc(a.t)+'</b> <span class="muted">'+winTxt(a.w)+'</span><div class="prow" style="margin-top:4px"><button class="gold" data-prove="'+a.id+'">نعم — سأُثبت</button><button class="ghost" data-snooze="'+a.id+'">ليس بعد (ذكّرني بعد ٣٠ د)</button></div></div>').join('')+
+    (list.length>3?'<div class="muted">و'+AR(list.length-3)+' المزيد…</div>':'')+'</div>';
 }
 
 /* ---------- suggestion ---------- */
@@ -581,16 +585,16 @@ function renderToday(){
   document.getElementById('s-streak').textContent=AR(reviewStreak());
   const sg=document.getElementById('suggest');
   if(suggestFor){const alt=pickAlt(suggestFor),from=PILLARS.find(p=>p.id===suggestFor);
-    sg.innerHTML=alt?'<div class="card due"><h3>ولا يهمك — اشتغل على التانية</h3><div class="muted">بدل «'+esc(from.t)+'»، عوّض النهاردة بـ:</div><div style="font-weight:700;margin:4px 0">'+esc(alt.t)+'</div>'+acts(alt.id).map(a=>actRow(a,k)).join('')+'<div class="prow"><button class="ghost" id="sgClose">تمام</button></div></div>'
-      :'<div class="good">ما شاء الله، كل الأسباب التانية اتعمل فيها النهاردة.</div>';}
+    sg.innerHTML=alt?'<div class="card due"><h3>لا بأس — اعمل على الأسباب الأخرى</h3><div class="muted">بدل «'+esc(from.t)+'»، عوّض اليوم بـ:</div><div style="font-weight:700;margin:4px 0">'+esc(alt.t)+'</div>'+acts(alt.id).map(a=>actRow(a,k)).join('')+'<div class="prow"><button class="ghost" id="sgClose">حسنًا</button></div></div>'
+      :'<div class="good">ما شاء الله، عُمل اليوم في كل الأسباب الأخرى.</div>';}
   else sg.innerHTML='';
   document.getElementById('pillars').innerHTML=PILLARS.map((p,i)=>{
     const done=pDone(p.id,k),skip=pSkip(p.id,k),s=sinceLast(p.id),dc=doneCount(p.id,k);
-    let meta=skip?'ماقدرتش النهاردة — عوّض بسبب تاني':pillarExcused(p.id,k)?'🌸 معذورة — شوفي البدائل في قسم العذر':AR(dc)+' من '+AR(acts(p.id).length)+' بإثبات';
-    if(!dc&&!skip&&!pillarExcused(p.id,k)){if(s===null)meta+=' · <span class="late">لسه ما بدأتش</span>';else if(s>=3)meta+=' · <span class="late">مقصّر من '+AR(s)+' أيام</span>';}
+    let meta=skip?'لم أستطع اليوم — عوّض بسبب آخر':pillarExcused(p.id,k)?'🌸 معذورة — انظري البدائل في قسم العذر':AR(dc)+' من '+AR(acts(p.id).length)+' بإثبات';
+    if(!dc&&!skip&&!pillarExcused(p.id,k)){if(s===null)meta+=' · <span class="late">لم تبدأ بعد</span>';else if(s>=3)meta+=' · <span class="late">مقصّر منذ'+AR(s)+' أيام</span>';}
     return '<div class="pillar'+(done?' done':'')+(skip&&!done?' skip':'')+(openPillar===p.id?' open':'')+'" data-p="'+p.id+'"><div class="ph" data-toggle="'+p.id+'"><div class="badge">'+(done?'✓':AR(i+1))+'</div><div class="pt">'+esc(p.t)+'<div class="pmeta">'+meta+'</div></div><div class="chev">‹</div></div><div class="pb">'+
       acts(p.id).map(a=>actRow(a,k)).join('')+
-      '<div class="prow">'+(skip?'<button class="ghost" data-unskip="'+p.id+'">إلغاء «ماقدرتش»</button>':(!done?'<button class="warn" data-skip="'+p.id+'">ماقدرتش النهاردة ← اشتغل على غيره</button>':''))+'</div></div></div>';
+      '<div class="prow">'+(skip?'<button class="ghost" data-unskip="'+p.id+'">إلغاء «لم أستطع»</button>':(!done?'<button class="warn" data-skip="'+p.id+'">لم أستطع اليوم ← اعمل على غيره</button>':''))+'</div></div></div>';
   }).join('');
   document.getElementById('rvDot').innerHTML=(!peek(ago(1)).review&&Object.keys(days).some(x=>x<today()))||(new Date().getHours()>=21&&!peek(k).review)?'<span class="dot"></span>':'';
 }
@@ -604,30 +608,30 @@ function rvDraftSet(k,pid,field,val){try{const all=JSON.parse(localStorage.getIt
 function rvDraftClear(k){try{const all=JSON.parse(localStorage.getItem('rvDraft')||'{}');delete all[k];localStorage.setItem('rvDraft',JSON.stringify(all));}catch(e){}}
 function renderReview(){
   const k=rvKey||today(),d=peek(k),r=d.review,el=document.getElementById('review');
-  const label=k===today()?'النهاردة':(k===ago(1)?'امبارح':k);
+  const label=k===today()?'اليوم':(k===ago(1)?'أمس':k);
   const doneP=PILLARS.filter(p=>pDone(p.id,k)),miss=PILLARS.filter(p=>!pDone(p.id,k)&&!pillarExcused(p.id,k));
   const totalActs=Object.keys(d.done||{}).length,lates=Object.values(d.done||{}).filter(x=>x.late).length;
   const pct=Math.round(doneP.length*10);
-  let msg=pct>=80?'ما شاء الله — يوم قريب من ربنا. اسأل الله الثبات.':pct>=50?'يوم طيب. ركّز بكرة على اللي فاتك.':pct>=20?'فيه تقصير واضح. ابدأ بكرة بعمل صغير في كل سبب فاتك.':'يوم بعيد عن البوصلة. ما تيأسش — «إن الحسنات يذهبن السيئات». ابدأ من الفجر.';
+  let msg=pct>=80?'ما شاء الله — يوم قريب من الله. اسأل الله الثبات.':pct>=50?'يوم طيب. ركّز غدًا على ما فاتك.':pct>=20?'هناك تقصير واضح. ابدأ غدًا بعمل صغير في كل سبب فاتك.':'يوم بعيد عن البوصلة. لا تيأس — «إن الحسنات يذهبن السيئات». ابدأ من الفجر.';
   let h='<h2>محاسبة '+label+'</h2><div class="card"><div class="summary" style="margin:0"><div class="box"><div class="num">'+AR(doneP.length)+'/'+AR(10)+'</div><div class="lbl">أسباب</div></div><div class="box"><div class="num">'+AR(totalActs)+'</div><div class="lbl">أعمال بإثبات</div></div><div class="box"><div class="num">'+AR(lates)+'</div><div class="lbl">متأخرة</div></div></div><p style="margin:8px 0 0">'+msg+'</p></div>';
-  if(doneP.length){h+='<h2>اللي عملته — راجع إثباتك</h2><div class="card">';
+  if(doneP.length){h+='<h2>ما عملته — راجع إثباتك</h2><div class="card">';
     doneP.forEach(p=>{acts(p.id).forEach(a=>{const x=(d.done||{})[a.id];if(x)h+='<div class="rv"><b>'+esc(a.t)+'</b>'+(x.late?'<span class="tag lt">متأخر</span>':'')+'<div class="muted">✎ '+esc(proofTxt(a,x))+'</div></div>';});});
-    h+='<div class="muted" style="margin-top:6px">لو فيه إثبات مش صادق، ارجع ألغيه. البوصلة دي بينك وبين ربنا.</div></div>';}
+    h+='<div class="muted" style="margin-top:6px">إن كان هناك إثبات غير صادق فارجع وألغِه. هذه البوصلة بينك وبين ربك.</div></div>';}
   if(miss.length){
-    h+='<h2>اللي قصّرت فيه</h2>';
+    h+='<h2>ما قصّرت فيه</h2>';
     if(r){h+='<div class="card">';miss.forEach(p=>{const it=(r.items||{})[p.id]||{};h+='<div class="rv"><b>'+esc(p.t)+'</b><div class="muted">السبب: '+esc(it.r||'—')+(it.fix?' · التعويض: '+esc(it.fix):'')+'</div></div>';});h+='</div>';}
-    else{h+='<div class="card"><div class="muted">لكل سبب فاتك: اختار ليه، و'+(easy()?'اختار':'اكتب')+' هتعوّضه إزاي بكرة. ما ينفعش تقفل المحاسبة من غير كده.</div>';
+    else{h+='<div class="card"><div class="muted">لكل سبب فاتك: اختر سببه، و'+(easy()?'اختر':'اكتب')+' كيف ستعوّضه غدًا. لا يمكن إغلاق المحاسبة دون ذلك.</div>';
       const dr=rvDraft(k);
-      if(miss.length>1)h+='<div class="prow" style="margin:6px 0"><button class="ghost" data-rvall="'+k+'">📋 نفس اختيار أول سبب للباقي كله</button></div>';
-      miss.forEach(p=>{const it=dr[p.id]||{},ok=it.r&&(it.fix||'').trim().length>=2;h+='<div class="rv" data-mp="'+p.id+'"><b>'+(ok?'✅ ':'')+esc(p.t)+'</b>'+(pSkip(p.id,k)?' <span class="tag lt">ماقدرتش</span>':'')+'<div class="chips">'+REASONS.map(x=>'<span class="chip'+(it.r===x?' on':'')+'" data-rchip="'+p.id+'" data-rk="'+k+'" data-val="'+esc(x)+'">'+esc(x)+'</span>').join('')+'</div>'+(easy()?'<div class="muted" style="margin-top:6px">هتعوّضه إزاي؟</div><div class="chips">'+FIXES.map(x=>'<span class="chip fixc'+(it.fix===x?' on':'')+'" data-fchip="'+p.id+'" data-rk="'+k+'" data-val="'+esc(x)+'">'+esc(x)+'</span>').join('')+'</div>':'<input type="text" class="fix" data-fix="'+p.id+'" data-rk="'+k+'" value="'+esc(it.fix||'')+'" placeholder="هعوّض إزاي بكرة؟ (عمل محدد)">')+'</div>';});
+      if(miss.length>1)h+='<div class="prow" style="margin:6px 0"><button class="ghost" data-rvall="'+k+'">📋 طبّق اختيار السبب الأول على الباقي</button></div>';
+      miss.forEach(p=>{const it=dr[p.id]||{},ok=it.r&&(it.fix||'').trim().length>=2;h+='<div class="rv" data-mp="'+p.id+'"><b>'+(ok?'✅ ':'')+esc(p.t)+'</b>'+(pSkip(p.id,k)?' <span class="tag lt">لم أستطع</span>':'')+'<div class="chips">'+REASONS.map(x=>'<span class="chip'+(it.r===x?' on':'')+'" data-rchip="'+p.id+'" data-rk="'+k+'" data-val="'+esc(x)+'">'+esc(x)+'</span>').join('')+'</div>'+(easy()?'<div class="muted" style="margin-top:6px">كيف ستعوّضه؟</div><div class="chips">'+FIXES.map(x=>'<span class="chip fixc'+(it.fix===x?' on':'')+'" data-fchip="'+p.id+'" data-rk="'+k+'" data-val="'+esc(x)+'">'+esc(x)+'</span>').join('')+'</div>':'<input type="text" class="fix" data-fix="'+p.id+'" data-rk="'+k+'" value="'+esc(it.fix||'')+'" placeholder="كيف سأعوّض غدًا؟ (عمل محدد)">')+'</div>';});
       h+='</div>';}
   }
-  if(!r){h+=(easy()?'':'<label class="f">كلمة لنفسك (اختياري)</label>')+'<textarea id="rvNote"'+(easy()?' style="display:none"':'')+'" data-rk="'+k+'" placeholder="إيه اللي قرّبك وإيه اللي بعّدك النهاردة؟">'+esc((rvDraft(k)._note||{}).t||'')+'</textarea><div class="err" id="rerr"></div><div class="prow"><button class="gold" data-closerv="'+k+'">اقفل محاسبة '+label+'</button></div>'+(miss.length?'<div class="muted">فاضل: '+AR(miss.filter(p=>{const it=rvDraft(k)[p.id]||{};return !(it.r&&(it.fix||'').trim().length>=2);}).length)+' من '+AR(miss.length)+'</div>':'');}
-  else{h+=(r.note?'<div class="card"><div class="muted">كلمتك لنفسك:</div>'+esc(r.note)+'</div>':'')+'<div class="good">✓ المحاسبة متقفلة '+(r.late?'(متأخرة)':'')+'</div>';}
+  if(!r){h+=(easy()?'':'<label class="f">كلمة لنفسك (اختياري)</label>')+'<textarea id="rvNote"'+(easy()?' style="display:none"':'')+'" data-rk="'+k+'" placeholder="ما الذي قرّبك وما الذي أبعدك اليوم؟">'+esc((rvDraft(k)._note||{}).t||'')+'</textarea><div class="err" id="rerr"></div><div class="prow"><button class="gold" data-closerv="'+k+'">أغلق محاسبة '+label+'</button></div>'+(miss.length?'<div class="muted">فاضل: '+AR(miss.filter(p=>{const it=rvDraft(k)[p.id]||{};return !(it.r&&(it.fix||'').trim().length>=2);}).length)+' من '+AR(miss.length)+'</div>':'');}
+  else{h+=(r.note?'<div class="card"><div class="muted">كلمتك لنفسك:</div>'+esc(r.note)+'</div>':'')+'<div class="good">✓ المحاسبة مغلقة '+(r.late?'(متأخرة)':'')+'</div>';}
   // previous unreviewed
   const pend=[];for(let i=1;i<=7;i++){const kk=ago(i);if(days[kk]&&!days[kk].review&&kk!==k)pend.push(kk);}
-  if(pend.length)h+='<h2>أيام لسه ما اتحاسبتش</h2>'+pend.map(x=>'<button style="margin:3px" data-rv="'+x+'">'+x+'</button>').join('');
-  if(k!==today())h+='<div class="prow" style="margin-top:12px"><button class="ghost" data-rv="'+today()+'">رجوع لمحاسبة النهاردة</button></div>';
+  if(pend.length)h+='<h2>أيام لم تُحاسَب بعد</h2>'+pend.map(x=>'<button style="margin:3px" data-rv="'+x+'">'+x+'</button>').join('');
+  if(k!==today())h+='<div class="prow" style="margin-top:12px"><button class="ghost" data-rv="'+today()+'">رجوع لمحاسبة اليوم</button></div>';
   h+='<p class="quote">«حاسبوا أنفسكم قبل أن تحاسبوا»</p>';
   el.innerHTML=h;
 }
@@ -639,18 +643,18 @@ function closeReview(k){
     const r=(c&&c.dataset.val)||(dr[p.id]||{}).r||'';
     const fc=document.querySelector('.chip.on[data-fchip="'+p.id+'"]');
     const fix=((fc&&fc.dataset.val)||(f&&f.value)||(dr[p.id]||{}).fix||'').trim();
-    if(!r||fix.length<2){const msg='كمّل: «'+p.t+'» — '+(!r?'اختار السبب':(easy()?'اختار هتعوّضه إزاي':'اكتب هتعوّضه إزاي'))+'.';document.getElementById('rerr').textContent=msg;
+    if(!r||fix.length<2){const msg='أكمل: «'+p.t+'» — '+(!r?'اختر السبب':(easy()?'اختر كيف ستعوّضه':'اكتب كيف ستعوّضه'))+'.';document.getElementById('rerr').textContent=msg;
       const el=document.querySelector('[data-mp="'+p.id+'"]');if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.style.outline='2px solid #e46b6b';setTimeout(()=>el.style.outline='',2500);}
-      openDlg('<h3>لسه ناقص حاجة</h3><p>'+esc(msg)+'</p><div class="prow"><button class="gold" id="dlgX">تمام</button></div>');return;}
+      openDlg('<h3>ما زال هناك شيء ناقص</h3><p>'+esc(msg)+'</p><div class="prow"><button class="gold" id="dlgX">حسنًا</button></div>');return;}
     items[p.id]={r,fix:fix.slice(0,200)};
   }
   const n=document.getElementById('rvNote');
   d.review={at:Date.now(),items,note:n?n.value.trim().slice(0,500):'',late:k!==today()};
   rvDraftClear(k);mark(k);try{lsSave();}catch(e){}try{syncNative();}catch(e){}
-  const label=k===today()?'النهاردة':(k===ago(1)?'امبارح':k);
+  const label=k===today()?'اليوم':(k===ago(1)?'أمس':k);
   const pend=[];for(let i=1;i<=7;i++){const kk=ago(i);if(days[kk]&&!days[kk].review)pend.push(kk);}
   render();window.scrollTo({top:0,behavior:'smooth'});
-  openDlg('<h3>✓ اتقفلت محاسبة '+esc(label)+'</h3><p>'+(pend.length?'فاضل '+AR(pend.length)+' يوم لسه ما اتحاسبتش.':'جزاك الله خيرًا. «حاسبوا أنفسكم قبل أن تحاسبوا».')+'</p><div class="prow">'+(pend.length?'<button class="gold" data-rv="'+pend[pend.length-1]+'" id="dlgX">حاسب '+(pend[pend.length-1]===ago(1)?'امبارح':pend[pend.length-1])+'</button>':'')+'<button class="'+(pend.length?'ghost':'gold')+'" id="dlgX2">تمام</button></div>');
+  openDlg('<h3>✓ أُغلقت محاسبة '+esc(label)+'</h3><p>'+(pend.length?'فاضل '+AR(pend.length)+' يوم لم يُحاسَب بعد.':'جزاك الله خيرًا. «حاسبوا أنفسكم قبل أن تحاسبوا».')+'</p><div class="prow">'+(pend.length?'<button class="gold" data-rv="'+pend[pend.length-1]+'" id="dlgX">حاسب '+(pend[pend.length-1]===ago(1)?'أمس':pend[pend.length-1])+'</button>':'')+'<button class="'+(pend.length?'ghost':'gold')+'" id="dlgX2">حسنًا</button></div>');
 }
 
 /* ---------- compass / stats ---------- */
@@ -667,54 +671,54 @@ function renderCompass(){
   document.getElementById('heat').innerHTML=t;
   const cnt={};Object.values(days).forEach(d=>{if(d.review&&d.review.items)Object.values(d.review.items).forEach(it=>{if(it.r)cnt[it.r]=(cnt[it.r]||0)+1;});});
   const arr=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);
-  document.getElementById('reasons').innerHTML=arr.length?'<div class="card">'+arr.map(([r,n],i)=>'<div class="rv">'+(i===0?'<b>'+esc(r)+'</b> ← أكتر حاجة بتبعدك. خلّي ليها خطة.':esc(r))+' — '+AR(n)+' مرة</div>').join('')+'</div>':'<div class="muted">هتظهر هنا بعد أول محاسبة.</div>';
+  document.getElementById('reasons').innerHTML=arr.length?'<div class="card">'+arr.map(([r,n],i)=>'<div class="rv">'+(i===0?'<b>'+esc(r)+'</b> ← أكثر ما يُبعدك. ضع له خطة.':esc(r))+' — '+AR(n)+' مرة</div>').join('')+'</div>':'<div class="muted">ستظهر هنا بعد أول محاسبة.</div>';
 }
 
 /* ---------- edit ---------- */
-const KINDS={text:'إجابة مكتوبة',count:'رقم',list:'قائمة ٣ حاجات'};
+const KINDS={text:'إجابة مكتوبة',count:'رقم',list:'قائمة ٣ أشياء'};
 function testCard(){
   if(!window.Android)return '';
-  if(!Android.testNotification)return '<div class="card due"><h3>🔔 جرّب الإشعار</h3><div>نزّل آخر نسخة من التطبيق عشان الزرار ده يشتغل.</div><div class="prow"><button class="gold" data-apk>تنزيل التحديث</button></div></div>';
-  return '<div class="card due"><h3>🔔 جرّب الإشعار</h3><div class="muted">اتأكد إن التنبيهات بتوصل الموبايل والساعة. «بعد دقيقة» عشان تقفل الشاشة وتجرّب.</div><div class="prow"><button class="gold" data-test="0">دلوقتي</button><button data-test="60">بعد دقيقة</button></div><div class="muted" id="testMsg"></div></div>';
+  if(!Android.testNotification)return '<div class="card due"><h3>🔔 جرّب الإشعار</h3><div>نزّل أحدث نسخة من التطبيق ليعمل هذا الزر.</div><div class="prow"><button class="gold" data-apk>تنزيل التحديث</button></div></div>';
+  return '<div class="card due"><h3>🔔 جرّب الإشعار</h3><div class="muted">تأكد من وصول التنبيهات إلى الهاتف والساعة. اختر «بعد دقيقة» لتغلق الشاشة وتجرّب.</div><div class="prow"><button class="gold" data-test="0">الآن</button><button data-test="60">بعد دقيقة</button></div><div class="muted" id="testMsg"></div></div>';
 }
 function speakCard(){
   if(!window.Android)return '';
-  if(!Android.setSpeak)return '<div class="card due"><h3>🔊 التنبيهات الناطقة</h3><div>نزّل آخر نسخة من التطبيق عشان التنبيهات تتقري بصوت.</div><div class="prow"><button class="gold" data-apk>تنزيل التحديث</button></div></div>';
+  if(!Android.setSpeak)return '<div class="card due"><h3>🔊 التنبيهات الناطقة</h3><div>نزّل أحدث نسخة من التطبيق لتُقرأ التنبيهات بصوت.</div><div class="prow"><button class="gold" data-apk>تنزيل التحديث</button></div></div>';
   let on=true;try{on=Android.getSpeak();}catch(e){}
-  return '<div class="card due"><h3>🔊 التنبيهات الناطقة</h3><div class="muted">التطبيق بيقول التنبيه بصوت أول ما يوصل. الصوت بيمشي على صوت الإشعارات، فلو الموبايل صامت مش هيتكلم.</div>'+
-    '<div class="prow"><button class="'+(on?'gold':'ghost')+'" data-speak="1">'+(on?'✓ ':'')+'شغّال</button><button class="'+(!on?'gold':'ghost')+'" data-speak="0">'+(!on?'✓ ':'')+'مقفول</button><button data-speaktest>▶ جرّب الصوت</button></div><div class="muted" id="speakMsg"></div></div>'+easyCard()+flipCard()+gapCard();
+  return '<div class="card due"><h3>🔊 التنبيهات الناطقة</h3><div class="muted">ينطق التطبيق التنبيه بصوت فور وصوله. يتبع الصوتُ مستوى صوت الإشعارات، فإن كان الهاتف صامتًا فلن ينطق.</div>'+
+    '<div class="prow"><button class="'+(on?'gold':'ghost')+'" data-speak="1">'+(on?'✓ ':'')+'مفعّل</button><button class="'+(!on?'gold':'ghost')+'" data-speak="0">'+(!on?'✓ ':'')+'متوقف</button><button data-speaktest>▶ جرّب الصوت</button></div><div class="muted" id="speakMsg"></div></div>'+easyCard()+flipCard()+gapCard();
 }
-function easyCard(){return '<div class="card"><h3>👴 الوضع السهل (من غير كتابة)</h3><div class="muted">الإثبات والمحاسبة بالاختيارات وعلامة ✓ بس، والأرقام بزرار + و −. مناسب لكبار السن.</div><div class="chips big"><span class="chip'+(easy()?' on':'')+'" data-easy="1">✓ شغّال</span><span class="chip'+(!easy()?' on':'')+'" data-easy="0">بالكتابة</span></div></div>';}
+function easyCard(){return '<div class="card"><h3>👴 الوضع السهل (بلا كتابة)</h3><div class="muted">الإثبات والمحاسبة بالاختيارات وعلامة ✓ فقط، والأرقام بزرّي + و −. مناسب لكبار السن.</div><div class="chips big"><span class="chip'+(easy()?' on':'')+'" data-easy="1">✓ مفعّل</span><span class="chip'+(!easy()?' on':'')+'" data-easy="0">بالكتابة</span></div></div>';}
 function flipCard(){
   if(!(window.Android&&Android.setFlip))return '';
   let on=true;try{on=Android.getFlip();}catch(e){}
-  return '<div class="card"><h3>🔄 اقلب الموبايل عشان يسكت</h3><div class="muted">لو الموبايل بيتكلّم (تنبيه، ذكر، أذان، منبّه)، اقلبه على وشّه والصوت يسكت على طول. لو كان مقلوب أصلًا وقت التنبيه، هيرنّ عادي.</div><div class="chips big"><span class="chip'+(on?' on':'')+'" data-flip="1">✓ شغّال</span><span class="chip'+(!on?' on':'')+'" data-flip="0">مقفول</span></div></div>';
+  return '<div class="card"><h3>🔄 اقلب الهاتف ليصمت</h3><div class="muted">إذا كان الهاتف ينطق (تنبيه، ذكر، أذان، منبّه)، فاقلبه على وجهه ليصمت الصوت فورًا. وإذا كان مقلوبًا أصلًا وقت التنبيه، فسيرنّ كالمعتاد.</div><div class="chips big"><span class="chip'+(on?' on':'')+'" data-flip="1">✓ مفعّل</span><span class="chip'+(!on?' on':'')+'" data-flip="0">متوقف</span></div></div>';
 }
 function gapCard(){
-  if(!Android.setGap)return '<div class="card due"><h3>⏳ مسافة بين الإشعارات</h3><div>نزّل آخر نسخة من التطبيق عشان الإشعارات تبقى متباعدة.</div><div class="prow"><button class="gold" data-apk>تنزيل التحديث</button></div></div>';
+  if(!Android.setGap)return '<div class="card due"><h3>⏳ مسافة بين الإشعارات</h3><div>نزّل أحدث نسخة من التطبيق لتصبح الإشعارات متباعدة.</div><div class="prow"><button class="gold" data-apk>تنزيل التحديث</button></div></div>';
   let g=10;try{g=Android.getGap();}catch(e){}
-  return '<div class="card"><h3>⏳ مسافة بين الإشعارات</h3><div class="muted">أقل وقت بين أي إشعارين. لو تنبيه عمل جه قريب من إشعار تاني، بيستنى لحد ما المسافة تعدّي. ولو ذكر جه قريب، بيتخطّى المرة دي. الأذان بييجي في وقته دايمًا.</div><div class="chips">'+
-    [[0,'من غير'],[5,'٥ د'],[10,'١٠ د'],[15,'١٥ د'],[20,'٢٠ د'],[30,'نص ساعة']].map(x=>'<span class="chip'+(g===x[0]?' on':'')+'" data-gap="'+x[0]+'">'+x[1]+'</span>').join('')+'</div></div>';
+  return '<div class="card"><h3>⏳ مسافة بين الإشعارات</h3><div class="muted">أقل مدة بين أي إشعارين. إذا جاء تنبيه عمل قريبًا من إشعار آخر، ينتظر حتى تمضي المدة. وإذا جاء ذكر قريبًا، يُتخطّى هذه المرة. أما الأذان فيأتي في وقته دائمًا.</div><div class="chips">'+
+    [[0,'بلا'],[5,'٥ د'],[10,'١٠ د'],[15,'١٥ د'],[20,'٢٠ د'],[30,'نصف ساعة']].map(x=>'<span class="chip'+(g===x[0]?' on':'')+'" data-gap="'+x[0]+'">'+x[1]+'</span>').join('')+'</div></div>';
 }
 function speakTest(){
   const m=document.getElementById('speakMsg');try{Android.testSpeak();}catch(e){return;}
   if(m)m.textContent='جارٍ التجربة…';
   let n=0;const iv=setInterval(()=>{n++;let st='';try{st=Android.getTtsStatus();}catch(e){}
     if(st&&st!=='pending'||n>12){clearInterval(iv);if(!m)return;
-      if(st==='ok')m.innerHTML='✓ لو سمعت الصوت يبقى تمام. ولو ما سمعتش، علّي صوت الإشعارات.';
-      else if(st==='no_arabic')m.innerHTML='الموبايل ما فيهوش صوت عربي لتحويل النص لكلام. <button data-ttsset>افتح الإعدادات وحمّل العربي</button>';
-      else m.innerHTML='محرك تحويل النص لكلام مش شغال على الموبايل. <button data-ttsset>افتح الإعدادات</button>';}},500);
+      if(st==='ok')m.innerHTML='✓ إذا سمعت الصوت فكل شيء على ما يرام. وإن لم تسمعه، فارفع صوت الإشعارات.';
+      else if(st==='no_arabic')m.innerHTML='لا يوجد في الهاتف صوت عربي لتحويل النص إلى كلام. <button data-ttsset>افتح الإعدادات ونزّل العربية</button>';
+      else m.innerHTML='محرك تحويل النص إلى كلام لا يعمل على الهاتف. <button data-ttsset>افتح الإعدادات</button>';}},500);
 }
-function womenCard(){const on=!!(settings.women&&settings.women.on);return '<div class="card"><div class="hs"><b>🌸 قسم النساء (فترة العذر الشرعي)</b><span class="chip'+(on?' on':'')+'" data-wtoggle>'+(on?'✓ ظاهر':'مخفي')+'</span></div><div class="muted">لو مستخدمة التطبيق ستّ، فعّلي القسم ده عشان تسجّلي فترة العذر والتطبيق يراعيها.</div></div>';}
-function backupCard(){if(window.Android&&Android.backupExport)return fileBackupCard();return '<div class="card"><b>💾 نسخة احتياطية</b><div class="muted">انسخ بياناتك واحفظها عندك (مثلاً ابعتها لنفسك على واتساب)، وترجّعها في أي وقت.</div><div class="prow"><button class="gold" data-bk="export">انسخ نسخة احتياطية</button><button data-bk="import">استرجاع نسخة</button></div><div id="bkBox"></div></div>';}
+function womenCard(){const on=!!(settings.women&&settings.women.on);return '<div class="card"><div class="hs"><b>🌸 قسم النساء (فترة العذر الشرعي)</b><span class="chip'+(on?' on':'')+'" data-wtoggle>'+(on?'✓ ظاهر':'مخفي')+'</span></div><div class="muted">إذا كانت مستخدمة التطبيق امرأة، فلتفعّل هذا القسم لتسجيل فترة العذر ويراعيها التطبيق.</div></div>';}
+function backupCard(){if(window.Android&&Android.backupExport)return fileBackupCard();return '<div class="card"><b>💾 نسخة احتياطية</b><div class="muted">انسخ بياناتك واحفظها لديك (مثلًا أرسلها لنفسك على واتساب)، واسترجعها متى شئت.</div><div class="prow"><button class="gold" data-bk="export">انسخ نسخة احتياطية</button><button data-bk="import">استرجاع نسخة</button></div><div id="bkBox"></div></div>';}
 function versionCard(){if(!window.Android)return '';let v=0,r=0;try{v=Android.getAppVersion();r=Android.getApkUpdate();}catch(e){}
   return '<div class="card"><div class="hs"><span>📱 نسخة التطبيق: '+AR(v)+'</span>'+(r>v?'<button class="gold" data-apk>⬆ تحديث لنسخة '+AR(r)+'</button>':'<span class="muted">✓ أحدث نسخة</span>')+'</div></div>';}
 function renderEdit(){
   document.getElementById('edit').innerHTML=versionCard()+wisCard()+backupCard()+womenCard()+speakCard()+testCard()+PILLARS.map((p,i)=>'<div class="pillar'+(openPillar==='e'+p.id?' open':'')+'"><div class="ph" data-etoggle="'+p.id+'"><div class="badge">'+AR(i+1)+'</div><div class="pt">'+esc(p.t)+'<div class="pmeta">'+AR(acts(p.id).length)+' أعمال</div></div><div class="chev">‹</div></div><div class="pb">'+
     acts(p.id).map(a=>'<div class="erow"><span>'+esc(a.t)+'<small>'+esc(a.q)+(a.w?' · '+winTxt(a.w):'')+'</small></span><button class="ghost" data-del="'+p.id+'|'+a.id+'">حذف</button></div>').join('')+
-    '<div class="card" style="margin-top:8px"><b>عمل جديد</b><label class="f">اسم العمل</label><input type="text" id="n-'+p.id+'"><label class="f">سؤال الإثبات</label><input type="text" id="q-'+p.id+'" placeholder="مثلاً: عملت إيه بالظبط؟">'+
+    '<div class="card" style="margin-top:8px"><b>عمل جديد</b><label class="f">اسم العمل</label><input type="text" id="n-'+p.id+'"><label class="f">سؤال الإثبات</label><input type="text" id="q-'+p.id+'" placeholder="مثلًا: ماذا عملت بالضبط؟">'+
     '<div class="grid2"><div><label class="f">نوع الإثبات</label><select id="k-'+p.id+'">'+Object.entries(KINDS).map(([v,l])=>'<option value="'+v+'">'+l+'</option>').join('')+'</select></div><div><label class="f">أقل رقم (للنوع رقم)</label><input type="number" id="m-'+p.id+'" value="1"></div>'+
-    '<div><label class="f">التذكير من الساعة</label><input type="number" id="s-'+p.id+'" placeholder="مثلاً ٥" min="0" max="23"></div><div><label class="f">لحد الساعة</label><input type="number" id="e-'+p.id+'" placeholder="مثلاً ٨" min="0" max="23"></div></div>'+
+    '<div><label class="f">التذكير من الساعة</label><input type="number" id="s-'+p.id+'" placeholder="مثلاً ٥" min="0" max="23"></div><div><label class="f">حتى الساعة</label><input type="number" id="e-'+p.id+'" placeholder="مثلاً ٨" min="0" max="23"></div></div>'+
     '<div class="err" id="ee-'+p.id+'"></div><div class="prow"><button class="gold" data-add="'+p.id+'">إضافة</button></div></div></div></div>').join('');
 }
 function addAct(pid){
@@ -769,7 +773,7 @@ async function initQuran(){
   rc.value=pos.r;document.getElementById('qTafsir').value=pos.t;
   if(!qSurahs){
     qMsg('جارٍ تحميل الفهرس…');
-    try{qSurahs=await qJson(QAPI+'surah');}catch(e){qMsg('محتاج اتصال بالإنترنت عشان القرآن يتحمّل.');return;}
+    try{qSurahs=await qJson(QAPI+'surah');}catch(e){qMsg('يلزم اتصال بالإنترنت لتحميل القرآن.');return;}
     sel.innerHTML=qSurahs.map(x=>'<option value="'+x.number+'">'+AR(x.number)+'. '+esc(x.name.replace(/^سُورَةُ\s*/,''))+' ('+AR(x.numberOfAyahs)+')</option>').join('');
   }
   sel.value=pos.s;
@@ -787,7 +791,7 @@ async function loadSurah(n,r,tf){
       return {k:a.numberInSurah,t,page:a.page,tf:(taf.ayahs[i]||{}).text||'',au:(aud.ayahs[i]||{}).audio||''};})};
     qLoadedKey=key;qMsg('');renderAyat();
     if(!settings.quran||settings.quran.s!=+n||settings.quran.r!==r||settings.quran.t!==tf){settings.quran={s:+n,r,t:tf};mark('settings');}
-  }catch(e){qMsg('ما قدرتش أحمّل السورة — اتأكد من الإنترنت وجرّب تاني.');}
+  }catch(e){qMsg('تعذّر تحميل السورة — تأكد من الإنترنت وحاول مجددًا.');}
 }
 function renderAyat(){
   if(!qData)return;
@@ -809,7 +813,7 @@ function renderSess(){
   const el=document.getElementById('qSession');if(!qData){el.innerHTML='';return;}
   const nh=qSess.heard.size,nt=qSess.tafsir.size,np=qSess.pages.size;
   if(!nh&&!nt){el.innerHTML='';return;}
-  el.innerHTML='<div class="sess"><b>جلسة النهاردة</b> <span class="muted">— سمعت '+AR(nh)+' آية · فسّرت '+AR(nt)+' · '+AR(np)+' صفحة</span><div class="prow">'+
+  el.innerHTML='<div class="sess"><b>جلسة اليوم</b> <span class="muted">— سمعت '+AR(nh)+' آية · فسّرت '+AR(nt)+' · '+AR(np)+' صفحة</span><div class="prow">'+
     (nh?'<button class="gold" data-qlog="listen">سجّل الاستماع</button>':'')+
     (np?'<button data-qlog="wird">سجّل الورد ('+AR(np)+' ص)</button>':'')+
     (nt?'<button data-qlog="tafsir">سجّل التفسير</button>':'')+'</div></div>';
@@ -825,29 +829,29 @@ function qPlay(i,cont){
   document.querySelectorAll('.ayah.playing').forEach(e=>e.classList.remove('playing'));
   const el=document.getElementById('ay'+i);if(el){el.classList.add('playing');el.scrollIntoView({behavior:'smooth',block:'center'});}
   qAudio.src=qData.ayat[i].au;
-  qAudio.play().catch(()=>qMsg('دوس ▶ تاني عشان يبدأ الصوت.'));
+  qAudio.play().catch(()=>qMsg('اضغط ▶ مرة أخرى ليبدأ الصوت.'));
 }
 qAudio.addEventListener('ended',()=>{
   if(qCur>=0)qMark(qCur,'h');
   if(qPlaying&&qData&&qCur+1<qData.ayat.length)qPlay(qCur+1,true);
   else qStop();
 });
-qAudio.addEventListener('error',()=>{if(qData)qMsg('الصوت محتاج إنترنت.');});
+qAudio.addEventListener('error',()=>{if(qData)qMsg('الصوت يحتاج إلى الإنترنت.');});
 function qLog(kind){
   if(!qData)return;
   const nm=qData.name.replace(/^سُورَةُ\s*/,'');
   if(kind==='listen')proveDlg(qActId(3),{pre:'سورة '+nm+' — آيات '+qRange(qSess.heard)});
   if(kind==='wird')proveDlg(qActId(0),{pre:String(qSess.pages.size)});
-  if(kind==='tafsir')proveDlg(qActId(1),{prefix:'تفسير سورة '+nm+' ('+qRange(qSess.tafsir)+')',ph:'إيه أهم معنى فهمته من التفسير؟'});
+  if(kind==='tafsir')proveDlg(qActId(1),{prefix:'تفسير سورة '+nm+' ('+qRange(qSess.tafsir)+')',ph:'ما أهم معنى فهمته من التفسير؟'});
 }
 function qTadabbur(i){
   const a=qData.ayat[i],nm=qData.name.replace(/^سُورَةُ\s*/,'');
   qSess.pages.add(a.page);
-  proveDlg(qActId(2),{prefix:'﴿'+a.t+'﴾ ['+nm+': '+AR(a.k)+']',ph:'إيه المعنى اللي وصل لقلبك؟ وهتعمل بيه إيه؟',append:true});
+  proveDlg(qActId(2),{prefix:'﴿'+a.t+'﴾ ['+nm+': '+AR(a.k)+']',ph:'ما المعنى الذي وصل إلى قلبك؟ وكيف ستعمل به؟',append:true});
 }
 
 /* ---------- الأذكار ---------- */
-const ADHKAR={"morning":{"n":"أذكار الصباح","items":[{"t":"أعوذ بالله من الشيطان الرجيم { اللّهُ لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ لاَ تَأْخُذُهُ سِنَةٌ وَلاَ نَوْمٌ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الأَرْضِ مَن ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلاَّ بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلاَ يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلاَّ بِمَا شَاء وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالأَرْضَ وَلاَ يَؤُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ }","c":1},{"t":"بسم الله الرحمن الرحيم{ قُلْ هُوَ اللَّهُ أَحَدٌ*اللَّهُ الصَّمَدُ*لَمْ يَلِدْ وَلَمْ يُولَدْ * وَلَمْ يَكُن لَّهُ كُفُواً أَحَدٌ} بسم الله الرحمن الرحيم {قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ * مِن شَرِّ مَا خَلَقَ *وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ * وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ * وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ } بسم الله الرحمن الرحيم{ قُلْ أَعُوذُ بِرَبِّ النَّاسِ * مَلِكِ النَّاسِ * إِلَهِ النَّاسِ *مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ * الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ * مِنَ الْجِنَّةِ وَالنَّاسِ }( ثلاث مرات )","c":3},{"t":"أصبحنا وأصبح الملك لله ، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير، ربِّ أسألك خير ما في هذا اليوم وخير ما بعده وأعوذ بك من شر ما في هذا اليوم وشر ما بعده ربِّ أعوذ بك من الكسل وسوء الكبر، ربَّ أعوذ بك من عذابٍ في النار وعذاب في القبر وإذا أمسي قال ذلك أيضا : أمسينا وأمسي الملك لله .","c":1},{"t":"اللهم بك أصبحنا وبك أمسينا وبك نحيا وبك نموت وإليك النشور وإذا أمسي فليقل : اللهم بك أمسينا، وبك أصبحنا، وبك نحيا وبك نموت، وإليك المصير .","c":1},{"t":"اللهم أنت ربي لا إله إلا أنت خَلَقتني وأنا عَبْدُك وأنا على عهدك ووعدك ما استطعت أعوذ بك من شر ما صنعت أبوء لك بنعمتك علي وأبوء بذنبي فاغفر لي فإنه لا يغفر الذنوب إلا أنت","c":1},{"t":"اللهم إني أصبحت أشهدك وأشهد حملة عرشك ، وملائكتك وجميع خلقك ، أنك أنت الله لا إله إلا أنت وحدك لا شريك لك ، وأن محمداً عبدك ورسولك ( أربع مرات )","c":4},{"t":"اللهم ما أصبح بي من نعمة أو بأحد من خلقك فمنك وحدك لا شريك لك ، فلك الحمد ولك الشكر","c":1},{"t":"اللهم عافني في بَدَني، اللهم عافني في سمعي، اللهم عافني في بصري، لا إله إلا أنت .اللهم إني أعوذ بك من الكفر، والفقر، اللهم إني أعوذ بك من عذاب القبر لا إله إلا أنت ( ثلاث مرات )","c":3},{"t":"حسبي الله لا إله إلا هو عليه توكلت وهو رب العرش العظيم (سبع مرات )","c":7},{"t":"اللهم إني أسألك العفو والعافية في الدنيا والآخرة، اللهم إني أسألك العفو والعافية في ديني ودنياي وأهلي ومالي،اللهم استر عوراتي وآمن روعاتي، اللهم احفظني من بين يديَّ ومن خلفي وعن يميني وعن شمالي ومن فوقي وأعوذ بعظمتك أن أغتال من تحتي","c":1},{"t":"اللهم عَالِمَ الغيب والشَّهادة، فاطر السموات والأرض، رب كل شيء ومليكه، أشهد أن لا إله إلا أنت أعوذ بك من شر نفسي ومن شر الشيطان وشركه وأن اقترف على نفسي سوءًا أو أجُره إلى مسلم","c":1},{"t":"بسم الله الذي لا يضرُّ مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم ( ثلاث مرات )","c":3},{"t":"رضيت بالله رباً ، وبالإسلام ديناً وبمحمد صلى الله عليه وسلم نبياً ( ثلاث مرات )","c":3},{"t":"يا حي يا قيوم برحمتك أستغيث أصلح لي شأني كُله ولا تَكِلْني إلى نفسي طرفة عين","c":1},{"t":"أصبحنا وأصبح الملك لله رب العالمين ، اللهم إني أسألك خير هذا اليوم : فتحه، ونصره ،ونوره ،وبركته، وهداه، وأعوذ بك من شر ما فيه وشر ما بعده","c":1},{"t":"أصبحنا على فطرة الإسلام وعلى كلمة الإخلاص، وعلى دين نبيَّنا محمد صلى الله عليه وسلم وعلى ملَّة أبينا إبراهيم حنيفاً مسلماً وما كان من المشركين","c":1},{"t":"من قال :سبحان الله وبحمده( مائة مرة )","c":100},{"t":"لا إله إلا الله وحده لا شريك له ،له الملك وله الحمد وهو على كل شيء قدير( عشر مرات) ( أو مرة واحدة عند الكسل)","c":10},{"t":"لا إله إلا الله وحده لا شريك له ،له الملك وله الحمد وهو على كل شيء قدير(مائة مرة إذا أصبح )","c":100},{"t":"سبحان الله وبحمده عدد خلقهِ ورِضَا نفسِهِ وزِنُة عَرشِهِ ومِداد كلماته( ثلاث مرات إذا أصبح )","c":3},{"t":"اللهم إني أسألك علماً نافعاً ، ورزقاً طيباً ، وعملاً متقبلاً ( إذا أصبح )","c":1},{"t":"أستغفر الله وأتوب إليه (مائة مرة في اليوم )","c":100},{"t":"اللهم صل وسلم على نبينا محمد (عشر مرات )","c":10}]},"evening":{"n":"أذكار المساء","items":[{"t":"أعوذ بالله من الشيطان الرجيم { اللّهُ لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ لاَ تَأْخُذُهُ سِنَةٌ وَلاَ نَوْمٌ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الأَرْضِ مَن ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلاَّ بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلاَ يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلاَّ بِمَا شَاء وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالأَرْضَ وَلاَ يَؤُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ }","c":1},{"t":"بسم الله الرحمن الرحيم{ قُلْ هُوَ اللَّهُ أَحَدٌ*اللَّهُ الصَّمَدُ*لَمْ يَلِدْ وَلَمْ يُولَدْ * وَلَمْ يَكُن لَّهُ كُفُواً أَحَدٌ} بسم الله الرحمن الرحيم {قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ * مِن شَرِّ مَا خَلَقَ *وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ * وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ * وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ } بسم الله الرحمن الرحيم{ قُلْ أَعُوذُ بِرَبِّ النَّاسِ * مَلِكِ النَّاسِ * إِلَهِ النَّاسِ *مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ * الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ * مِنَ الْجِنَّةِ وَالنَّاسِ }( ثلاث مرات )","c":3},{"t":"أصبحنا وأصبح الملك لله ، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير، ربِّ أسألك خير ما في هذا اليوم وخير ما بعده وأعوذ بك من شر ما في هذا اليوم وشر ما بعده ربِّ أعوذ بك من الكسل وسوء الكبر، ربَّ أعوذ بك من عذابٍ في النار وعذاب في القبر وإذا أمسي قال ذلك أيضا : أمسينا وأمسي الملك لله .","c":1},{"t":"اللهم بك أصبحنا وبك أمسينا وبك نحيا وبك نموت وإليك النشور وإذا أمسي فليقل : اللهم بك أمسينا، وبك أصبحنا، وبك نحيا وبك نموت، وإليك المصير .","c":1},{"t":"اللهم أنت ربي لا إله إلا أنت خَلَقتني وأنا عَبْدُك وأنا على عهدك ووعدك ما استطعت أعوذ بك من شر ما صنعت أبوء لك بنعمتك علي وأبوء بذنبي فاغفر لي فإنه لا يغفر الذنوب إلا أنت","c":1},{"t":"اللهم إني أصبحت أشهدك وأشهد حملة عرشك ، وملائكتك وجميع خلقك ، أنك أنت الله لا إله إلا أنت وحدك لا شريك لك ، وأن محمداً عبدك ورسولك ( أربع مرات )","c":4},{"t":"اللهم ما أصبح بي من نعمة أو بأحد من خلقك فمنك وحدك لا شريك لك ، فلك الحمد ولك الشكر","c":1},{"t":"اللهم عافني في بَدَني، اللهم عافني في سمعي، اللهم عافني في بصري، لا إله إلا أنت .اللهم إني أعوذ بك من الكفر، والفقر، اللهم إني أعوذ بك من عذاب القبر لا إله إلا أنت ( ثلاث مرات )","c":3},{"t":"حسبي الله لا إله إلا هو عليه توكلت وهو رب العرش العظيم (سبع مرات )","c":7},{"t":"اللهم إني أسألك العفو والعافية في الدنيا والآخرة، اللهم إني أسألك العفو والعافية في ديني ودنياي وأهلي ومالي،اللهم استر عوراتي وآمن روعاتي، اللهم احفظني من بين يديَّ ومن خلفي وعن يميني وعن شمالي ومن فوقي وأعوذ بعظمتك أن أغتال من تحتي","c":1},{"t":"اللهم عَالِمَ الغيب والشَّهادة، فاطر السموات والأرض، رب كل شيء ومليكه، أشهد أن لا إله إلا أنت أعوذ بك من شر نفسي ومن شر الشيطان وشركه وأن اقترف على نفسي سوءًا أو أجُره إلى مسلم","c":1},{"t":"بسم الله الذي لا يضرُّ مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم ( ثلاث مرات )","c":3},{"t":"رضيت بالله رباً ، وبالإسلام ديناً وبمحمد صلى الله عليه وسلم نبياً ( ثلاث مرات )","c":3},{"t":"يا حي يا قيوم برحمتك أستغيث أصلح لي شأني كُله ولا تَكِلْني إلى نفسي طرفة عين","c":1},{"t":"أصبحنا وأصبح الملك لله رب العالمين ، اللهم إني أسألك خير هذا اليوم : فتحه، ونصره ،ونوره ،وبركته، وهداه، وأعوذ بك من شر ما فيه وشر ما بعده","c":1},{"t":"أصبحنا على فطرة الإسلام وعلى كلمة الإخلاص، وعلى دين نبيَّنا محمد صلى الله عليه وسلم وعلى ملَّة أبينا إبراهيم حنيفاً مسلماً وما كان من المشركين","c":1},{"t":"من قال :سبحان الله وبحمده( مائة مرة )","c":100},{"t":"لا إله إلا الله وحده لا شريك له ،له الملك وله الحمد وهو على كل شيء قدير( عشر مرات) ( أو مرة واحدة عند الكسل)","c":10},{"t":"أستغفر الله وأتوب إليه (مائة مرة في اليوم )","c":100},{"t":"أعوذ بكلمات الله التامات من شر ما خلق ( ثلاث مرات إذا أمسى)","c":3},{"t":"اللهم صل وسلم على نبينا محمد (عشر مرات )","c":10}],"note":"في الأذكار اللي فيها «أصبحنا» قول «أمسينا»، زي ما هو مذكور في نص الذكر."},"prayer":{"n":"بعد الصلاة","items":[{"t":"أستغفر الله ثلاثاً .. اللهم أنت السلام ، ومنك السلام ، تباركت يا ذا الجلال والإكرام","c":1},{"t":"لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ اللَّهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ وَلَا مُعْطِيَ لِمَا مَنَعْتَ وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ","c":1},{"t":"لا إله إلا الله وحده لا شريك له،له الملك وله الحمد وهو على كل شئ قدير،لا حول ولا قوة إلا بالله،لا إله إلا الله،ولا نعبد إلا إياه ، له النعمة وله الفضل ،وله الثناء الحسن،لا إله إلا الله مخلصين له الدين ولو كره الكافرون","c":1},{"t":"سبحان الله ، والحمد لله ، والله أكبر ( ثلاثاً وثلاثين ) لا إله إلا الله وحده لا شريك له ، له الملك وله الحمد وهو على كل شيء قدير","c":100},{"t":"بسم الله الرحمن الرحيم{ قُلْ هُوَ اللَّهُ أَحَدٌ*اللَّهُ الصَّمَدُ*لَمْ يَلِدْ وَلَمْ يُولَدْ * وَلَمْ يَكُن لَّهُ كُفُواً أَحَدٌ} بسم الله الرحمن الرحيم {قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ * مِن شَرِّ مَا خَلَقَ *وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ * وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ * وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ } بسم الله الرحمن الرحيم{ قُلْ أَعُوذُ بِرَبِّ النَّاسِ * مَلِكِ النَّاسِ * إِلَهِ النَّاسِ *مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ * الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ * مِنَ الْجِنَّةِ وَالنَّاسِ }بعد كل صلاة مرة واحدة , وبعد صلاة المغرب والفجر ثلاث مرات","c":1},{"t":"{ اللّهُ لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ لاَ تَأْخُذُهُ سِنَةٌ وَلاَ نَوْمٌ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الأَرْضِ مَن ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلاَّ بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلاَ يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلاَّ بِمَا شَاء وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالأَرْضَ وَلاَ يَؤُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ }عقب كل صلاة","c":1},{"t":"لا إله إلا الله وحده لا شريك له ، له الملك وله الحمد ، يحيي ويميت وهو على كل شئ قدير عشر مرات بعد صلاة المغرب والصبح","c":1},{"t":"اللهم إني أسألك علماً نافعاً ، ورزقاً طيباً ، وعملاً متقبلاً بعد السلام من صلاة الفجر","c":1}]},"sleep":{"n":"أذكار النوم","items":[{"t":"يجمع كفيه ثم ينفث فيهما فيقرأ:بسم الله الرحمن الرحيم { قُلْ هُوَ اللَّهُ أَحَدٌ*اللَّهُ الصَّمَدُ*لَمْ يَلِدْ وَلَمْ يُولَدْ*وَلَمْ يَكُن لَّهُ كُفُواً أَحَدٌ} بسم الله الرحمن الرحيم {قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ*مِن شَرِّ مَا خَلَقَ*وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ*وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ * وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ } بسم الله الرحمن الرحيم { قُلْ أَعُوذُ بِرَبِّ النَّاسِ * مَلِكِ النَّاسِ * إِلَهِ النَّاسِ *مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ * الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ * مِنَ الْجِنَّةِ وَالنَّاسِ } ثم يمسح بهما ما استطاع من جسده يبدأبهما على رأسه ووجهه وما أقبل من جسده ( يفعل ذلك ثلاث مرات )","c":1},{"t":"{ اللّهُ لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ لاَ تَأْخُذُهُ سِنَةٌ وَلاَ نَوْمٌ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الأَرْضِ مَن ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلاَّ بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلاَ يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلاَّ بِمَا شَاء وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالأَرْضَ وَلاَ يَؤُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ }","c":1},{"t":"{ آمَنَ الرَّسُولُ بِمَا أُنزِلَ إِلَيْهِ مِن رَّبِّهِ وَالْمُؤْمِنُونَ كُلٌّ آمَنَ بِاللّهِ وَمَلآئِكَتِهِ وَكُتُبِهِ وَرُسُلِهِ لاَ نُفَرِّقُ بَيْنَ أَحَدٍ مِّن رُّسُلِهِ وَقَالُواْ سَمِعْنَا وَأَطَعْنَا غُفْرَانَكَ رَبَّنَا وَإِلَيْكَ الْمَصِيرُ * لاَ يُكَلِّفُ اللّهُ نَفْساً إِلاَّ وُسْعَهَا لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا اكْتَسَبَتْ رَبَّنَا لاَ تُؤَاخِذْنَا إِن نَّسِينَا أَوْ أَخْطَأْنَا رَبَّنَا وَلاَ تَحْمِلْ عَلَيْنَا إِصْراً كَمَا حَمَلْتَهُ عَلَى الَّذِينَ مِن قَبْلِنَا رَبَّنَا وَلاَ تُحَمِّلْنَا مَا لاَ طَاقَةَ لَنَا بِهِ وَاعْفُ عَنَّا وَاغْفِرْ لَنَا وَارْحَمْنَا أَنتَ مَوْلاَنَا فَانصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ }","c":1},{"t":"باسمك ربي وضعت جنبي وبك أرفعه إن أمسكت نفسي فارحمها، وإن أرسلتها فاحفظها بما تحفظ به عبادك الصالحين","c":1},{"t":"اللهم خَلَقْتَ نفسي وأنت توفَّاها لك مماتها ومَحْياها، إن أحييتها فاحفظها وإن أمتها فاغفر لها، اللهم إني أسألك العافية","c":1},{"t":"اللهم قني عذابك يوم تبعث عبادك ( ثلاث مرات )","c":3},{"t":"باسمِكَ اللهم أموت وأحيا","c":1},{"t":"سبحان الله ( ثلاثاً وثلاثين ) والحمد لله ( ثلاثاً وثلاثين ) والله أكبر ( أربعاً وثلاثين )","c":100},{"t":"اللهم ربَّ السموات السبع،ورب العرش العظيم،ربنا ورب كل شيء، فالق الحب والنوى، ومُنزل التوراة والإنجيل والفرقان، أعوذ بك من شر كل شيء أنت آخذٌ بناصيته،اللهم أنت الأول فليس قبلك شيء،وأنت الآخر فليس بعدك شيء، وأنت الظاهر فليس فوقك شيء، وأنت الباطن فليس دونك شيء، اقض عنا الدَّيْنَ واغننا من الفقر","c":1},{"t":"الحمد لله الذي أطعمنا وسقانا وكفانا وآوانا فكم ممن لا كافي له ولا مؤوي","c":1},{"t":"الحمدُ للهِ الذي كفاني وآواني، الحمدُ للهِ الذي أطعمني وسقاني، الحمدُ للهِ الذي منَّ عليَّ وأفضل، اللهم إني أسألك بعزّتك أن تُنجّيني من النار. (من قالها إذا أوى إلى فراشه فقد حمد الله بجميع محامد الخلق كلهم — رواه البيهقي عن أنس رضي الله عنه، وصحّحه الألباني في السلسلة الصحيحة)","c":1},{"t":"اللهم عالم الغيب والشهادة، فاطر السموات والأرض، رب كل شيء ومليكه أشهد أن لا إله إلا أنت أعوذ بك من شر نفسي، ومن شر الشيطان وشركه وأن أقترف على نفسي سوءًا أو أجرَّه إلى مسلم","c":1},{"t":"يقرأ { ألم } تنزيل السجدة، و { تبارك الذي بيده الملك }","c":1},{"t":"اللهم أسلمت نفسي إليك، وفوضت أمري إليك وألجأت ظهري إليك رهبةً ورغبةً إليك، لا ملجأ ولا منجا منك إلا إليك، آمنت بكتابك الذي أنزلت وبنبيك الذي أرسلت","c":1}]},"wake":{"n":"الاستيقاظ","items":[{"t":"الحَمْدُ لله الذِي أحْيَانا بَعْدَ مَا أمَاتَنَا* وإلَيْهِ النَشُور*","c":1},{"t":"الحَمْدُ لله الذِي عَافَانِي في جَسَدِي ورَدَّ عَلَيَّ رُوحِي، وأَذِنَ لي بِذِكْرهِ","c":1},{"t":"قال رسول الله صلى الله عليه وسلم مَنْ تَعَارَ مِنَ اللَّيْل* فقال حين يستيقظ : لا إلَهَ إلاَّ الله وحْدَهُ لا شَرِيكَ لَهُ، لَهُ المُلْكُ ولَهُ الحَمْدُ وهُوَ على كلِّ شيءٍ قَدير،سُبْحانَ الله والحَمْدُ لله ولا إله إلا الله والله أكبر ولا حَولَ ولا قُوةَ إلا بالله العلي العظيم ثم دعا: اللَّهُمَّ اغْفِرْ لي، غُفِرَ له ، قال الوليد: أو قال: دعا استُجيبَ لهُ، فإن قام فتوضأَ ثم صَلّى قُبِلَتْ صَلاتُهُ .","c":1},{"t":"{إِنَّ فِي خَلْقِ السَّمَاوَاتِ وَالأَرْضِ وَاخْتِلاَفِ اللَّيْلِ وَالنَّهَارِ لآيَاتٍ لِّأُوْلِي الألْبَابِ *الَّذِينَ يَذْكُرُونَ اللّهَ قِيَاماً وَقُعُوداً وَعَلَىَ جُنُوبِهِمْ وَيَتَفَكَّرُونَ فِي خَلْقِ السَّمَاوَاتِ وَالأَرْضِ رَبَّنَا مَا خَلَقْتَ هَذا بَاطِلاً سُبْحَانَكَ فَقِنَا عَذَابَ النَّارِ*رَبَّنَا إِنَّكَ مَن تُدْخِلِ النَّارَ فَقَدْ أَخْزَيْتَهُ وَمَا لِلظَّالِمِينَ مِنْ أَنصَارٍ *رَّبَّنَا إِنَّنَا سَمِعْنَا مُنَادِياً يُنَادِي لِلإِيمَانِ أَنْ آمِنُواْ بِرَبِّكُمْ فَآمَنَّا رَبَّنَا فَاغْفِرْ لَنَا ذُنُوبَنَا وَكَفِّرْ عَنَّا سَيِّئَاتِنَا وَتَوَفَّنَا مَعَ الأبْرَارِ * رَبَّنَا وَآتِنَا مَا وَعَدتَّنَا عَلَى رُسُلِكَ وَلاَ تُخْزِنَا يَوْمَ الْقِيَامَةِ إِنَّكَ لاَ تُخْلِفُ الْمِيعَادَ *فَاسْتَجَابَ لَهُمْ رَبُّهُمْ أَنِّي لاَ أُضِيعُ عَمَلَ عَامِلٍ مِّنكُم مِّن ذَكَرٍ أَوْ أُنثَى بَعْضُكُم مِّن بَعْضٍ فَالَّذِينَ هَاجَرُواْ وَأُخْرِجُواْ مِن دِيَارِهِمْ وَأُوذُواْ فِي سَبِيلِي وَقَاتَلُواْ وَقُتِلُواْ لأُكَفِّرَنَّ عَنْهُمْ سَيِّئَاتِهِمْ وَلأُدْخِلَنَّهُمْ جَنَّاتٍ تَجْرِي مِن تَحْتِهَا الأَنْهَارُ ثَوَاباً مِّن عِندِ اللّهِ وَاللّهُ عِندَهُ حُسْنُ الثَّوَابِ *لاَ يَغُرَّنَّكَ تَقَلُّبُ الَّذِينَ كَفَرُواْ فِي الْبِلاَدِ *مَتَاعٌ قَلِيلٌ ثُمَّ مَأْوَاهُمْ جَهَنَّمُ وَبِئْسَ الْمِهَادُ *لَكِنِ الَّذِينَ اتَّقَوْاْ رَبَّهُمْ لَهُمْ جَنَّاتٌ تَجْرِي مِن تَحْتِهَا الأَنْهَارُ خَالِدِينَ فِيهَا نُزُلاً مِّنْ عِندِ اللّهِ وَمَا عِندَ اللّهِ خَيْرٌ لِّلأَبْرَارِ * وَإِنَّ مِنْ أَهْلِ الْكِتَابِ لَمَن يُؤْمِنُ بِاللّهِ وَمَا أُنزِلَ إِلَيْكُمْ وَمَا أُنزِلَ إِلَيْهِمْ خَاشِعِينَ لِلّهِ لاَ يَشْتَرُونَ بِآيَاتِ اللّهِ ثَمَناً قَلِيلاً أُوْلَئِكَ لَهُمْ أَجْرُهُمْ عِندَ رَبِّهِمْ إِنَّ اللّهَ سَرِيعُ الْحِسَابِ *يَا أَيُّهَا الَّذِينَ آمَنُواْ اصْبِرُواْ وَصَابِرُواْ وَرَابِطُواْ وَاتَّقُواْ اللّهَ لَعَلَّكُمْ تُفْلِحُونَ }","c":1}]},"day":{"n":"أذكار اليوم","items":[{"t":"أشهد أن لا إله إلا الله وحده لا شريك له ، وأشهد أن محمداً عبده ورسوله","c":1,"h":"الذكر بعد الفراغ من الوضوء"},{"t":"وزاد الترمذي بعد ذكر الشهادتين :اللهم اجعلني من التوابين واجعلني من المتطهرين","c":1,"h":"الذكر بعد الفراغ من الوضوء"},{"t":"سبحانك اللهم وبحمدك أشهد أن لا إله إلا أنت أستغفرك وأتوب إليك","c":1,"h":"الذكر بعد الفراغ من الوضوء"},{"t":"بسم الله ، توكَّلْتُ على الله ، ولا حَوْلَ ولا قُوةَ إلا بالله","c":1,"h":"الذكر عند الخروج من المنزل"},{"t":"اللهُمَ إني أعُوذُ بِكَ أن أَضِلَّ أوْ أُضَلَّ أَوْ أزِلَّ، أو أُزَلَّ، أوْ أظلِم أوْ أُظْلَم، أوْ أَجْهَلَ أوْ يُجْهَلَ عَلَيَّ","c":1,"h":"الذكر عند الخروج من المنزل"},{"t":"بسم الله ولجنا ،وبسم الله خرجنا ، وعلى ربنا توكلنا ، ثم ليسلم على أهله","c":1,"h":"الذكر عند الدخول المنزل"},{"t":"اللهم اجعل في قلبي نوراً ، وفي لساني نوراً ، وفي سمعي نوراً ، وفي بصري نوراً ، ومن فوقي نوراً ، ومن تحتي نوراً ، وعن يميني نوراً ، وعن شمالي نوراً ، ومن أمامي نوراً ، ومن خلفي نوراً ، و اجعل في نفسي نوراً ، وأعظم لي نوراً ، وعظم لي نوراً ، واجعل لي نوراً ، واجعلني نوراً ، اللهم أعطني نوراً ، واجعل في عصبي نوراً ، وفي لحمي نوراً ، وفي دمي نوراً ، وفي شعري نوراً ، وفي بشري نوراً","c":1,"h":"دعاء الذهاب إلى المسجد"},{"t":"اللهم اجعل لي نوراً في قبري .. ونوراً في عظامي","c":1,"h":"دعاء الذهاب إلى المسجد"},{"t":"وزدني نوراً ، وزدني نوراً ، وزدني نوراً","c":1,"h":"دعاء الذهاب إلى المسجد"},{"t":"وهب لي نوراً على نوراً","c":1,"h":"دعاء الذهاب إلى المسجد"},{"t":"أعوذ بالله العظيم ،وبوجهه الكريم ،وسلطانه القديم ،من الشيطان الرجيم","c":1,"h":"دعاء دخول المسجد"},{"t":"[ بسم الله ،والصلاة ] [ والسلام على رسول الله] ، اللهم افتح لي أبواب رحمتك","c":1,"h":"دعاء دخول المسجد"},{"t":"بسم الله والصلاة والسلام على رسول الله ،اللهم إني أسألك من فضلك، اللهم اعصمني من الشيطان الرجيم","c":1,"h":"دعاء الخروج من المسجد"},{"t":"إذا أكل أحدكم الطعام فليقل: بِسم الله، فإن نسي في أوله فليقل: بِسمِ الله في أوله وآخره","c":1,"h":"الدعاء قبل الطعام"},{"t":"من أطعمه الله الطعام فليقل: اللهم بارك لنا فيه وأطعمنا خيراً منه. ومن سقاه الله لبناً فليقل: اللهم بارك لنا فيه وزدنا منه","c":1,"h":"الدعاء قبل الطعام"},{"t":"الحمد لله الذي أطعمني هذا ،وزرقنيه ،من غير حول مني ولا قوة","c":1,"h":"الدعاء عند الفراغ من الطعام"},{"t":"الحمدُ لله حمداً كثيراً طيباً مباركاً فيهِ، غيْرَ [مَكْفيٍّ ولا] مُوَدَّع، ولا مُستَغنَى عَنْهُ ربّنا","c":1,"h":"الدعاء عند الفراغ من الطعام"},{"t":"بسم الله. الحمد لله. {سُبْحانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ * وَإِنَّا إِلَى رَبِّنَا لَمُنقَلِبُونَ} الحمد لله ، الحمد لله ، الحمد لله ، الله اكبر ، الله اكبر ، الله اكبر ، سبحانك اللهم إني ظلمت نفسي فاغفر لي ، فإنه لا يغفر الذنوب إلا أنت","c":1,"h":"دعاء ركوب الدابة"},{"t":"الله أكبر، الله أكبر، الله أكبر،{سُبْحانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ * وَإِنَّا إِلَى رَبِّنَا لَمُنقَلِبُونَ} اللهم إنا نسألُكَ في سفرنا هذا البرَّ والتقوى، ومن العمل ما ترضى، اللهم هون علينا سفرنا هذا واطو عنا بعده، اللهم أنت الصاحب في السفر، والخليفة في الأهل، اللهم إني أعوذ بك من وعْثاءِ السفر، وكآبة المنظر وسوء المنقلب في المال والأهل وإذا رجع قالهن وزاد فيهن آيبون، تائبون، عابدون، لربنا حامدون","c":1,"h":"دعاء السفر"},{"t":"لا إله إلا الله العظيم الحليم ، لا إله إلا الله رب العرش العظيم ، لا إله إلا الله رب السموات ورب العرش الكريم","c":1,"h":"دعاء الكرب"},{"t":"اللهم رحمتك أرجو فلا تكلني إلى نفسي طرفة عين ِ وأصلح لي شأني كله لا إله إلا أنت","c":1,"h":"دعاء الكرب"},{"t":"لا إله إلا أنت سبحانك إني كنت من الظالمين","c":1,"h":"دعاء الكرب"},{"t":"الله الله ربي لا أشرك به شيئاً","c":1,"h":"دعاء الكرب"},{"t":"اللهم إني عبدك ابن عبدك ابن أمتك ناصيتي بيدك،ماضِ في حكمك ، عدل في قضاؤك ،أسألك بكل اسم هو لك سميت به نفسك أو أنزلته في كتابك ، أو علمته أحداً من خلقك أو استأثرت به في علم الغيب عندك أن تجعل القرآن ربيع قلبي ، ونور صدري ،وجلاء حزني وذهاب همي","c":1,"h":"دعاء الهم والحزن"},{"t":"اللهم إني أعوذ بك من الهم والحزن ، والعجز والكسل والبخل والجبن ، وضلع الدين وغلبة الرجال","c":1,"h":"دعاء الهم والحزن"},{"t":"اللهم لا سهل إلا ما جعلته سهلاً وأنت تجعل الحزن إذا شئت سهلاً","c":1,"h":"دعاء من استصعب عليه أمر"},{"t":"أعوذ بالله من الشيطان الرجيم","c":1,"h":"دعاء الغضب"},{"t":"ما من عبدٍ يذنب ذنباً فيحسن الطهور ، ثم يقوم فيصلي ركعتين ، ثم يستغفر الله إلا غفر الله لهُ","c":1,"h":"ما يقول ويفعل من أذنب ذنباً"},{"t":"قال رسول الله صلى الله عيه وسلم : والله إني لاستغفر الله وأتوب إليه في اليوم أكثر من سبعين مرة","c":1,"h":"الاستغفار والتوبة"},{"t":"وقال صلى الله عيه وسلم : يا أيها الناس توبوا إلى الله فإني أتوب في اليوم إليه مائة مرةً","c":1,"h":"الاستغفار والتوبة"},{"t":"وقال صلى الله عيه وسلم : من قال أستغفر الله العظيم الذي لا إله إلا هو الحي القيوم وأتوب إليه ، غفر الله لهُ وإن كان فر من الزحف","c":1,"h":"الاستغفار والتوبة"},{"t":"وقال صلى الله عيه وسلم : أقرب ما يكون الربُّ من العبد في جوف الليل الآخر فإن استطعت أن تكون ممن يذكر الله في تلك الساعة فكن","c":1,"h":"الاستغفار والتوبة"},{"t":"وقال صلى الله عيه وسلم : أقرب ما يكون العبد من ربه وهو ساجد فأكثروا الدعاء","c":1,"h":"الاستغفار والتوبة"},{"t":"وقال صلى الله عيه وسلم : إنه ليغان على قلبي وإني لاستغفرُ الله في اليوم مائة مرة","c":1,"h":"الاستغفار والتوبة"},{"t":"سبحانك اللهم وبحمدك ، أشهد أن لا إله إلا أنت أستغفرك وأتوب إليك","c":1,"h":"كفارة المجلس ومايختم به المجالس"}],"free":true}};
+const ADHKAR={"morning":{"n":"أذكار الصباح","items":[{"t":"أعوذ بالله من الشيطان الرجيم { اللّهُ لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ لاَ تَأْخُذُهُ سِنَةٌ وَلاَ نَوْمٌ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الأَرْضِ مَن ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلاَّ بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلاَ يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلاَّ بِمَا شَاء وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالأَرْضَ وَلاَ يَؤُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ }","c":1},{"t":"بسم الله الرحمن الرحيم{ قُلْ هُوَ اللَّهُ أَحَدٌ*اللَّهُ الصَّمَدُ*لَمْ يَلِدْ وَلَمْ يُولَدْ * وَلَمْ يَكُن لَّهُ كُفُواً أَحَدٌ} بسم الله الرحمن الرحيم {قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ * مِن شَرِّ مَا خَلَقَ *وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ * وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ * وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ } بسم الله الرحمن الرحيم{ قُلْ أَعُوذُ بِرَبِّ النَّاسِ * مَلِكِ النَّاسِ * إِلَهِ النَّاسِ *مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ * الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ * مِنَ الْجِنَّةِ وَالنَّاسِ }( ثلاث مرات )","c":3},{"t":"أصبحنا وأصبح الملك لله ، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير، ربِّ أسألك خير ما في هذا اليوم وخير ما بعده وأعوذ بك من شر ما في هذا اليوم وشر ما بعده ربِّ أعوذ بك من الكسل وسوء الكبر، ربَّ أعوذ بك من عذابٍ في النار وعذاب في القبر وإذا أمسي قال ذلك أيضا : أمسينا وأمسي الملك لله .","c":1},{"t":"اللهم بك أصبحنا وبك أمسينا وبك نحيا وبك نموت وإليك النشور وإذا أمسي فليقل : اللهم بك أمسينا، وبك أصبحنا، وبك نحيا وبك نموت، وإليك المصير .","c":1},{"t":"اللهم أنت ربي لا إله إلا أنت خَلَقتني وأنا عَبْدُك وأنا على عهدك ووعدك ما استطعت أعوذ بك من شر ما صنعت أبوء لك بنعمتك علي وأبوء بذنبي فاغفر لي فإنه لا يغفر الذنوب إلا أنت","c":1},{"t":"اللهم إني أصبحت أشهدك وأشهد حملة عرشك ، وملائكتك وجميع خلقك ، أنك أنت الله لا إله إلا أنت وحدك لا شريك لك ، وأن محمداً عبدك ورسولك ( أربع مرات )","c":4},{"t":"اللهم ما أصبح بي من نعمة أو بأحد من خلقك فمنك وحدك لا شريك لك ، فلك الحمد ولك الشكر","c":1},{"t":"اللهم عافني في بَدَني، اللهم عافني في سمعي، اللهم عافني في بصري، لا إله إلا أنت .اللهم إني أعوذ بك من الكفر، والفقر، اللهم إني أعوذ بك من عذاب القبر لا إله إلا أنت ( ثلاث مرات )","c":3},{"t":"حسبي الله لا إله إلا هو عليه توكلت وهو رب العرش العظيم (سبع مرات )","c":7},{"t":"اللهم إني أسألك العفو والعافية في الدنيا والآخرة، اللهم إني أسألك العفو والعافية في ديني ودنياي وأهلي ومالي،اللهم استر عوراتي وآمن روعاتي، اللهم احفظني من بين يديَّ ومن خلفي وعن يميني وعن شمالي ومن فوقي وأعوذ بعظمتك أن أغتال من تحتي","c":1},{"t":"اللهم عَالِمَ الغيب والشَّهادة، فاطر السموات والأرض، رب كل شيء ومليكه، أشهد أن لا إله إلا أنت أعوذ بك من شر نفسي ومن شر الشيطان وشركه وأن اقترف على نفسي سوءًا أو أجُره إلى مسلم","c":1},{"t":"بسم الله الذي لا يضرُّ مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم ( ثلاث مرات )","c":3},{"t":"رضيت بالله رباً ، وبالإسلام ديناً وبمحمد صلى الله عليه وسلم نبياً ( ثلاث مرات )","c":3},{"t":"يا حي يا قيوم برحمتك أستغيث أصلح لي شأني كُله ولا تَكِلْني إلى نفسي طرفة عين","c":1},{"t":"أصبحنا وأصبح الملك لله رب العالمين ، اللهم إني أسألك خير هذا اليوم : فتحه، ونصره ،ونوره ،وبركته، وهداه، وأعوذ بك من شر ما فيه وشر ما بعده","c":1},{"t":"أصبحنا على فطرة الإسلام وعلى كلمة الإخلاص، وعلى دين نبيَّنا محمد صلى الله عليه وسلم وعلى ملَّة أبينا إبراهيم حنيفاً مسلماً وما كان من المشركين","c":1},{"t":"من قال :سبحان الله وبحمده( مائة مرة )","c":100},{"t":"لا إله إلا الله وحده لا شريك له ،له الملك وله الحمد وهو على كل شيء قدير( عشر مرات) ( أو مرة واحدة عند الكسل)","c":10},{"t":"لا إله إلا الله وحده لا شريك له ،له الملك وله الحمد وهو على كل شيء قدير(مائة مرة إذا أصبح )","c":100},{"t":"سبحان الله وبحمده عدد خلقهِ ورِضَا نفسِهِ وزِنُة عَرشِهِ ومِداد كلماته( ثلاث مرات إذا أصبح )","c":3},{"t":"اللهم إني أسألك علماً نافعاً ، ورزقاً طيباً ، وعملاً متقبلاً ( إذا أصبح )","c":1},{"t":"أستغفر الله وأتوب إليه (مائة مرة في اليوم )","c":100},{"t":"اللهم صل وسلم على نبينا محمد (عشر مرات )","c":10}]},"evening":{"n":"أذكار المساء","items":[{"t":"أعوذ بالله من الشيطان الرجيم { اللّهُ لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ لاَ تَأْخُذُهُ سِنَةٌ وَلاَ نَوْمٌ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الأَرْضِ مَن ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلاَّ بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلاَ يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلاَّ بِمَا شَاء وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالأَرْضَ وَلاَ يَؤُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ }","c":1},{"t":"بسم الله الرحمن الرحيم{ قُلْ هُوَ اللَّهُ أَحَدٌ*اللَّهُ الصَّمَدُ*لَمْ يَلِدْ وَلَمْ يُولَدْ * وَلَمْ يَكُن لَّهُ كُفُواً أَحَدٌ} بسم الله الرحمن الرحيم {قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ * مِن شَرِّ مَا خَلَقَ *وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ * وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ * وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ } بسم الله الرحمن الرحيم{ قُلْ أَعُوذُ بِرَبِّ النَّاسِ * مَلِكِ النَّاسِ * إِلَهِ النَّاسِ *مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ * الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ * مِنَ الْجِنَّةِ وَالنَّاسِ }( ثلاث مرات )","c":3},{"t":"أصبحنا وأصبح الملك لله ، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير، ربِّ أسألك خير ما في هذا اليوم وخير ما بعده وأعوذ بك من شر ما في هذا اليوم وشر ما بعده ربِّ أعوذ بك من الكسل وسوء الكبر، ربَّ أعوذ بك من عذابٍ في النار وعذاب في القبر وإذا أمسي قال ذلك أيضا : أمسينا وأمسي الملك لله .","c":1},{"t":"اللهم بك أصبحنا وبك أمسينا وبك نحيا وبك نموت وإليك النشور وإذا أمسي فليقل : اللهم بك أمسينا، وبك أصبحنا، وبك نحيا وبك نموت، وإليك المصير .","c":1},{"t":"اللهم أنت ربي لا إله إلا أنت خَلَقتني وأنا عَبْدُك وأنا على عهدك ووعدك ما استطعت أعوذ بك من شر ما صنعت أبوء لك بنعمتك علي وأبوء بذنبي فاغفر لي فإنه لا يغفر الذنوب إلا أنت","c":1},{"t":"اللهم إني أصبحت أشهدك وأشهد حملة عرشك ، وملائكتك وجميع خلقك ، أنك أنت الله لا إله إلا أنت وحدك لا شريك لك ، وأن محمداً عبدك ورسولك ( أربع مرات )","c":4},{"t":"اللهم ما أصبح بي من نعمة أو بأحد من خلقك فمنك وحدك لا شريك لك ، فلك الحمد ولك الشكر","c":1},{"t":"اللهم عافني في بَدَني، اللهم عافني في سمعي، اللهم عافني في بصري، لا إله إلا أنت .اللهم إني أعوذ بك من الكفر، والفقر، اللهم إني أعوذ بك من عذاب القبر لا إله إلا أنت ( ثلاث مرات )","c":3},{"t":"حسبي الله لا إله إلا هو عليه توكلت وهو رب العرش العظيم (سبع مرات )","c":7},{"t":"اللهم إني أسألك العفو والعافية في الدنيا والآخرة، اللهم إني أسألك العفو والعافية في ديني ودنياي وأهلي ومالي،اللهم استر عوراتي وآمن روعاتي، اللهم احفظني من بين يديَّ ومن خلفي وعن يميني وعن شمالي ومن فوقي وأعوذ بعظمتك أن أغتال من تحتي","c":1},{"t":"اللهم عَالِمَ الغيب والشَّهادة، فاطر السموات والأرض، رب كل شيء ومليكه، أشهد أن لا إله إلا أنت أعوذ بك من شر نفسي ومن شر الشيطان وشركه وأن اقترف على نفسي سوءًا أو أجُره إلى مسلم","c":1},{"t":"بسم الله الذي لا يضرُّ مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم ( ثلاث مرات )","c":3},{"t":"رضيت بالله رباً ، وبالإسلام ديناً وبمحمد صلى الله عليه وسلم نبياً ( ثلاث مرات )","c":3},{"t":"يا حي يا قيوم برحمتك أستغيث أصلح لي شأني كُله ولا تَكِلْني إلى نفسي طرفة عين","c":1},{"t":"أصبحنا وأصبح الملك لله رب العالمين ، اللهم إني أسألك خير هذا اليوم : فتحه، ونصره ،ونوره ،وبركته، وهداه، وأعوذ بك من شر ما فيه وشر ما بعده","c":1},{"t":"أصبحنا على فطرة الإسلام وعلى كلمة الإخلاص، وعلى دين نبيَّنا محمد صلى الله عليه وسلم وعلى ملَّة أبينا إبراهيم حنيفاً مسلماً وما كان من المشركين","c":1},{"t":"من قال :سبحان الله وبحمده( مائة مرة )","c":100},{"t":"لا إله إلا الله وحده لا شريك له ،له الملك وله الحمد وهو على كل شيء قدير( عشر مرات) ( أو مرة واحدة عند الكسل)","c":10},{"t":"أستغفر الله وأتوب إليه (مائة مرة في اليوم )","c":100},{"t":"أعوذ بكلمات الله التامات من شر ما خلق ( ثلاث مرات إذا أمسى)","c":3},{"t":"اللهم صل وسلم على نبينا محمد (عشر مرات )","c":10}],"note":"في الأذكار التي فيها «أصبحنا» قل «أمسينا»، كما هو مذكور في نص الذكر."},"prayer":{"n":"بعد الصلاة","items":[{"t":"أستغفر الله ثلاثاً .. اللهم أنت السلام ، ومنك السلام ، تباركت يا ذا الجلال والإكرام","c":1},{"t":"لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ اللَّهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ وَلَا مُعْطِيَ لِمَا مَنَعْتَ وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ","c":1},{"t":"لا إله إلا الله وحده لا شريك له،له الملك وله الحمد وهو على كل شئ قدير،لا حول ولا قوة إلا بالله،لا إله إلا الله،ولا نعبد إلا إياه ، له النعمة وله الفضل ،وله الثناء الحسن،لا إله إلا الله مخلصين له الدين ولو كره الكافرون","c":1},{"t":"سبحان الله ، والحمد لله ، والله أكبر ( ثلاثاً وثلاثين ) لا إله إلا الله وحده لا شريك له ، له الملك وله الحمد وهو على كل شيء قدير","c":100},{"t":"بسم الله الرحمن الرحيم{ قُلْ هُوَ اللَّهُ أَحَدٌ*اللَّهُ الصَّمَدُ*لَمْ يَلِدْ وَلَمْ يُولَدْ * وَلَمْ يَكُن لَّهُ كُفُواً أَحَدٌ} بسم الله الرحمن الرحيم {قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ * مِن شَرِّ مَا خَلَقَ *وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ * وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ * وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ } بسم الله الرحمن الرحيم{ قُلْ أَعُوذُ بِرَبِّ النَّاسِ * مَلِكِ النَّاسِ * إِلَهِ النَّاسِ *مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ * الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ * مِنَ الْجِنَّةِ وَالنَّاسِ }بعد كل صلاة مرة واحدة , وبعد صلاة المغرب والفجر ثلاث مرات","c":1},{"t":"{ اللّهُ لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ لاَ تَأْخُذُهُ سِنَةٌ وَلاَ نَوْمٌ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الأَرْضِ مَن ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلاَّ بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلاَ يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلاَّ بِمَا شَاء وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالأَرْضَ وَلاَ يَؤُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ }عقب كل صلاة","c":1},{"t":"لا إله إلا الله وحده لا شريك له ، له الملك وله الحمد ، يحيي ويميت وهو على كل شئ قدير عشر مرات بعد صلاة المغرب والصبح","c":1},{"t":"اللهم إني أسألك علماً نافعاً ، ورزقاً طيباً ، وعملاً متقبلاً بعد السلام من صلاة الفجر","c":1}]},"sleep":{"n":"أذكار النوم","items":[{"t":"يجمع كفيه ثم ينفث فيهما فيقرأ:بسم الله الرحمن الرحيم { قُلْ هُوَ اللَّهُ أَحَدٌ*اللَّهُ الصَّمَدُ*لَمْ يَلِدْ وَلَمْ يُولَدْ*وَلَمْ يَكُن لَّهُ كُفُواً أَحَدٌ} بسم الله الرحمن الرحيم {قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ*مِن شَرِّ مَا خَلَقَ*وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ*وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ * وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ } بسم الله الرحمن الرحيم { قُلْ أَعُوذُ بِرَبِّ النَّاسِ * مَلِكِ النَّاسِ * إِلَهِ النَّاسِ *مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ * الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ * مِنَ الْجِنَّةِ وَالنَّاسِ } ثم يمسح بهما ما استطاع من جسده يبدأبهما على رأسه ووجهه وما أقبل من جسده ( يفعل ذلك ثلاث مرات )","c":1},{"t":"{ اللّهُ لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ الْقَيُّومُ لاَ تَأْخُذُهُ سِنَةٌ وَلاَ نَوْمٌ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الأَرْضِ مَن ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلاَّ بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلاَ يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلاَّ بِمَا شَاء وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالأَرْضَ وَلاَ يَؤُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ }","c":1},{"t":"{ آمَنَ الرَّسُولُ بِمَا أُنزِلَ إِلَيْهِ مِن رَّبِّهِ وَالْمُؤْمِنُونَ كُلٌّ آمَنَ بِاللّهِ وَمَلآئِكَتِهِ وَكُتُبِهِ وَرُسُلِهِ لاَ نُفَرِّقُ بَيْنَ أَحَدٍ مِّن رُّسُلِهِ وَقَالُواْ سَمِعْنَا وَأَطَعْنَا غُفْرَانَكَ رَبَّنَا وَإِلَيْكَ الْمَصِيرُ * لاَ يُكَلِّفُ اللّهُ نَفْساً إِلاَّ وُسْعَهَا لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا اكْتَسَبَتْ رَبَّنَا لاَ تُؤَاخِذْنَا إِن نَّسِينَا أَوْ أَخْطَأْنَا رَبَّنَا وَلاَ تَحْمِلْ عَلَيْنَا إِصْراً كَمَا حَمَلْتَهُ عَلَى الَّذِينَ مِن قَبْلِنَا رَبَّنَا وَلاَ تُحَمِّلْنَا مَا لاَ طَاقَةَ لَنَا بِهِ وَاعْفُ عَنَّا وَاغْفِرْ لَنَا وَارْحَمْنَا أَنتَ مَوْلاَنَا فَانصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ }","c":1},{"t":"باسمك ربي وضعت جنبي وبك أرفعه إن أمسكت نفسي فارحمها، وإن أرسلتها فاحفظها بما تحفظ به عبادك الصالحين","c":1},{"t":"اللهم خَلَقْتَ نفسي وأنت توفَّاها لك مماتها ومَحْياها، إن أحييتها فاحفظها وإن أمتها فاغفر لها، اللهم إني أسألك العافية","c":1},{"t":"اللهم قني عذابك يوم تبعث عبادك ( ثلاث مرات )","c":3},{"t":"باسمِكَ اللهم أموت وأحيا","c":1},{"t":"سبحان الله ( ثلاثاً وثلاثين ) والحمد لله ( ثلاثاً وثلاثين ) والله أكبر ( أربعاً وثلاثين )","c":100},{"t":"اللهم ربَّ السموات السبع،ورب العرش العظيم،ربنا ورب كل شيء، فالق الحب والنوى، ومُنزل التوراة والإنجيل والفرقان، أعوذ بك من شر كل شيء أنت آخذٌ بناصيته،اللهم أنت الأول فليس قبلك شيء،وأنت الآخر فليس بعدك شيء، وأنت الظاهر فليس فوقك شيء، وأنت الباطن فليس دونك شيء، اقض عنا الدَّيْنَ واغننا من الفقر","c":1},{"t":"الحمد لله الذي أطعمنا وسقانا وكفانا وآوانا فكم ممن لا كافي له ولا مؤوي","c":1},{"t":"الحمدُ للهِ الذي كفاني وآواني، الحمدُ للهِ الذي أطعمني وسقاني، الحمدُ للهِ الذي منَّ عليَّ وأفضل، اللهم إني أسألك بعزّتك أن تُنجّيني من النار. (من قالها إذا أوى إلى فراشه فقد حمد الله بجميع محامد الخلق كلهم — رواه البيهقي عن أنس رضي الله عنه، وصحّحه الألباني في السلسلة الصحيحة)","c":1},{"t":"اللهم عالم الغيب والشهادة، فاطر السموات والأرض، رب كل شيء ومليكه أشهد أن لا إله إلا أنت أعوذ بك من شر نفسي، ومن شر الشيطان وشركه وأن أقترف على نفسي سوءًا أو أجرَّه إلى مسلم","c":1},{"t":"يقرأ { ألم } تنزيل السجدة، و { تبارك الذي بيده الملك }","c":1},{"t":"اللهم أسلمت نفسي إليك، وفوضت أمري إليك وألجأت ظهري إليك رهبةً ورغبةً إليك، لا ملجأ ولا منجا منك إلا إليك، آمنت بكتابك الذي أنزلت وبنبيك الذي أرسلت","c":1}]},"wake":{"n":"الاستيقاظ","items":[{"t":"الحَمْدُ لله الذِي أحْيَانا بَعْدَ مَا أمَاتَنَا* وإلَيْهِ النَشُور*","c":1},{"t":"الحَمْدُ لله الذِي عَافَانِي في جَسَدِي ورَدَّ عَلَيَّ رُوحِي، وأَذِنَ لي بِذِكْرهِ","c":1},{"t":"قال رسول الله صلى الله عليه وسلم مَنْ تَعَارَ مِنَ اللَّيْل* فقال حين يستيقظ : لا إلَهَ إلاَّ الله وحْدَهُ لا شَرِيكَ لَهُ، لَهُ المُلْكُ ولَهُ الحَمْدُ وهُوَ على كلِّ شيءٍ قَدير،سُبْحانَ الله والحَمْدُ لله ولا إله إلا الله والله أكبر ولا حَولَ ولا قُوةَ إلا بالله العلي العظيم ثم دعا: اللَّهُمَّ اغْفِرْ لي، غُفِرَ له ، قال الوليد: أو قال: دعا استُجيبَ لهُ، فإن قام فتوضأَ ثم صَلّى قُبِلَتْ صَلاتُهُ .","c":1},{"t":"{إِنَّ فِي خَلْقِ السَّمَاوَاتِ وَالأَرْضِ وَاخْتِلاَفِ اللَّيْلِ وَالنَّهَارِ لآيَاتٍ لِّأُوْلِي الألْبَابِ *الَّذِينَ يَذْكُرُونَ اللّهَ قِيَاماً وَقُعُوداً وَعَلَىَ جُنُوبِهِمْ وَيَتَفَكَّرُونَ فِي خَلْقِ السَّمَاوَاتِ وَالأَرْضِ رَبَّنَا مَا خَلَقْتَ هَذا بَاطِلاً سُبْحَانَكَ فَقِنَا عَذَابَ النَّارِ*رَبَّنَا إِنَّكَ مَن تُدْخِلِ النَّارَ فَقَدْ أَخْزَيْتَهُ وَمَا لِلظَّالِمِينَ مِنْ أَنصَارٍ *رَّبَّنَا إِنَّنَا سَمِعْنَا مُنَادِياً يُنَادِي لِلإِيمَانِ أَنْ آمِنُواْ بِرَبِّكُمْ فَآمَنَّا رَبَّنَا فَاغْفِرْ لَنَا ذُنُوبَنَا وَكَفِّرْ عَنَّا سَيِّئَاتِنَا وَتَوَفَّنَا مَعَ الأبْرَارِ * رَبَّنَا وَآتِنَا مَا وَعَدتَّنَا عَلَى رُسُلِكَ وَلاَ تُخْزِنَا يَوْمَ الْقِيَامَةِ إِنَّكَ لاَ تُخْلِفُ الْمِيعَادَ *فَاسْتَجَابَ لَهُمْ رَبُّهُمْ أَنِّي لاَ أُضِيعُ عَمَلَ عَامِلٍ مِّنكُم مِّن ذَكَرٍ أَوْ أُنثَى بَعْضُكُم مِّن بَعْضٍ فَالَّذِينَ هَاجَرُواْ وَأُخْرِجُواْ مِن دِيَارِهِمْ وَأُوذُواْ فِي سَبِيلِي وَقَاتَلُواْ وَقُتِلُواْ لأُكَفِّرَنَّ عَنْهُمْ سَيِّئَاتِهِمْ وَلأُدْخِلَنَّهُمْ جَنَّاتٍ تَجْرِي مِن تَحْتِهَا الأَنْهَارُ ثَوَاباً مِّن عِندِ اللّهِ وَاللّهُ عِندَهُ حُسْنُ الثَّوَابِ *لاَ يَغُرَّنَّكَ تَقَلُّبُ الَّذِينَ كَفَرُواْ فِي الْبِلاَدِ *مَتَاعٌ قَلِيلٌ ثُمَّ مَأْوَاهُمْ جَهَنَّمُ وَبِئْسَ الْمِهَادُ *لَكِنِ الَّذِينَ اتَّقَوْاْ رَبَّهُمْ لَهُمْ جَنَّاتٌ تَجْرِي مِن تَحْتِهَا الأَنْهَارُ خَالِدِينَ فِيهَا نُزُلاً مِّنْ عِندِ اللّهِ وَمَا عِندَ اللّهِ خَيْرٌ لِّلأَبْرَارِ * وَإِنَّ مِنْ أَهْلِ الْكِتَابِ لَمَن يُؤْمِنُ بِاللّهِ وَمَا أُنزِلَ إِلَيْكُمْ وَمَا أُنزِلَ إِلَيْهِمْ خَاشِعِينَ لِلّهِ لاَ يَشْتَرُونَ بِآيَاتِ اللّهِ ثَمَناً قَلِيلاً أُوْلَئِكَ لَهُمْ أَجْرُهُمْ عِندَ رَبِّهِمْ إِنَّ اللّهَ سَرِيعُ الْحِسَابِ *يَا أَيُّهَا الَّذِينَ آمَنُواْ اصْبِرُواْ وَصَابِرُواْ وَرَابِطُواْ وَاتَّقُواْ اللّهَ لَعَلَّكُمْ تُفْلِحُونَ }","c":1}]},"day":{"n":"أذكار اليوم","items":[{"t":"أشهد أن لا إله إلا الله وحده لا شريك له ، وأشهد أن محمداً عبده ورسوله","c":1,"h":"الذكر بعد الفراغ من الوضوء"},{"t":"وزاد الترمذي بعد ذكر الشهادتين :اللهم اجعلني من التوابين واجعلني من المتطهرين","c":1,"h":"الذكر بعد الفراغ من الوضوء"},{"t":"سبحانك اللهم وبحمدك أشهد أن لا إله إلا أنت أستغفرك وأتوب إليك","c":1,"h":"الذكر بعد الفراغ من الوضوء"},{"t":"بسم الله ، توكَّلْتُ على الله ، ولا حَوْلَ ولا قُوةَ إلا بالله","c":1,"h":"الذكر عند الخروج من المنزل"},{"t":"اللهُمَ إني أعُوذُ بِكَ أن أَضِلَّ أوْ أُضَلَّ أَوْ أزِلَّ، أو أُزَلَّ، أوْ أظلِم أوْ أُظْلَم، أوْ أَجْهَلَ أوْ يُجْهَلَ عَلَيَّ","c":1,"h":"الذكر عند الخروج من المنزل"},{"t":"بسم الله ولجنا ،وبسم الله خرجنا ، وعلى ربنا توكلنا ، ثم ليسلم على أهله","c":1,"h":"الذكر عند الدخول المنزل"},{"t":"اللهم اجعل في قلبي نوراً ، وفي لساني نوراً ، وفي سمعي نوراً ، وفي بصري نوراً ، ومن فوقي نوراً ، ومن تحتي نوراً ، وعن يميني نوراً ، وعن شمالي نوراً ، ومن أمامي نوراً ، ومن خلفي نوراً ، و اجعل في نفسي نوراً ، وأعظم لي نوراً ، وعظم لي نوراً ، واجعل لي نوراً ، واجعلني نوراً ، اللهم أعطني نوراً ، واجعل في عصبي نوراً ، وفي لحمي نوراً ، وفي دمي نوراً ، وفي شعري نوراً ، وفي بشري نوراً","c":1,"h":"دعاء الذهاب إلى المسجد"},{"t":"اللهم اجعل لي نوراً في قبري .. ونوراً في عظامي","c":1,"h":"دعاء الذهاب إلى المسجد"},{"t":"وزدني نوراً ، وزدني نوراً ، وزدني نوراً","c":1,"h":"دعاء الذهاب إلى المسجد"},{"t":"وهب لي نوراً على نوراً","c":1,"h":"دعاء الذهاب إلى المسجد"},{"t":"أعوذ بالله العظيم ،وبوجهه الكريم ،وسلطانه القديم ،من الشيطان الرجيم","c":1,"h":"دعاء دخول المسجد"},{"t":"[ بسم الله ،والصلاة ] [ والسلام على رسول الله] ، اللهم افتح لي أبواب رحمتك","c":1,"h":"دعاء دخول المسجد"},{"t":"بسم الله والصلاة والسلام على رسول الله ،اللهم إني أسألك من فضلك، اللهم اعصمني من الشيطان الرجيم","c":1,"h":"دعاء الخروج من المسجد"},{"t":"إذا أكل أحدكم الطعام فليقل: بِسم الله، فإن نسي في أوله فليقل: بِسمِ الله في أوله وآخره","c":1,"h":"الدعاء قبل الطعام"},{"t":"من أطعمه الله الطعام فليقل: اللهم بارك لنا فيه وأطعمنا خيراً منه. ومن سقاه الله لبناً فليقل: اللهم بارك لنا فيه وزدنا منه","c":1,"h":"الدعاء قبل الطعام"},{"t":"الحمد لله الذي أطعمني هذا ،وزرقنيه ،من غير حول مني ولا قوة","c":1,"h":"الدعاء عند الفراغ من الطعام"},{"t":"الحمدُ لله حمداً كثيراً طيباً مباركاً فيهِ، غيْرَ [مَكْفيٍّ ولا] مُوَدَّع، ولا مُستَغنَى عَنْهُ ربّنا","c":1,"h":"الدعاء عند الفراغ من الطعام"},{"t":"بسم الله. الحمد لله. {سُبْحانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ * وَإِنَّا إِلَى رَبِّنَا لَمُنقَلِبُونَ} الحمد لله ، الحمد لله ، الحمد لله ، الله اكبر ، الله اكبر ، الله اكبر ، سبحانك اللهم إني ظلمت نفسي فاغفر لي ، فإنه لا يغفر الذنوب إلا أنت","c":1,"h":"دعاء ركوب الدابة"},{"t":"الله أكبر، الله أكبر، الله أكبر،{سُبْحانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ * وَإِنَّا إِلَى رَبِّنَا لَمُنقَلِبُونَ} اللهم إنا نسألُكَ في سفرنا هذا البرَّ والتقوى، ومن العمل ما ترضى، اللهم هون علينا سفرنا هذا واطو عنا بعده، اللهم أنت الصاحب في السفر، والخليفة في الأهل، اللهم إني أعوذ بك من وعْثاءِ السفر، وكآبة المنظر وسوء المنقلب في المال والأهل وإذا رجع قالهن وزاد فيهن آيبون، تائبون، عابدون، لربنا حامدون","c":1,"h":"دعاء السفر"},{"t":"لا إله إلا الله العظيم الحليم ، لا إله إلا الله رب العرش العظيم ، لا إله إلا الله رب السموات ورب العرش الكريم","c":1,"h":"دعاء الكرب"},{"t":"اللهم رحمتك أرجو فلا تكلني إلى نفسي طرفة عين ِ وأصلح لي شأني كله لا إله إلا أنت","c":1,"h":"دعاء الكرب"},{"t":"لا إله إلا أنت سبحانك إني كنت من الظالمين","c":1,"h":"دعاء الكرب"},{"t":"الله الله ربي لا أشرك به شيئاً","c":1,"h":"دعاء الكرب"},{"t":"اللهم إني عبدك ابن عبدك ابن أمتك ناصيتي بيدك،ماضِ في حكمك ، عدل في قضاؤك ،أسألك بكل اسم هو لك سميت به نفسك أو أنزلته في كتابك ، أو علمته أحداً من خلقك أو استأثرت به في علم الغيب عندك أن تجعل القرآن ربيع قلبي ، ونور صدري ،وجلاء حزني وذهاب همي","c":1,"h":"دعاء الهم والحزن"},{"t":"اللهم إني أعوذ بك من الهم والحزن ، والعجز والكسل والبخل والجبن ، وضلع الدين وغلبة الرجال","c":1,"h":"دعاء الهم والحزن"},{"t":"اللهم لا سهل إلا ما جعلته سهلاً وأنت تجعل الحزن إذا شئت سهلاً","c":1,"h":"دعاء من استصعب عليه أمر"},{"t":"أعوذ بالله من الشيطان الرجيم","c":1,"h":"دعاء الغضب"},{"t":"ما من عبدٍ يذنب ذنباً فيحسن الطهور ، ثم يقوم فيصلي ركعتين ، ثم يستغفر الله إلا غفر الله لهُ","c":1,"h":"ما يقول ويفعل من أذنب ذنباً"},{"t":"قال رسول الله صلى الله عيه وسلم : والله إني لاستغفر الله وأتوب إليه في اليوم أكثر من سبعين مرة","c":1,"h":"الاستغفار والتوبة"},{"t":"وقال صلى الله عيه وسلم : يا أيها الناس توبوا إلى الله فإني أتوب في اليوم إليه مائة مرةً","c":1,"h":"الاستغفار والتوبة"},{"t":"وقال صلى الله عيه وسلم : من قال أستغفر الله العظيم الذي لا إله إلا هو الحي القيوم وأتوب إليه ، غفر الله لهُ وإن كان فر من الزحف","c":1,"h":"الاستغفار والتوبة"},{"t":"وقال صلى الله عيه وسلم : أقرب ما يكون الربُّ من العبد في جوف الليل الآخر فإن استطعت أن تكون ممن يذكر الله في تلك الساعة فكن","c":1,"h":"الاستغفار والتوبة"},{"t":"وقال صلى الله عيه وسلم : أقرب ما يكون العبد من ربه وهو ساجد فأكثروا الدعاء","c":1,"h":"الاستغفار والتوبة"},{"t":"وقال صلى الله عيه وسلم : إنه ليغان على قلبي وإني لاستغفرُ الله في اليوم مائة مرة","c":1,"h":"الاستغفار والتوبة"},{"t":"سبحانك اللهم وبحمدك ، أشهد أن لا إله إلا أنت أستغفرك وأتوب إليك","c":1,"h":"كفارة المجلس ومايختم به المجالس"}],"free":true}};
 const AD_ACT={morning:['p3','p3a0','الصباح'],evening:['p3','p3a1','المساء'],sleep:['p3','p3a4','النوم'],prayer:['p3','p3a5','بعد الصلاة'],wake:['p3','p3a6','الاستيقاظ']};
 let adCat=null;
 const DHIKR_PHRASES=['اللهم صلِّ وسلم على نبينا محمد','سبحان الله وبحمده، سبحان الله العظيم','أستغفرك ربي وأتوب إليك','لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير','لا حول ولا قوة إلا بالله','سبحان الله، والحمد لله، ولا إله إلا الله، والله أكبر','سبحان الله وبحمده، عدد خلقه، ورضا نفسه، وزنة عرشه، ومداد كلماته','لا إله إلا أنت سبحانك، إني كنت من الظالمين','حسبي الله لا إله إلا هو، عليه توكلت وهو رب العرش العظيم','رضيت بالله ربًّا، وبالإسلام دينًا، وبمحمد ﷺ نبيًّا','يا حي يا قيوم، برحمتك أستغيث، أصلح لي شأني كله، ولا تكلني إلى نفسي طرفة عين','اللهم إنك عفوٌّ تحب العفو فاعفُ عني','ربنا آتنا في الدنيا حسنة، وفي الآخرة حسنة، وقنا عذاب النار','اللهم أعنّي على ذكرك وشكرك وحسن عبادتك','يا مقلّب القلوب، ثبّت قلبي على دينك'];
@@ -859,17 +863,17 @@ function renderDhikr(){
   const d=dhikrCfg(),nat=window.Android&&Android.setDhikr;
   const hrs=[...Array(24).keys()];
   const hsel=(id,v)=>'<select id="'+id+'">'+hrs.map(h=>'<option value="'+h+'"'+(h===v?' selected':'')+'>'+AR(h)+':٠٠</option>').join('')+'</select>';
-  let h='<div class="card due"><div class="hs"><h3 style="margin:0">⏰ ذكر على مدار اليوم</h3><span class="chip'+(d.on?' on':'')+'" data-dk="toggle">'+(d.on?'✓ شغّال':'مقفول')+'</span></div>';
-  if(!window.Android)h+='<div class="muted">التذكير ده بيشتغل في تطبيق الموبايل.</div>';
-  else if(!nat)h+='<div>نزّل آخر نسخة من التطبيق عشان التذكير ده يشتغل.</div><div class="prow"><button class="gold" data-apk>تنزيل التحديث</button></div>';
+  let h='<div class="card due"><div class="hs"><h3 style="margin:0">⏰ ذكر على مدار اليوم</h3><span class="chip'+(d.on?' on':'')+'" data-dk="toggle">'+(d.on?'✓ مفعّل':'متوقف')+'</span></div>';
+  if(!window.Android)h+='<div class="muted">يعمل هذا التذكير في تطبيق الهاتف.</div>';
+  else if(!nat)h+='<div>نزّل أحدث نسخة من التطبيق ليعمل هذا التذكير.</div><div class="prow"><button class="gold" data-apk>تنزيل التحديث</button></div>';
   else if(d.on){
-    h+='<div class="muted">إشعار بصوت بذكر قصير كل فترة، والأذكار بتتبدّل.</div>'+
-      '<label class="f">كل قد إيه؟</label><div class="chips">'+[[15,'ربع ساعة'],[20,'٢٠ دقيقة'],[30,'نص ساعة'],[45,'٤٥ دقيقة'],[60,'ساعة'],[90,'ساعة ونص'],[120,'ساعتين'],[180,'٣ ساعات'],[240,'٤ ساعات']].map(x=>'<span class="chip'+(d.every===x[0]?' on':'')+'" data-dkev="'+x[0]+'">'+x[1]+'</span>').join('')+'</div>'+
-      '<div class="grid2"><div><label class="f">من الساعة</label>'+hsel('dkFrom',d.from)+'</div><div><label class="f">لحد الساعة</label>'+hsel('dkTo',d.to)+'</div></div>'+
+    h+='<div class="muted">إشعار صوتي بذكر قصير كل فترة، وتتبدّل الأذكار.</div>'+
+      '<label class="f">كل كم من الوقت؟</label><div class="chips">'+[[15,'ربع ساعة'],[20,'٢٠ دقيقة'],[30,'نصف ساعة'],[45,'٤٥ دقيقة'],[60,'ساعة'],[90,'ساعة ونصف'],[120,'ساعتين'],[180,'٣ ساعات'],[240,'٤ ساعات']].map(x=>'<span class="chip'+(d.every===x[0]?' on':'')+'" data-dkev="'+x[0]+'">'+x[1]+'</span>').join('')+'</div>'+
+      '<div class="grid2"><div><label class="f">من الساعة</label>'+hsel('dkFrom',d.from)+'</div><div><label class="f">حتى الساعة</label>'+hsel('dkTo',d.to)+'</div></div>'+
       '<label class="f">وقته المستقل (بعد رأس الساعة بـ)</label><div class="chips">'+[3,5,7,10,15,20,25].map(x=>'<span class="chip'+(d.off===x?' on':'')+'" data-dkoff="'+x+'">'+AR(x)+' د</span>').join('')+'</div>'+
-      '<div class="muted">عشان ما يتقالش مع تنبيهات الأعمال. ولو اتقابلوا في نفس الوقت، كل واحد بيتقال لوحده ورا التاني. المواعيد الجاية: '+dkPreview(d)+'</div>'+
-      '<label class="f">الأذكار (اختار واحد أو أكتر)</label><div class="chips">'+DHIKR_PHRASES.map((x,i)=>'<span class="chip'+(d.list.includes(x)?' on':'')+'" data-dkph="'+i+'" style="white-space:normal;text-align:start;line-height:1.7">'+(d.list.includes(x)?'✓ ':'')+esc(x)+'</span>').join('')+'</div>'+
-      '<div class="prow"><button data-dk="test">▶ جرّب دلوقتي</button></div>';
+      '<div class="muted">حتى لا يُنطق مع تنبيهات الأعمال. وإذا اجتمعا في الوقت نفسه، يُنطق كلٌّ منهما منفردًا بعد الآخر. المواعيد القادمة: '+dkPreview(d)+'</div>'+
+      '<label class="f">الأذكار (اختر واحدًا أو أكثر)</label><div class="chips">'+DHIKR_PHRASES.map((x,i)=>'<span class="chip'+(d.list.includes(x)?' on':'')+'" data-dkph="'+i+'" style="white-space:normal;text-align:start;line-height:1.7">'+(d.list.includes(x)?'✓ ':'')+esc(x)+'</span>').join('')+'</div>'+
+      '<div class="prow"><button data-dk="test">▶ جرّب الآن</button></div>';
   }
   el.innerHTML=h+'</div>';
 }
@@ -886,15 +890,15 @@ function renderAdhkar(){
   let head='';
   if(!c.free){
     head='<div class="card"><div class="hs"><b>'+esc(c.n)+'</b><span class="muted">'+AR(dn)+' / '+AR(n)+'</span></div><div class="bar"><i style="width:'+Math.round(dn/n*100)+'%"></i></div>'+
-      (c.note?'<div class="muted">'+esc(c.note)+'</div>':'')+'<div class="muted">دوس على الذكر عشان تعدّ.</div>';
+      (c.note?'<div class="muted">'+esc(c.note)+'</div>':'')+'<div class="muted">اضغط على الذكر لتعدّ.</div>';
     if(dn===n){
       const map=AD_ACT[adCat],aid=map&&findAct(map[0],map[1],map[2]),done=aid&&peek(today()).done[aid];
       head+='<div class="good" style="margin-top:8px">ما شاء الله — أكملت '+esc(c.n)+' كاملة.</div><div class="prow">'+
-        (aid?'<button class="gold" data-adlog="'+adCat+'">'+(done&&adCat!=='prayer'?'✓ متسجّلة — عدّل الإثبات':'سجّل الإثبات')+'</button>':'')+
-        (adCat==='prayer'?'<button class="ghost" data-adreset="prayer">ابدأ من جديد للصلاة الجاية</button>':'')+'</div>';
+        (aid?'<button class="gold" data-adlog="'+adCat+'">'+(done&&adCat!=='prayer'?'✓ مسجّلة — عدّل الإثبات':'سجّل الإثبات')+'</button>':'')+
+        (adCat==='prayer'?'<button class="ghost" data-adreset="prayer">ابدأ من جديد للصلاة القادمة</button>':'')+'</div>';
     }
     head+='</div>';
-  } else head='<div class="card muted">أذكار وأدعية مواقف اليوم والليلة — اقرأ اللي يناسب الموقف.</div>';
+  } else head='<div class="card muted">أذكار وأدعية مواقف اليوم والليلة — اقرأ ما يناسب الموقف.</div>';
   document.getElementById('adHead').innerHTML=head;
   let last='';
   document.getElementById('adList').innerHTML=c.items.map((z,i)=>{
@@ -921,7 +925,7 @@ function adLog(cat){
   const c=ADHKAR[cat];
   const a=allActs().find(x=>x.id===aid);
   if(a&&a.k==='choice'){proveDlg(aid);return;}
-  proveDlg(aid,{prefix:'أكملت '+c.n+' كاملة ('+AR(c.items.length)+' ذكر)',ph:'إيه الذكر اللي وقفت عنده واستشعرته؟'});
+  proveDlg(aid,{prefix:'أكملت '+c.n+' كاملة ('+AR(c.items.length)+' ذكر)',ph:'ما الذكر الذي وقفت عنده واستشعرته؟'});
 }
 
 /* ---------- الحفظ ---------- */
@@ -951,17 +955,17 @@ function renderHifz(msg){
   const pos=settings.hpos||{s:1};
   let h='<h2>الحفظ والمراجعة</h2><div class="summary"><div class="box"><div class="num">'+AR(total)+'</div><div class="lbl">آية محفوظة</div></div><div class="box"><div class="num">'+AR(full)+'</div><div class="lbl">سورة كاملة</div></div><div class="box"><div class="num">'+AR((total/TOTAL_AYAT*100).toFixed(1))+'٪</div><div class="lbl">من القرآن</div></div></div>'+
     '<div class="bar"><i style="width:'+Math.max(.5,total/TOTAL_AYAT*100)+'%"></i></div>'+
-    '<div class="card"><b>النهاردة:</b> حفظت '+AR(sumN)+' آية · راجعت '+AR(sumR)+' آية'+
+    '<div class="card"><b>اليوم:</b> حفظت '+AR(sumN)+' آية · راجعت '+AR(sumR)+' آية'+
     (td.n.length?'<div class="muted">✎ '+esc(hzLogText(td.n))+'</div>':'')+(td.r.length?'<div class="muted">🔁 '+esc(hzLogText(td.r))+'</div>':'')+'</div>'+
     '<div class="card"><b>سجّل حفظ أو مراجعة</b><label class="f">السورة</label><select id="hzS">'+SURAHS.map((x,i)=>'<option value="'+(i+1)+'"'+(pos.s==i+1?' selected':'')+'>'+AR(i+1)+'. '+esc(x[0])+' ('+AR(x[1])+')</option>').join('')+'</select>'+
     '<div class="grid2"><div><label class="f">من آية</label><input type="number" inputmode="numeric" id="hzA" min="1"></div><div><label class="f">إلى آية</label><input type="number" inputmode="numeric" id="hzB" min="1"></div></div>'+
-    '<div class="err" id="hzErr">'+(msg||'')+'</div><div class="prow"><button class="gold" data-hz="n">✅ حفظت</button><button data-hz="r">🔁 راجعت</button><button class="ghost" data-hz="x">شيل من المحفوظ</button></div></div>';
+    '<div class="err" id="hzErr">'+(msg||'')+'</div><div class="prow"><button class="gold" data-hz="n">✅ حفظت</button><button data-hz="r">🔁 راجعت</button><button class="ghost" data-hz="x">احذف من المحفوظ</button></div></div>';
   const rows=mem.map(s=>({s,len:rLen(H[s]),ds:daysSince(R[s])})).sort((x,y)=>(y.ds===null?999:y.ds)-(x.ds===null?999:x.ds));
   const need=rows.filter(x=>x.ds===null||x.ds>=7);
-  if(need.length)h+='<h2>محتاجة مراجعة</h2>'+need.map(x=>'<div class="bad hs"><span><b>'+esc(SURAHS[x.s-1][0])+'</b> — '+(x.ds===null?'ما اتراجعتش خالص':'آخر مراجعة من '+AR(x.ds)+' يوم')+'</span><button class="gold" data-hzall="'+x.s+'">راجعتها</button></div>').join('');
+  if(need.length)h+='<h2>تحتاج إلى مراجعة</h2>'+need.map(x=>'<div class="bad hs"><span><b>'+esc(SURAHS[x.s-1][0])+'</b> — '+(x.ds===null?'لم تُراجَع إطلاقًا':'آخر مراجعة من '+AR(x.ds)+' يوم')+'</span><button class="gold" data-hzall="'+x.s+'">راجعتها</button></div>').join('');
   if(rows.length)h+='<h2>محفوظك</h2>'+rows.map(x=>{const t=SURAHS[x.s-1][1],pc=Math.round(x.len/t*100);
-    return '<div class="card"><div class="hs"><b>'+esc(SURAHS[x.s-1][0])+'</b><span class="muted">'+AR(x.len)+' / '+AR(t)+'</span></div><div class="bar"><i style="width:'+pc+'%"></i></div><div class="muted">الآيات: '+rTxt(H[x.s])+' · '+(x.ds===null?'لسه ما اتراجعتش':x.ds===0?'آخر حفظ أو مراجعة النهاردة':'آخر مراجعة من '+AR(x.ds)+' يوم')+'</div><div class="prow"><button data-hzall="'+x.s+'">🔁 راجعت المحفوظ كله</button>'+(MT&&Object.keys(MT.sim).some(k=>+k.split(':')[0]===x.s)?'<button data-mthz="'+x.s+'">⚠ متشابهاتها</button>':'')+'</div></div>';}).join('');
-  else h+='<p class="muted">لسه ما سجّلتش حفظ. اختار السورة واكتب من آية لآية ودوس «حفظت».</p>';
+    return '<div class="card"><div class="hs"><b>'+esc(SURAHS[x.s-1][0])+'</b><span class="muted">'+AR(x.len)+' / '+AR(t)+'</span></div><div class="bar"><i style="width:'+pc+'%"></i></div><div class="muted">الآيات: '+rTxt(H[x.s])+' · '+(x.ds===null?'لم تُراجَع بعد':x.ds===0?'آخر حفظ أو مراجعة اليوم':'آخر مراجعة من '+AR(x.ds)+' يوم')+'</div><div class="prow"><button data-hzall="'+x.s+'">🔁 راجعت المحفوظ كله</button>'+(MT&&Object.keys(MT.sim).some(k=>+k.split(':')[0]===x.s)?'<button data-mthz="'+x.s+'">⚠ متشابهاتها</button>':'')+'</div></div>';}).join('');
+  else h+='<p class="muted">لم تسجّل حفظًا بعد. اختر السورة واكتب من آية إلى آية واضغط «حفظت».</p>';
   document.getElementById('qHifz').innerHTML=h;
 }
 function hzAction(kind){
@@ -971,14 +975,14 @@ function hzAction(kind){
   settings.hpos={s};
   const H=hz();
   if(kind==='n'){const before=rLen(H[s]);const after=rAdd(H[s],a,b);const added=rLen(after)-before;
-    if(!added)return err('الآيات دي محفوظة قبل كده — لو راجعتها دوس «راجعت».');
+    if(!added)return err('هذه الآيات محفوظة من قبل — إن راجعتها فاضغط «راجعت».');
     H[s]=after;hzRecord('n',s,a,b,added);hzRev()[s]=hzRev()[s]||today();}
   if(kind==='r'){hzRecord('r',s,a,b);}
   if(kind==='x'){H[s]=rSub(H[s],a,b);if(!H[s].length)delete H[s];mark('settings');}
-  renderHifz(kind==='n'?'✓ اتسجّل الحفظ — ربنا يثبّته في قلبك.':kind==='r'?'✓ اتسجّلت المراجعة.':'✓ اتشالت من المحفوظ.');
+  renderHifz(kind==='n'?'✓ سُجّل الحفظ — ثبّته الله في قلبك.':kind==='r'?'✓ سُجّلت المراجعة.':'✓ حُذفت من المحفوظ.');
   renderToday();
 }
-function hzReviewAll(s){(hz()[s]||[]).forEach(x=>hzRecord('r',s,x[0],x[1]));renderHifz('✓ اتسجّلت مراجعة '+SURAHS[s-1][0]+'.');renderToday();}
+function hzReviewAll(s){(hz()[s]||[]).forEach(x=>hzRecord('r',s,x[0],x[1]));renderHifz('✓ سُجّلت مراجعة '+SURAHS[s-1][0]+'.');renderToday();}
 
 /* ---------- مواقيت الصلاة (حساب فلكي) ---------- */
 const PT_METHODS={
@@ -1034,11 +1038,11 @@ function locName(lat,lon,cb){const key='geo:'+lat.toFixed(2)+','+lon.toFixed(2);
 function locCard(){
   const l=locCfg(),p=ptLoc();
   let nm=l.mode==='fixed'?(l.name||'موقع مثبّت'):'';
-  let h='<div class="card"><div class="hs"><b>📍 المنطقة</b><span class="muted">'+(l.mode==='fixed'?'📌 مثبّتة':'🛰 تلقائي')+'</span></div><div id="locName" style="font-size:18px;margin:6px 0">'+(nm?esc(nm):(p?'جارٍ معرفة المنطقة…':'لسه الموقع ما اتحددش — شغّل الـ GPS'))+'</div>'+
+  let h='<div class="card"><div class="hs"><b>📍 المنطقة</b><span class="muted">'+(l.mode==='fixed'?'📌 مثبّتة':'🛰 تلقائي')+'</span></div><div id="locName" style="font-size:18px;margin:6px 0">'+(nm?esc(nm):(p?'جارٍ معرفة المنطقة…':'لم يُحدَّد الموقع بعد — فعّل الـ GPS'))+'</div>'+
     (p?'<div class="muted">'+AR(p[0].toFixed(3))+'، '+AR(p[1].toFixed(3))+'</div>':'')+
     '<div class="chips big"><span class="chip'+(l.mode==='auto'?' on':'')+'" data-locm="auto">🛰 تلقائي من الـ GPS</span>'+(qbLoc?'<span class="chip'+(l.mode==='fixed'&&!l.city?' on':'')+'" data-locm="here">📌 ثبّت مكاني الحالي</span>':'')+'</div>'+
-    '<label class="f">أو اختار مدينة ثابتة</label><select id="locCity"><option value="">—</option>'+CITIES.map((c,i)=>'<option value="'+i+'"'+(l.city===c[0]?' selected':'')+'>'+c[0]+'</option>').join('')+'</select>'+
-    '<div class="muted">التلقائي بيغيّر المواقيت لو اتنقلت أكتر من ٣ كيلو. المثبّت مش بيتغيّر خالص — مناسب لو الأذان بيتلخبط.</div></div>';
+    '<label class="f">أو اختر مدينة ثابتة</label><select id="locCity"><option value="">—</option>'+CITIES.map((c,i)=>'<option value="'+i+'"'+(l.city===c[0]?' selected':'')+'>'+c[0]+'</option>').join('')+'</select>'+
+    '<div class="muted">الوضع التلقائي يغيّر المواقيت إذا انتقلت أكثر من ٣ كم. أما المثبّت فلا يتغيّر إطلاقًا — وهو مناسب إذا اضطرب الأذان.</div></div>';
   if(p&&!nm)setTimeout(()=>locName(p[0],p[1],n=>{const e=document.getElementById('locName');if(e)e.textContent=n;if(locCfg().mode==='fixed'&&!locCfg().name){settings.loc.name=n;mark('settings');}}),50);
   return h;
 }
@@ -1051,16 +1055,16 @@ function ptNext(){
 }
 function renderPrayerTimes(){
   const el=document.getElementById('ptBox');if(!el)return;
-  if(!ptLoc()){el.innerHTML=locCard()+'<div class="card muted">مواقيت الصلاة هتظهر أول ما يتحدد موقعك، أو اختار مدينة.</div>';return;}
+  if(!ptLoc()){el.innerHTML=locCard()+'<div class="card muted">ستظهر مواقيت الصلاة فور تحديد موقعك، أو اختر مدينة.</div>';return;}
   const t=ptToday(),nx=ptNext(),c=ptCfg(),now=new Date();
   const left=Math.max(0,Math.round((nx.at-now)/60000)),hh=Math.floor(left/60),mm=left%60;
-  let h='<h2>مواقيت الصلاة</h2>'+locCard()+'<div class="card due"><div class="hs"><span>الصلاة الجاية</span><b style="font-size:20px">'+nx.n+' — '+fmtT(nx.at)+'</b></div><div class="muted">باقي '+(hh?AR(hh)+' ساعة و':'')+AR(mm)+' دقيقة</div></div><div class="card">';
+  let h='<h2>مواقيت الصلاة</h2>'+locCard()+'<div class="card due"><div class="hs"><span>الصلاة القادمة</span><b style="font-size:20px">'+nx.n+' — '+fmtT(nx.at)+'</b></div><div class="muted">المتبقي '+(hh?AR(hh)+' ساعة و':'')+AR(mm)+' دقيقة</div></div><div class="card">';
   h+=PRAYERS.map(([k,n])=>{const d=t[k];if(!d)return '';const isNext=nx.k===k&&nx.at.toDateString()===now.toDateString();const past=d<now&&!isNext;
     return '<div class="hs" style="padding:7px 0;border-top:1px solid var(--line)'+(isNext?';color:var(--gold2);font-weight:700':past?';opacity:.55':'')+'"><span>'+(isNext?'◀ ':'')+n+'</span><span>'+fmtT(d)+'</span></div>';}).join('');
   h+='</div><details class="card"><summary class="muted">طريقة الحساب: '+PT_METHODS[c.method].n+' · العصر '+(c.asr===2?'حنفي':'جمهور')+'</summary>'+
     '<label class="f">طريقة الحساب</label><select id="ptMethod">'+Object.entries(PT_METHODS).map(([k,v])=>'<option value="'+k+'"'+(k===c.method?' selected':'')+'>'+v.n+'</option>').join('')+'</select>'+
     '<label class="f">وقت العصر</label><select id="ptAsr"><option value="1"'+(c.asr===1?' selected':'')+'>الجمهور (الشافعي والمالكي والحنبلي)</option><option value="2"'+(c.asr===2?' selected':'')+'>الحنفي</option></select>'+
-    '<div class="muted" style="margin-top:6px">المواقيت محسوبة فلكياً من موقعك، وممكن تفرق دقيقة أو اتنين عن تقويم مسجدك.</div></details>';
+    '<div class="muted" style="margin-top:6px">المواقيت محسوبة فلكياً من موقعك، وقد تختلف دقيقة أو دقيقتين عن تقويم مسجدك.</div></details>';
   el.innerHTML=h;
 }
 
@@ -1076,11 +1080,11 @@ function upStart(){
   upTimer=setInterval(()=>{let st='',pr=0;try{[st,pr]=Android.updateState().split('|');pr=+pr;}catch(e){}
     const m=document.getElementById('upMsg'),b=document.getElementById('upBar');if(b)b.style.width=(st==='downloading'?pr:st==='installing'?100:0)+'%';
     if(!m)return;
-    if(st==='need_perm'){m.innerHTML='أول مرة بس: فعّل «السماح من هذا المصدر» للتطبيق، وارجع دوس «حدّث» تاني.<div class="prow"><button class="gold" data-apk>حدّث</button></div>';clearInterval(upTimer);}
+    if(st==='need_perm'){m.innerHTML='في المرة الأولى فقط: فعّل «السماح من هذا المصدر» للتطبيق، ثم عُد واضغط «حدّث» مرة أخرى.<div class="prow"><button class="gold" data-apk>حدّث</button></div>';clearInterval(upTimer);}
     else if(st==='downloading')m.textContent='جارٍ تحميل النسخة الجديدة… '+AR(pr)+'٪';
-    else if(st==='installing')m.textContent='جارٍ التثبيت — دوس «تحديث» في الرسالة اللي هتظهر.';
-    else if(st==='error'){m.innerHTML='حصلت مشكلة في التحميل. اتأكد من النت وجرّب تاني.<div class="prow"><button class="gold" data-apk>جرّب تاني</button></div>';clearInterval(upTimer);}
-    else if(st==='idle'){m.textContent='اتلغى التثبيت.';clearInterval(upTimer);}
+    else if(st==='installing')m.textContent='جارٍ التثبيت — اضغط «تحديث» في الرسالة التي ستظهر.';
+    else if(st==='error'){m.innerHTML='حدثت مشكلة في التحميل. تأكد من الإنترنت وحاول مجددًا.<div class="prow"><button class="gold" data-apk>حاول مجددًا</button></div>';clearInterval(upTimer);}
+    else if(st==='idle'){m.textContent='أُلغي التثبيت.';clearInterval(upTimer);}
   },500);
 }
 
@@ -1103,7 +1107,7 @@ const STATIONS=[
  {g:'قرّاء',n:'ياسر الدوسري',d:'بث متواصل',url:'https://backup.qurango.net/radio/yasser_aldosari'},
  {g:'قرّاء',n:'تلاوات خاشعة',d:'بث متواصل',url:'https://backup.qurango.net/radio/salma'},
  {g:'قرّاء',n:'تلاوات متنوعة',d:'بث متواصل',url:'https://backup.qurango.net/radio/mix'},
- {g:'موضوعات',n:'سورة البقرة',d:'تتكرر طول اليوم',url:'https://backup.qurango.net/radio/albaqarah'},
+ {g:'موضوعات',n:'سورة البقرة',d:'تتكرر طوال اليوم',url:'https://backup.qurango.net/radio/albaqarah'},
  {g:'موضوعات',n:'الرقية الشرعية',d:'بث متواصل',url:'https://qurango.net/radio/roqiah'},
  {g:'موضوعات',n:'تفسير القرآن',d:'بث متواصل',url:'https://backup.qurango.net/radio/tafseer'},
  {g:'موضوعات',n:'تراتيل قصيرة',d:'بث متواصل',url:'https://qurango.net/radio/tarateel'}
@@ -1119,9 +1123,9 @@ function renderRadio(){
   const el=document.getElementById('radio');if(!el)return;const r=rdGet();rdState=r.st;
   let ci=rdIdx();if(r.nm&&r.st!=='stopped'){const k=STATIONS.findIndex(x=>x.n===r.nm);if(k>=0)ci=k;}
   let st=STATIONS[ci];const on=r.st==='playing'||r.st==='buffering',isM=on&&r.nm&&r.nm.indexOf(MSH.n)===0;
-  if(isM)st={n:r.nm,d:'المصحف المرتل — '+(mshAuto()?'بيكمّل السورة اللي بعدها':'سورة واحدة')};
-  let label={stopped:'دوس للتشغيل',buffering:'جارٍ الاتصال بالبث…',playing:'🔴 بث مباشر الآن',error:'تعذّر الاتصال — جرّب إذاعة تانية أو اتأكد من الإنترنت'}[r.st]||'';
-  if(isM&&r.st==='playing')label='🔊 بيشتغل الآن';
+  if(isM)st={n:r.nm,d:'المصحف المرتل — '+(mshAuto()?'يُكمل السورة التالية':'سورة واحدة')};
+  let label={stopped:'اضغط للتشغيل',buffering:'جارٍ الاتصال بالبث…',playing:'🔴 بث مباشر الآن',error:'تعذّر الاتصال — جرّب إذاعة أخرى أو تأكد من الإنترنت'}[r.st]||'';
+  if(isM&&r.st==='playing')label='🔊 يعمل الآن';
   const left=r.at?Math.max(0,Math.round((r.at-Date.now())/60000)):0;
   let h='<h2>📻 الراديو</h2><div class="card" style="text-align:center"><b style="font-size:19px">'+esc(st.n)+'</b><div class="muted">'+esc(st.d)+'</div>'+
     '<div class="rbtn'+(r.st==='playing'?' on':r.st==='buffering'?' wait':'')+'" data-rd="toggle">'+(on?'⏸':'▶')+'</div>'+
@@ -1135,14 +1139,14 @@ function renderRadio(){
   });
   h+='</div>';
   if(window.Android&&Android.radioPlay){
-    h+='<div class="card"><b>⏲ إيقاف تلقائي</b>'+(left?'<span class="muted"> — هيقف بعد '+AR(left)+' دقيقة</span>':'')+'<div class="chips">'+[[0,'من غير'],[15,'١٥ د'],[30,'٣٠ د'],[60,'ساعة'],[90,'ساعة ونص']].map(x=>'<span class="chip'+((x[0]===0&&!left)||(left&&x[0]===rdSel)?' on':'')+'" data-rdsleep="'+x[0]+'">'+x[1]+'</span>').join('')+'</div>'+
-      '<div class="muted">الراديو بيكمّل والشاشة مقفولة، وتقدر توقفه من الإشعار. ولو جه وقت الأذان، الراديو بيقف لوحده.</div></div>';
-  } else if(window.Android) h+='<div class="card due">نزّل آخر نسخة من التطبيق عشان الراديو يشتغل في الخلفية.<div class="prow"><button class="gold" data-apk>تنزيل التحديث</button></div></div>';
+    h+='<div class="card"><b>⏲ إيقاف تلقائي</b>'+(left?'<span class="muted"> — سيتوقف بعد '+AR(left)+' دقيقة</span>':'')+'<div class="chips">'+[[0,'بلا'],[15,'١٥ د'],[30,'٣٠ د'],[60,'ساعة'],[90,'ساعة ونصف']].map(x=>'<span class="chip'+((x[0]===0&&!left)||(left&&x[0]===rdSel)?' on':'')+'" data-rdsleep="'+x[0]+'">'+x[1]+'</span>').join('')+'</div>'+
+      '<div class="muted">يستمر الراديو والشاشة مغلقة، ويمكنك إيقافه من الإشعار. وإذا حان وقت الأذان، يتوقف الراديو تلقائيًا.</div></div>';
+  } else if(window.Android) h+='<div class="card due">نزّل أحدث نسخة من التطبيق ليعمل الراديو في الخلفية.<div class="prow"><button class="gold" data-apk>تنزيل التحديث</button></div></div>';
   h+='<div class="card"><b>📖 المصحف المرتل — سعد الغامدي</b><div class="muted">القرآن كامل برواية حفص عن عاصم.</div>'+
     '<select id="mshSel">'+SURAHS.map((x,i)=>'<option value="'+(i+1)+'"'+(i+1===mi?' selected':'')+'>'+AR(i+1)+'. '+esc(x[0])+'</option>').join('')+'</select>'+
     '<div class="prow"><button class="gold" data-msh="play">'+(isM?'⏹ إيقاف':'▶ شغّل السورة')+'</button><button data-msh="prev">→ السابقة</button><button data-msh="next">التالية ←</button></div>'+
-    '<label class="f" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="mshAuto"'+(mshAuto()?' checked':'')+'> كمّل السورة اللي بعدها لوحده</label></div>';
-  h+='<p class="muted" style="text-align:center">الإذاعات من دليل surahquran.com. محتاج إنترنت.</p>';
+    '<label class="f" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="mshAuto"'+(mshAuto()?' checked':'')+'> أكمل السورة التالية تلقائيًا</label></div>';
+  h+='<p class="muted" style="text-align:center">الإذاعات من دليل surahquran.com. يحتاج إلى الإنترنت.</p>';
   el.innerHTML=h;
 }
 
@@ -1198,19 +1202,19 @@ function syncAdhan(){
 }
 function renderAdhan(){
   const el=document.getElementById('adhanBox');if(!el)return;const a=adhanCfg();
-  let h='<h2>تنبيه الأذان</h2><div class="card"><div class="hs"><b>🔊 الأذان في المواعيد</b><span class="chip'+(a.on?' on':'')+'" data-ad="toggle">'+(a.on?'✓ شغّال':'مقفول')+'</span></div>';
-  if(window.Android&&!Android.setAdhan)h+='<div class="due card" style="margin-top:8px">نزّل آخر نسخة من التطبيق عشان الأذان يشتغل.<div class="prow"><button class="gold" data-apk>تنزيل التحديث</button></div></div>';
-  h+='<div style="margin-top:8px"><b>🌙 أذان الفجر</b><div class="muted">أذان خاص للفجر فيه «الصلاة خير من النوم» (الشيخ مالك شيبة).</div><div class="chips big"><span class="chip'+(a.fajrSpecial?' on':'')+'" data-adfj="1">✓ أذان الفجر الخاص</span><span class="chip'+(!a.fajrSpecial?' on':'')+'" data-adfj="0">نفس المؤذّن</span><span class="chip" data-adtry="fajr">▶ اسمعه</span></div></div>';
-  if(adhanNeedsUpdate(a.sheikh)||(a.fajrSpecial&&adhanNeedsUpdate('fajr')))h+='<div class="card due" style="margin-top:8px">⚠ الأذان اللي اخترته محتاج آخر نسخة من التطبيق عشان يأذّن في وقته. «اسمعه» شغّال دلوقتي من النت.<div class="prow"><button class="gold" data-apk>حدّث الآن</button></div></div>';
-  h+='<label class="f">المؤذّن</label>'+SHEIKHS.map(([k,n])=>'<div class="hs" style="padding:6px 0;border-top:1px solid var(--line)"><span class="chip'+(a.sheikh===k?' on':'')+'" data-ads="'+k+'">'+(a.sheikh===k?'✓ ':'')+n+'</span><button class="ghost" data-adplay="'+k+'">▶ اسمع</button></div>').join('')+
+  let h='<h2>تنبيه الأذان</h2><div class="card"><div class="hs"><b>🔊 الأذان في المواقيت</b><span class="chip'+(a.on?' on':'')+'" data-ad="toggle">'+(a.on?'✓ مفعّل':'متوقف')+'</span></div>';
+  if(window.Android&&!Android.setAdhan)h+='<div class="due card" style="margin-top:8px">نزّل أحدث نسخة من التطبيق ليعمل الأذان.<div class="prow"><button class="gold" data-apk>تنزيل التحديث</button></div></div>';
+  h+='<div style="margin-top:8px"><b>🌙 أذان الفجر</b><div class="muted">أذان خاص للفجر فيه «الصلاة خير من النوم» (الشيخ مالك شيبة).</div><div class="chips big"><span class="chip'+(a.fajrSpecial?' on':'')+'" data-adfj="1">✓ أذان الفجر الخاص</span><span class="chip'+(!a.fajrSpecial?' on':'')+'" data-adfj="0">نفس المؤذّن</span><span class="chip" data-adtry="fajr">▶ استمع</span></div></div>';
+  if(adhanNeedsUpdate(a.sheikh)||(a.fajrSpecial&&adhanNeedsUpdate('fajr')))h+='<div class="card due" style="margin-top:8px">⚠ الأذان الذي اخترته يحتاج إلى أحدث نسخة من التطبيق ليؤذّن في وقته. زر «استمع» يعمل الآن عبر الإنترنت.<div class="prow"><button class="gold" data-apk>حدّث الآن</button></div></div>';
+  h+='<label class="f">المؤذّن</label>'+SHEIKHS.map(([k,n])=>'<div class="hs" style="padding:6px 0;border-top:1px solid var(--line)"><span class="chip'+(a.sheikh===k?' on':'')+'" data-ads="'+k+'">'+(a.sheikh===k?'✓ ':'')+n+'</span><button class="ghost" data-adplay="'+k+'">▶ استمع</button></div>').join('')+
     '<label class="f">الصلوات</label><div class="chips">'+ADHAN_PR.map(([k,n])=>'<span class="chip'+(a.prayers[k]!==false?' on':'')+'" data-adp="'+k+'">'+n+'</span>').join('')+'</div>'+
     '<div class="prow"><button class="ghost" data-ad="stop">⏹ إيقاف الصوت</button></div>'+
-    '<div class="muted">الأذان بيشتغل على صوت المنبّه. لو عايز توقفه وهو شغال، دوس «إيقاف الأذان» في الإشعار.</div></div>';
-  h+='<div class="card"><b>⏰ المنبّه</b><div class="muted">منبّه بيرن بصوت منبّه الموبايل ويهزّ لحد ما تدوس «صحيت»، أو «بعد ١٠ دقايق».</div>'+
-    '<div style="margin-top:8px"><b>قبل الفجر</b></div><div class="chips big">'+[[0,'مقفول'],[10,'بـ١٠ د'],[15,'بربع ساعة'],[30,'بنص ساعة'],[60,'بساعة']].map(x=>'<span class="chip'+(a.wakeFajr===x[0]?' on':'')+'" data-wakef="'+x[0]+'">'+x[1]+'</span>').join('')+'</div>'+
-    '<div style="margin-top:8px"><b>🌅 الشروق</b></div><div class="chips big"><span class="chip'+(a.wakeSun?' on':'')+'" data-wakes="1">✓ شغّال</span><span class="chip'+(!a.wakeSun?' on':'')+'" data-wakes="0">مقفول</span></div>'+
-    (window.Android&&!Android.setGap?'<div class="muted" style="color:var(--warn)">محتاج تحدّث التطبيق عشان المنبّه يشتغل.</div>':'')+'</div>';
-  h+='<div class="card"><b>⏰ تنبيه «اقترب وقت الصلاة»</b><div class="muted">إشعار بصوت قبل كل أذان، عشان تلحق تتوضّى وتستعدّ. شغّال حتى لو الأذان مقفول.</div><div class="chips">'+[[0,'مقفول'],[5,'قبلها بـ٥ د'],[10,'قبلها بـ١٠ د'],[15,'قبلها بـ١٥ د'],[20,'قبلها بـ٢٠ د']].map(x=>'<span class="chip'+(a.pre===x[0]?' on':'')+'" data-adpre="'+x[0]+'">'+x[1]+'</span>').join('')+'</div></div>';
+    '<div class="muted">يعمل الأذان على مستوى صوت المنبّه. لإيقافه أثناء التشغيل، اضغط «إيقاف الأذان» في الإشعار.</div></div>';
+  h+='<div class="card"><b>⏰ المنبّه</b><div class="muted">منبّه يرنّ بصوت منبّه الهاتف ويهتز حتى تضغط «استيقظت» أو «بعد ١٠ دقائق».</div>'+
+    '<div style="margin-top:8px"><b>قبل الفجر</b></div><div class="chips big">'+[[0,'متوقف'],[10,'بـ١٠ د'],[15,'بربع ساعة'],[30,'بنصف ساعة'],[60,'بساعة']].map(x=>'<span class="chip'+(a.wakeFajr===x[0]?' on':'')+'" data-wakef="'+x[0]+'">'+x[1]+'</span>').join('')+'</div>'+
+    '<div style="margin-top:8px"><b>🌅 الشروق</b></div><div class="chips big"><span class="chip'+(a.wakeSun?' on':'')+'" data-wakes="1">✓ مفعّل</span><span class="chip'+(!a.wakeSun?' on':'')+'" data-wakes="0">متوقف</span></div>'+
+    (window.Android&&!Android.setGap?'<div class="muted" style="color:var(--warn)">يلزم تحديث التطبيق ليعمل المنبّه.</div>':'')+'</div>';
+  h+='<div class="card"><b>⏰ تنبيه «اقترب وقت الصلاة»</b><div class="muted">إشعار صوتي قبل كل أذان، لتتمكن من الوضوء والاستعداد. يعمل حتى لو كان الأذان متوقفًا.</div><div class="chips">'+[[0,'متوقف'],[5,'قبلها بـ٥ د'],[10,'قبلها بـ١٠ د'],[15,'قبلها بـ١٥ د'],[20,'قبلها بـ٢٠ د']].map(x=>'<span class="chip'+(a.pre===x[0]?' on':'')+'" data-adpre="'+x[0]+'">'+x[1]+'</span>').join('')+'</div></div>';
   el.innerHTML=h;
 }
 let adPreview=null;
@@ -1284,20 +1288,20 @@ function renderQibla(){
   const el=document.getElementById('qiblaBox');if(!el)return;
   if(!qbLoc){try{const s=window.Android&&Android.getQiblaLoc&&Android.getQiblaLoc();if(s){const a=s.split(',').map(Number);if(a.length===2&&isFinite(a[0]))qbLoc=a;}}catch(e){}}
   let h='<h2>اتجاه القبلة</h2>';
-  if(!window.Android){el.innerHTML=h+'<div class="card muted">اتجاه القبلة بيشتغل في تطبيق الموبايل، لأنه محتاج البوصلة والموقع.</div>';return;}
-  if(!Android.qiblaStart){el.innerHTML=h+'<div class="card due">نزّل آخر نسخة من التطبيق عشان القبلة تشتغل.<div class="prow"><button class="gold" data-apk>تنزيل التحديث</button></div></div>';return;}
+  if(!window.Android){el.innerHTML=h+'<div class="card muted">يعمل اتجاه القبلة في تطبيق الهاتف، لأنه يحتاج إلى البوصلة والموقع.</div>';return;}
+  if(!Android.qiblaStart){el.innerHTML=h+'<div class="card due">نزّل أحدث نسخة من التطبيق لتعمل القبلة.<div class="prow"><button class="gold" data-apk>تنزيل التحديث</button></div></div>';return;}
   h+=qiblaDialSVG()+'<div class="qinfo"><div class="big" id="qMsgBig">…</div><div class="muted" id="qMsgSub"></div></div><div id="qMore"></div>';
   el.innerHTML=h;qbCont=null;updateQibla();renderPrayerTimes();
 }
 function updateQibla(){
   const big=document.getElementById('qMsgBig'),sub=document.getElementById('qMsgSub'),more=document.getElementById('qMore');if(!big)return;
-  if(qbErr==='denied'){big.textContent='محتاج إذن الموقع';sub.innerHTML='عشان أحسب اتجاه القبلة من مكانك. <button data-qloc>حاول تاني</button>';return;}
-  if(qbErr==='off'&&!qbLoc){big.textContent='الموقع مقفول';sub.innerHTML='شغّل الموقع (GPS) من الإعدادات. <button data-qlocset>افتح الإعدادات</button>';return;}
-  if(qbErr==='no_sensor'){big.textContent='الموبايل ما فيهوش بوصلة';sub.textContent=qbLoc?('القبلة '+AR(Math.round(qiblaBearing(qbLoc[0],qbLoc[1])))+'° من الشمال — استخدم بوصلة خارجية.'):'';return;}
-  if(!qbLoc){big.textContent='بحدّد مكانك…';sub.textContent='اتأكد إن الموقع شغّال.';return;}
+  if(qbErr==='denied'){big.textContent='يلزم إذن الموقع';sub.innerHTML='لحساب اتجاه القبلة من مكانك. <button data-qloc>حاول مجددًا</button>';return;}
+  if(qbErr==='off'&&!qbLoc){big.textContent='خدمة الموقع متوقفة';sub.innerHTML='فعّل الموقع (GPS) من الإعدادات. <button data-qlocset>افتح الإعدادات</button>';return;}
+  if(qbErr==='no_sensor'){big.textContent='لا توجد بوصلة في الهاتف';sub.textContent=qbLoc?('القبلة '+AR(Math.round(qiblaBearing(qbLoc[0],qbLoc[1])))+'° من الشمال — استخدم بوصلة خارجية.'):'';return;}
+  if(!qbLoc){big.textContent='جارٍ تحديد مكانك…';sub.textContent='تأكد من تفعيل الموقع.';return;}
   const qb=qiblaBearing(qbLoc[0],qbLoc[1]);
   document.getElementById('qKaaba').setAttribute('transform','rotate('+qb.toFixed(1)+')');
-  if(qbHead==null){big.textContent='القبلة '+AR(Math.round(qb))+'°';sub.textContent='حط الموبايل مسطّح على إيدك…';return;}
+  if(qbHead==null){big.textContent='القبلة '+AR(Math.round(qb))+'°';sub.textContent='ضع الهاتف مسطّحًا على يدك…';return;}
   // continuous rotation so the ring doesn't spin the long way round at 0/360
   const target=-qbHead;if(qbCont==null)qbCont=target;else{let d=((target-qbCont)%360+540)%360-180;qbCont+=d;}
   document.getElementById('qRing').style.transform='rotate('+qbCont.toFixed(1)+'deg)';
@@ -1305,12 +1309,12 @@ function updateQibla(){
   const ok=ad<=4;
   big.classList.toggle('qok',ok);
   document.getElementById('qTop').setAttribute('fill',ok?'#5fc59a':'#f0d28a');
-  if(ok){big.textContent='✓ أنت متجه للقبلة';sub.textContent='المئذنة بتشاور على الكعبة';if(!qbAligned){try{navigator.vibrate&&navigator.vibrate([60,40,60]);}catch(e){}}}
-  else{big.textContent=(diff>0?'لِف يمين ':'لِف شمال ')+AR(Math.round(ad))+'°';sub.textContent='لف لحد ما الكعبة تبقى فوق المئذنة';}
+  if(ok){big.textContent='✓ أنت متجه للقبلة';sub.textContent='المئذنة تشير إلى الكعبة';if(!qbAligned){try{navigator.vibrate&&navigator.vibrate([60,40,60]);}catch(e){}}}
+  else{big.textContent=(diff>0?'استدر يمينًا ':'استدر يسارًا ')+AR(Math.round(ad))+'°';sub.textContent='استدر حتى تصبح الكعبة فوق المئذنة';}
   qbAligned=ok;
   more.innerHTML='<div class="card"><div class="hs"><span>اتجاه القبلة</span><b>'+AR(Math.round(qb))+'° من الشمال</b></div><div class="hs"><span>المسافة للكعبة</span><b>'+AR(Math.round(kaabaKm(qbLoc[0],qbLoc[1])).toLocaleString('ar-EG'))+' كم</b></div>'+
-    (qbAcc<2?'<div class="bad" style="margin-top:8px">البوصلة محتاجة معايرة: حرّك الموبايل في الهوا على شكل رقم ٨ كذا مرة، وابعد عن الحديد والمغناطيس.</div>':'')+
-    '<div class="muted" style="margin-top:6px">حط الموبايل مسطّح على إيدك وبعيد عن أي حديد أو أجهزة.</div></div>';
+    (qbAcc<2?'<div class="bad" style="margin-top:8px">البوصلة تحتاج إلى معايرة: حرّك الهاتف في الهواء على شكل رقم ٨ عدة مرات، وابتعد عن الحديد والمغناطيس.</div>':'')+
+    '<div class="muted" style="margin-top:6px">ضع الهاتف مسطّحًا على يدك بعيدًا عن أي حديد أو أجهزة.</div></div>';
 }
 window.onQiblaLoc=(lat,lon)=>{qbLoc=[lat,lon];qbErr=qbErr==='off'||qbErr==='denied'?'':qbErr;updateQibla();renderPrayerTimes();syncAdhan();};
 window.onHeading=(az,acc)=>{qbHead=az;qbAcc=acc;updateQibla();};
@@ -1338,27 +1342,27 @@ function renderWomen(){
   let h='<h2>🌸 فترة العذر الشرعي</h2>';
   if(w.active){
     const d=daysBetween(w.active.start,k)+1;
-    h+='<div class="card due"><h3>أنتِ في فترة '+esc(w.active.type)+' — اليوم '+AR(d)+'</h3><div>من '+esc(w.active.start)+'. الصلاة والسنن والوتر والقيام والصيام متوقفين، ومش بيتحسبوا عليكِ تقصير في التطبيق، وتنبيهاتهم متوقفة.</div>'+
+    h+='<div class="card due"><h3>أنتِ في فترة '+esc(w.active.type)+' — اليوم '+AR(d)+'</h3><div>من '+esc(w.active.start)+'. الصلاة والسنن والوتر والقيام والصيام متوقفة، ولا تُحتسب عليكِ تقصيرًا في التطبيق، وتنبيهاتها متوقفة.</div>'+
       '<div class="prow"><button class="gold" data-wend>انتهت الفترة واغتسلت</button></div></div>';
-    h+='<h2>اعملي من الأعمال دي</h2><div class="muted">فترة العذر مش إجازة من القرب من ربنا. دي أعمال تقدري تعمليها:</div>';
+    h+='<h2>اعملي من هذه الأعمال</h2><div class="muted">فترة العذر ليست إجازة من القرب من الله. هذه أعمال يمكنكِ القيام بها:</div>';
     const l=peek(k).done||{};
     h+='<div class="card">'+EX_ALT.filter(([id])=>allActs().some(a=>a.id===id)).map(([id,n])=>'<div class="act'+(l[id]?' on':'')+'" data-prove="'+id+'"><div class="tick">'+(l[id]?'✓':'')+'</div><div class="at">'+n+'</div></div>').join('')+'</div>';
   } else {
-    h+='<div class="card"><div>لما تبدأ الفترة سجّليها هنا. التطبيق هيوقف الصلاة والصيام والقيام ومش هيحسبهم تقصير، ويوقف تنبيهاتهم، ويقترح عليكِ أعمال بديلة.</div>'+
+    h+='<div class="card"><div>عند بدء الفترة سجّليها هنا. سيوقف التطبيق الصلاة والصيام والقيام ولن يحتسبها تقصيرًا، وسيوقف تنبيهاتها، ويقترح عليكِ أعمالًا بديلة.</div>'+
       '<label class="f">النوع</label><div class="chips"><span class="chip on" data-wtype="حيض">حيض</span><span class="chip" data-wtype="نفاس">نفاس</span></div>'+
-      '<label class="f">بدأت</label><div class="chips"><span class="chip on" data-wday="0">النهاردة</span><span class="chip" data-wday="1">امبارح</span><span class="chip" data-wday="2">من يومين</span></div>'+
+      '<label class="f">بدأت</label><div class="chips"><span class="chip on" data-wday="0">اليوم</span><span class="chip" data-wday="1">أمس</span><span class="chip" data-wday="2">قبل يومين</span></div>'+
       '<div class="prow"><button class="gold" data-wstart>بدأت فترة العذر</button></div></div>';
   }
   h+='<h2>أحكام مختصرة</h2><div class="card" style="line-height:1.9">'+
-    '• <b>الصلاة:</b> بتسقط، ومفيش قضاء.<br>• <b>الصيام:</b> بيتأجل، وبتقضي الأيام بعدين.<br>• <b>مسّ المصحف:</b> ممنوع عند جمهور العلماء.<br>• <b>القراءة من الحفظ أو من الموبايل:</b> فيها خلاف بين العلماء.<br>• <b>الذكر والدعاء والاستغفار وسماع القرآن:</b> جائزين.<br>• <b>لما الدم يقف:</b> اغتسلي، وصلّي الصلاة اللي إنتِ في وقتها.'+
-    '<div class="muted" style="margin-top:6px">ده تلخيص عام. في أي تفصيلة، اسألي أهل العلم.</div></div>';
+    '• <b>الصلاة:</b> تسقط، ولا قضاء.<br>• <b>الصيام:</b> يؤجَّل، وتُقضى الأيام لاحقًا.<br>• <b>مسّ المصحف:</b> ممنوع عند جمهور العلماء.<br>• <b>القراءة من الحفظ أو من الهاتف:</b> فيها خلاف بين العلماء.<br>• <b>الذكر والدعاء والاستغفار وسماع القرآن:</b> جائزة.<br>• <b>عند انقطاع الدم:</b> اغتسلي، وصلّي الصلاة التي أنتِ في وقتها.'+
+    '<div class="muted" style="margin-top:6px">هذا تلخيص عام. وفي أي تفصيل، اسألي أهل العلم.</div></div>';
   const hist=(w.history||[]).slice(-6).reverse();
   if(hist.length){
     const durs=(w.history||[]).map(x=>daysBetween(x.start,x.end)+1);const avg=Math.round(durs.reduce((a,b)=>a+b,0)/durs.length);
     h+='<h2>السجل</h2><div class="card">'+hist.map((x,i)=>'<div class="hs" style="padding:6px 0;border-top:1px solid var(--line)"><span>'+esc(x.type)+' — '+esc(x.start)+'</span><span>'+AR(daysBetween(x.start,x.end)+1)+' أيام <button class="ghost" style="padding:2px 8px" data-wdel="'+((w.history.length-1)-i)+'">حذف</button></span></div>').join('')+
       '<div class="muted" style="margin-top:6px">متوسط المدة: '+AR(avg)+' أيام</div></div>';
   }
-  h+='<p class="muted" style="text-align:center">البيانات دي بتتحفظ على موبايلك بس.</p>';
+  h+='<p class="muted" style="text-align:center">تُحفظ هذه البيانات على هاتفك فقط.</p>';
   el.innerHTML=h;
 }
 function wSync(){renderSub();}
@@ -1372,9 +1376,9 @@ function renderWisdom(){const el=document.getElementById('wisdom');if(!el)return
   el.innerHTML='<div class="card"><div class="muted">'+WIS_T[w.k]+'</div><div style="font-family:Amiri,serif;font-size:'+(w.k==='q'?20:18)+'px;line-height:2;margin:4px 0">'+(w.k==='h'?'قال رسول الله ﷺ: «'+esc(w.t)+'»':esc(w.t))+'</div><div class="mt-ref">— '+esc(w.src)+'</div></div>';}
 function wisCard(){const c=wisCfg(),nat=window.Android&&Android.setWisdom;
   const hrs=[...Array(24).keys()];
-  return '<div class="card"><div class="hs"><b>📜 إشعار حكمة اليوم</b><span class="chip'+(c.on?' on':'')+'" data-wis="toggle">'+(c.on?'✓ شغّال':'مقفول')+'</span></div><div class="muted">كل يوم آية أو حديث أو حكمة من السلف.</div>'+
-    (nat?'<label class="f">الساعة</label><select id="wisH">'+hrs.map(h=>'<option value="'+h+'"'+(h===c.h?' selected':'')+'>'+AR(h)+':٠٠</option>').join('')+'</select><div class="prow"><button data-wis="test">▶ جرّب دلوقتي</button></div>':
-     (window.Android?'<div class="muted">نزّل آخر نسخة من التطبيق عشان الإشعار يشتغل.</div>':''))+'</div>';}
+  return '<div class="card"><div class="hs"><b>📜 إشعار حكمة اليوم</b><span class="chip'+(c.on?' on':'')+'" data-wis="toggle">'+(c.on?'✓ مفعّل':'متوقف')+'</span></div><div class="muted">كل يوم آية أو حديث أو حكمة من السلف.</div>'+
+    (nat?'<label class="f">الساعة</label><select id="wisH">'+hrs.map(h=>'<option value="'+h+'"'+(h===c.h?' selected':'')+'>'+AR(h)+':٠٠</option>').join('')+'</select><div class="prow"><button data-wis="test">▶ جرّب الآن</button></div>':
+     (window.Android?'<div class="muted">نزّل أحدث نسخة من التطبيق ليعمل الإشعار.</div>':''))+'</div>';}
 
 /* ---------- التاريخ الهجري وعدّاد رمضان ---------- */
 function hijriOf(d){try{const p=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(d);
@@ -1390,9 +1394,9 @@ function renderHijri(){
   const r=document.getElementById('ramadan');if(!r)return;const n=nextRamadan();if(!n){r.innerHTML='';return;}
   if(n.inRamadan){r.innerHTML='<div class="card due" style="text-align:center"><h3>🌙 رمضان كريم — اليوم '+AR(n.day)+'</h3><div class="muted">تقبّل الله صيامك وقيامك</div></div>';return;}
   const ms=n.at-new Date(),dd=Math.floor(ms/864e5),hh=Math.floor(ms%864e5/36e5),mm=Math.floor(ms%36e5/6e4);
-  r.innerHTML='<div class="card" style="text-align:center"><div class="muted">🌙 باقي على رمضان '+AR(n.year)+' هـ</div>'+
+  r.innerHTML='<div class="card" style="text-align:center"><div class="muted">🌙 المتبقي على رمضان '+AR(n.year)+' هـ</div>'+
     '<div style="font-size:26px;font-weight:700;color:var(--gold2)">'+AR(dd)+' يوم · '+AR(hh)+' ساعة · '+AR(mm)+' دقيقة</div>'+
-    '<div class="muted" style="font-size:12px">حسب تقويم أم القرى، وبداية الشهر الفعلية بتتحدد بالرؤية</div></div>';
+    '<div class="muted" style="font-size:12px">حسب تقويم أم القرى، وتتحدد بداية الشهر الفعلية بالرؤية</div></div>';
 }
 
 /* ---------- متشابهات القرآن ---------- */
@@ -1421,22 +1425,22 @@ function mtPairsHTML(key){
 }
 function renderMutash(){
   const el=document.getElementById('qMutash');if(!el)return;
-  if(!MT){el.innerHTML='<div class="card muted">جارٍ تحميل المتشابهات…</div>';mtLoad().then(d=>{if(d)renderMutash();else el.innerHTML='<div class="card muted">محتاج إنترنت أول مرة عشان المتشابهات تتحمّل.</div>';});return;}
+  if(!MT){el.innerHTML='<div class="card muted">جارٍ تحميل المتشابهات…</div>';mtLoad().then(d=>{if(d)renderMutash();else el.innerHTML='<div class="card muted">يلزم الإنترنت في المرة الأولى لتحميل المتشابهات.</div>';});return;}
   const pos=mtSurah||(settings.hpos&&settings.hpos.s)||(qPos().s)||1;mtSurah=pos;
   const keys=Object.keys(MT.sim).filter(k=>+k.split(':')[0]===pos).sort((x,y)=>+x.split(':')[1]-+y.split(':')[1]);
   const counts={};Object.keys(MT.sim).forEach(k=>{const s=+k.split(':')[0];counts[s]=(counts[s]||0)+1;});
-  let h='<h2>متشابهات القرآن</h2><div class="card"><div class="muted">الآيات المتشابهة في اللفظ اللي بتلخبط الحافظ. الكلمات المختلفة <span class="mt-diff">ملوّنة</span>.</div>'+
+  let h='<h2>متشابهات القرآن</h2><div class="card"><div class="muted">الآيات المتشابهة في اللفظ التي تُربك الحافظ. الكلمات المختلفة <span class="mt-diff">ملوّنة</span>.</div>'+
     '<label class="f">السورة</label><select id="mtS">'+SURAHS.map((x,i)=>'<option value="'+(i+1)+'"'+(pos===i+1?' selected':'')+'>'+AR(i+1)+'. '+esc(x[0])+(counts[i+1]?' ('+AR(counts[i+1])+')':'')+'</option>').join('')+'</select></div>';
-  if(!keys.length)h+='<p class="muted">مفيش آيات متشابهة ظاهرة في السورة دي.</p>';
+  if(!keys.length)h+='<p class="muted">لا توجد آيات متشابهة ظاهرة في هذه السورة.</p>';
   h+=keys.map(k=>{const [s,a]=k.split(':').map(Number);
     return '<div class="ayah"><div class="mt-ref">'+mtRef(s,a)+' · متشابهة مع '+AR(MT.sim[k].length)+'</div><div class="tx" style="font-size:20px">'+esc(MT.text[k])+'</div>'+
       '<details><summary class="muted">اعرض المتشابه</summary>'+mtPairsHTML(k)+'</details></div>';}).join('');
-  h+='<p class="muted" style="text-align:center">اتحسبت آلياً بمقارنة ألفاظ الآيات (نص المصحف من موسوعة القرآن الكريم).</p>';
+  h+='<p class="muted" style="text-align:center">حُسبت آليًا بمقارنة ألفاظ الآيات (نص المصحف من موسوعة القرآن الكريم).</p>';
   el.innerHTML=h;
 }
 function mtDialog(key){
   mtLoad().then(d=>{if(!d)return;const [s,a]=key.split(':').map(Number);
-    openDlg('<h3>🔁 متشابهات '+mtRef(s,a)+'</h3><div class="qref">'+esc(MT.text[key])+'</div>'+mtPairsHTML(key)+'<div class="prow"><button class="gold" data-close>تمام</button></div>');});
+    openDlg('<h3>🔁 متشابهات '+mtRef(s,a)+'</h3><div class="qref">'+esc(MT.text[key])+'</div>'+mtPairsHTML(key)+'<div class="prow"><button class="gold" data-close>حسنًا</button></div>');});
 }
 
 /* ===== التجويد ===== */
@@ -1463,20 +1467,20 @@ function tjDone(){try{return JSON.parse(localStorage.getItem('tjDone')||'{}');}c
 function renderTajweed(){
   const el=document.getElementById('qTajweed');if(!el)return;const dn=tjDone();
   const all=TJ.reduce((n,g)=>n+g[1].length,0),rd=Object.keys(dn).length;
-  let h='<h2>🎙 أحكام التجويد</h2><div class="card"><b>تقدّمك</b><div class="muted">قريت '+AR(rd)+' من '+AR(all)+' درس</div><div class="bar"><i style="width:'+Math.round(rd*100/all)+'%"></i></div></div>';
+  let h='<h2>🎙 أحكام التجويد</h2><div class="card"><b>تقدّمك</b><div class="muted">قرأت '+AR(rd)+' من '+AR(all)+' درس</div><div class="bar"><i style="width:'+Math.round(rd*100/all)+'%"></i></div></div>';
   h+='<div class="card"><b>📌 ملخص سريع</b><div class="muted">أهم الأحكام في سطور، والتفاصيل في الدروس تحت.</div>'+TJ_QUICK.map(q=>'<details class="tjq"><summary>'+q[0]+'</summary><div>'+q[1]+'</div></details>').join('')+'</div>';
   TJ.forEach((g,gi)=>{
     const c=g[1].filter(x=>dn[x[0]]).length;
     h+='<div class="card"><b>'+esc(g[0])+'</b> <span class="muted">('+AR(c)+'/'+AR(g[1].length)+')</span>'+g[1].map(x=>'<div class="rst" data-tj="'+x[0]+'" data-tjn="'+esc(x[1])+'"><span>'+(dn[x[0]]?'✅':'📖')+'</span><div>'+esc(x[1])+'</div></div>').join('')+'</div>';
   });
-  h+='<p class="muted" style="text-align:center">الدروس من موقع surahquran.com وبتفتح جوّه التطبيق. محتاج إنترنت.</p>';
+  h+='<p class="muted" style="text-align:center">الدروس من موقع surahquran.com وتُفتح داخل التطبيق. يحتاج إلى الإنترنت.</p>';
   el.innerHTML=h;
 }
 function tjOpen(slug,name){
   let o=document.getElementById('tjView');
   if(!o){o=document.createElement('div');o.id='tjView';document.body.appendChild(o);}
   const url=TJ_BASE+slug+'.html',dn=tjDone();
-  o.innerHTML='<div class="tjbar"><button data-tjclose>→ رجوع</button><b>'+esc(name)+'</b><button data-tjread="'+slug+'">'+(dn[slug]?'✅ اتقرا':'✔ خلّصته')+'</button></div><div class="tjload muted">جارٍ تحميل الدرس…</div><iframe src="'+url+'" referrerpolicy="no-referrer"></iframe><div class="tjfoot"><button data-tjext="'+url+'">افتح في المتصفح</button></div>';
+  o.innerHTML='<div class="tjbar"><button data-tjclose>→ رجوع</button><b>'+esc(name)+'</b><button data-tjread="'+slug+'">'+(dn[slug]?'✅ مقروء':'✔ أنهيته')+'</button></div><div class="tjload muted">جارٍ تحميل الدرس…</div><iframe src="'+url+'" referrerpolicy="no-referrer"></iframe><div class="tjfoot"><button data-tjext="'+url+'">افتح في المتصفح</button></div>';
   o.querySelector('iframe').onload=()=>{const l=o.querySelector('.tjload');if(l)l.remove();};
   o.style.display='flex';
   const d=document.getElementById('dlg');document.getElementById('dlgIn').innerHTML='';d.classList.add('tjm','on');
@@ -1502,14 +1506,14 @@ function renderMushaf(){
     '<div class="grid2"><div><label class="f">السورة</label><select id="mfSur">'+SURAHS.map((x,i)=>'<option value="'+i+'"'+(i===si?' selected':'')+'>'+AR(i+1)+'. '+esc(x[0])+'</option>').join('')+'</select></div>'+
     (M.juz?'<div><label class="f">الجزء</label><select id="mfJuz"><option value="">—</option>'+M.juz.map((x,i)=>'<option value="'+x+'">الجزء '+AR(i+1)+'</option>').join('')+'</select></div>':'<div></div>')+'</div>'+
     '<div class="prow" style="justify-content:center"><button data-mfgo="-1">→ الصفحة السابقة</button><b style="align-self:center;font-size:18px">'+AR(p)+' / '+AR(M.pages)+'</b><button data-mfgo="1">التالية ←</button></div>'+
-    '<div class="prow" style="justify-content:center">'+(mk?'<button class="ghost" data-mfjump="'+mk+'">🔖 روح للعلامة (ص '+AR(mk)+')</button>':'')+'<button class="ghost" data-mfmark="'+p+'">'+(mk===p?'🔖 العلامة هنا':'🔖 حط علامة هنا')+'</button><button class="ghost" data-mffull>⛶ ملء الشاشة</button></div></div>'+
+    '<div class="prow" style="justify-content:center">'+(mk?'<button class="ghost" data-mfjump="'+mk+'">🔖 انتقل إلى العلامة (ص '+AR(mk)+')</button>':'')+'<button class="ghost" data-mfmark="'+p+'">'+(mk===p?'🔖 العلامة هنا':'🔖 ضع علامة هنا')+'</button><button class="ghost" data-mffull>⛶ ملء الشاشة</button></div></div>'+
     '<div class="mfpage" id="mfPage"><div class="muted tjload">جارٍ تحميل الصفحة…</div><img id="mfImg" alt="صفحة '+p+'" src="'+M.u(p)+'" data-mffull></div>'+
     '<div class="prow" style="justify-content:center;margin-top:8px"><button class="gold" data-mfgo="-1">→ السابقة</button><button class="gold" data-mfgo="1">التالية ←</button></div>'+
-    '<p class="muted" style="text-align:center">'+M.src+'. اسحب يمين أو شمال عشان تقلّب. التطبيق بيفتكر آخر صفحة.</p>';
+    '<p class="muted" style="text-align:center">'+M.src+'. اسحب يمينًا أو يسارًا لتقليب الصفحات. يتذكّر التطبيق آخر صفحة.</p>';
   el.innerHTML=h;
   const img=document.getElementById('mfImg');
   img.onload=()=>{const l=document.querySelector('#mfPage .tjload');if(l)l.remove();};
-  img.onerror=()=>{const l=document.querySelector('#mfPage .tjload');if(l)l.textContent='تعذّر تحميل الصفحة — اتأكد من الإنترنت ودوس هنا للمحاولة تاني.';};
+  img.onerror=()=>{const l=document.querySelector('#mfPage .tjload');if(l)l.textContent='تعذّر تحميل الصفحة — تأكد من الإنترنت واضغط هنا للمحاولة مجددًا.';};
   [p+1,p-1].forEach(x=>{if(x>=1&&x<=M.pages){const i=new Image();i.src=M.u(x);}});
   mfSwipe(document.getElementById('mfPage'));
 }
@@ -1604,7 +1608,7 @@ document.addEventListener('click',e=>{
   if(D.mfclose!==undefined){mfFullClose();return;}
   if(D.tj){tjOpen(D.tj,D.tjn);return;}
   if(D.tjclose!==undefined){tjClose();return;}
-  if(D.tjread){const d=tjDone();if(d[D.tjread])delete d[D.tjread];else d[D.tjread]=1;localStorage.setItem('tjDone',JSON.stringify(d));t.textContent=d[D.tjread]?'✅ اتقرا':'✔ خلّصته';return;}
+  if(D.tjread){const d=tjDone();if(d[D.tjread])delete d[D.tjread];else d[D.tjread]=1;localStorage.setItem('tjDone',JSON.stringify(d));t.textContent=d[D.tjread]?'✅ مقروء':'✔ أنهيته';return;}
   if(D.tjext){try{if(window.Android&&Android.openUrl)Android.openUrl(D.tjext);else window.open(D.tjext);}catch(e){}return;}
   if(D.rdst!==undefined){rdPick(+D.rdst);return;}
   if(D.rdsleep!==undefined){rdSel=+D.rdsleep;try{Android.radioSleep(+D.rdsleep);}catch(e){}setTimeout(renderRadio,300);return;}
@@ -1626,19 +1630,19 @@ document.addEventListener('click',e=>{
   if(D.bk==='export'){const json=JSON.stringify({app:'bousla',v:1,at:new Date().toISOString(),settings,days});
     document.getElementById('bkBox').innerHTML='<textarea id="bkTxt" readonly style="min-height:90px;font-size:11px;direction:ltr">'+esc(json)+'</textarea><div class="muted" id="bkMsg"></div>';
     const ta=document.getElementById('bkTxt');ta.focus();ta.select();let ok=false;try{ok=document.execCommand('copy');}catch(e){}
-    document.getElementById('bkMsg').textContent=ok?'✓ اتنسخت — الصقها في واتساب أو ملاحظات واحفظها.':'حدّد النص كله وانسخه بنفسك.';return;}
+    document.getElementById('bkMsg').textContent=ok?'✓ نُسخت — الصقها في واتساب أو في الملاحظات واحفظها.':'حدّد النص كله وانسخه بنفسك.';return;}
   if(D.bk==='import'){document.getElementById('bkBox').innerHTML='<textarea id="bkIn" placeholder="الصق النسخة الاحتياطية هنا" style="min-height:90px;font-size:11px;direction:ltr"></textarea><div class="prow"><button class="gold" data-bk="doimport">استرجع</button></div><div class="err" id="bkErr"></div>';return;}
   if(D.bk==='doimport'){try{const o=JSON.parse(document.getElementById('bkIn').value.trim());if(o.app!=='bousla'||!o.settings||!o.days)throw 0;
-      openDlg('<p>هتستبدل بياناتك الحالية بالنسخة دي ('+esc((o.at||'').slice(0,10))+'). متأكد؟</p><div class="prow"><button class="gold" id="bkYes">أيوه استرجع</button><button class="ghost" data-close>لا</button></div>');
+      openDlg('<p>ستُستبدل بياناتك الحالية بهذه النسخة ('+esc((o.at||'').slice(0,10))+'). هل أنت متأكد؟</p><div class="prow"><button class="gold" id="bkYes">نعم، استرجع</button><button class="ghost" data-close>لا</button></div>');
       document.getElementById('bkYes').onclick=()=>{settings=o.settings;days=o.days;lsSave();mark('settings');Object.keys(days).forEach(k=>mark(k));closeDlg();render();};
-    }catch(e){document.getElementById('bkErr').textContent='النص ده مش نسخة احتياطية صحيحة.';}return;}
+    }catch(e){document.getElementById('bkErr').textContent='هذا النص ليس نسخة احتياطية صحيحة.';}return;}
   if(D.mt){mtDialog(D.mt);return;}
   if(D.mthz){mtSurah=+D.mthz;setQMode('mutash');window.scrollTo({top:0});return;}
   if(D.wtoggle!==undefined){const w=wCfg();w.on=!w.on;mark('settings');render();return;}
   if(D.wtype||D.wday){const attr=D.wtype?'data-wtype':'data-wday';document.querySelectorAll('['+attr+']').forEach(c=>c.classList.toggle('on',c===t));return;}
   if(D.wstart!==undefined){const w=wCfg();const ty=document.querySelector('[data-wtype].on').dataset.wtype,dd=+document.querySelector('[data-wday].on').dataset.wday;w.active={type:ty,start:ago(dd)};mark('settings');render();return;}
   if(D.wend!==undefined){const w=wCfg();if(w.active){w.history=(w.history||[]).concat([{type:w.active.type,start:w.active.start,end:today()}]).slice(-24);w.active=null;mark('settings');}
-    render();openDlg('<h3>تقبّل الله منكِ 🤍</h3><p>بعد الغسل ارجعي للصلاة، وابدئي بالصلاة اللي إنتِ في وقتها. ولو عليكِ أيام من رمضان، افتكري تقضيها.</p><div class="prow"><button class="gold" data-close>تمام</button></div>');return;}
+    render();openDlg('<h3>تقبّل الله منكِ 🤍</h3><p>بعد الغسل عودي إلى الصلاة، وابدئي بالصلاة التي أنتِ في وقتها. وإن كان عليكِ أيام من رمضان، فتذكّري قضاءها.</p><div class="prow"><button class="gold" data-close>حسنًا</button></div>');return;}
   if(D.wdel!==undefined){const w=wCfg();w.history.splice(+D.wdel,1);mark('settings');renderWomen();return;}
   if(D.cmode){setCMode(D.cmode);return;}
   if(D.qloc!==undefined){qbErr='';qiblaOn();updateQibla();return;}
@@ -1655,7 +1659,7 @@ document.addEventListener('click',e=>{
   if(D.speaktest!==undefined){speakTest();return;}
   if(D.ttsset!==undefined){try{Android.openTtsSettings();}catch(e){}return;}
   if(D.test!==undefined){let r='';try{r=Android.testNotification(+D.test);}catch(e){}
-    const m=document.getElementById('testMsg');if(m)m.textContent=r==='ok'?(+D.test?'✓ الإشعار هيوصل بعد دقيقة — اقفل الشاشة دلوقتي.':'✓ اتبعت — بص على الموبايل والساعة.'):'الإشعارات مقفولة للتطبيق — فعّلها من الصفحة اللي اتفتحت وجرّب تاني.';return;}
+    const m=document.getElementById('testMsg');if(m)m.textContent=r==='ok'?(+D.test?'✓ سيصل الإشعار بعد دقيقة — أغلق الشاشة الآن.':'✓ أُرسل — انظر إلى الهاتف والساعة.'):'الإشعارات متوقفة للتطبيق — فعّلها من الصفحة التي فُتحت وحاول مجددًا.';return;}
   if(D.zk!==undefined){adTap(+D.zk);return;}
   if(D.adcat){adCat=D.adcat;renderAdhkar();window.scrollTo({top:0});return;}
   if(D.adlog){adLog(D.adlog);return;}
@@ -1680,7 +1684,7 @@ document.addEventListener('click',e=>{
   if(D.close!==undefined){closeDlg();return;}
   if(D.chip){t.classList.toggle('on');return;}
   if(D.rvall){const k=D.rvall,dr=rvDraft(k),miss=PILLARS.filter(p=>!pDone(p.id,k)&&!pillarExcused(p.id,k)),f=dr[miss[0].id]||{};
-    if(!f.r||!f.fix){openDlg('<h3>اختار الأول</h3><p>اختار السبب والتعويض لأول سبب، وبعدين دوس الزرار ده.</p><div class="prow"><button class="gold" id="dlgX">تمام</button></div>');return;}
+    if(!f.r||!f.fix){openDlg('<h3>اختر أولًا</h3><p>اختر السبب والتعويض لأول سبب، ثم اضغط هذا الزر.</p><div class="prow"><button class="gold" id="dlgX">حسنًا</button></div>');return;}
     miss.forEach(p=>{rvDraftSet(k,p.id,'r',f.r);rvDraftSet(k,p.id,'fix',f.fix);});renderReview();return;}
   if(D.fchip){document.querySelectorAll('[data-fchip="'+D.fchip+'"]').forEach(c=>c.classList.remove('on'));t.classList.add('on');rvDraftSet(D.rk||rvKey||today(),D.fchip,'fix',D.val);return;}
   if(D.step!==undefined){const i=document.getElementById('pv');const v=Math.max(0,(+i.value||0)+(+D.step));i.value=v;document.getElementById('pvShow').textContent=AR(v);return;}
@@ -1698,7 +1702,7 @@ document.addEventListener('click',e=>{
   if(D.closerv){closeReview(D.closerv);return;}
   if(D.del){const[p,a]=D.del.split('|');settings.actions[p]=acts(p).filter(x=>x.id!==a);if(/a\d+$/.test(a)){settings.removed=(settings.removed||[]).concat([a]);}mark('settings');render();return;}
   if(D.add){addAct(D.add);return;}
-  if(t.id==='resetActs'){openDlg('<p>ترجع الأعمال الافتراضية؟ اللي ضفته هيتشال (سجل الأيام هيفضل).</p><div class="prow"><button class="gold" id="dlgOk">أيوه</button><button class="ghost" data-close>لا</button></div>');return;}
+  if(t.id==='resetActs'){openDlg('<p>هل تريد استرجاع الأعمال الافتراضية؟ سيُحذف ما أضفته (ويبقى سجل الأيام).</p><div class="prow"><button class="gold" id="dlgOk">نعم</button><button class="ghost" data-close>لا</button></div>');return;}
   if(t.id==='dlgOk'){settings.actions=defaults();settings.removed=[];settings.defv=DEFV;closeDlg();mark('settings');render();return;}
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)qiblaOff();else if(qbMode==='qibla'&&document.getElementById('v-compass').classList.contains('on'))qiblaOn();});
@@ -1711,7 +1715,7 @@ document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset)return;
 const BK_LS=['mshAuto','mshS','mushafCfg','rdSt','rvDraft','tjDone'];
 let bkPending=null;
 function fileBackupCard(){
-  return '<div class="card"><h3>💾 نسخة احتياطية</h3><div class="muted">احفظ كل بياناتك (المحاسبة والأعمال والإعدادات) في ملف. احفظه على درايف أو ابعته لنفسك على الواتساب. لو غيّرت الموبايل، نزّل التطبيق ودوس «استرجع نسخة» واختار الملف.</div><div class="muted">وكمان التطبيق بيتحفظ لوحده على حساب جوجل بتاعك لو «النسخ الاحتياطي» شغّال في إعدادات الموبايل.</div><div class="prow"><button class="gold" data-bku="out">💾 احفظ نسخة</button><button class="ghost" data-bku="in">📂 استرجع نسخة</button></div></div>';
+  return '<div class="card"><h3>💾 نسخة احتياطية</h3><div class="muted">احفظ كل بياناتك (المحاسبة والأعمال والإعدادات) في ملف. احفظه على درايف أو أرسله لنفسك على واتساب. إذا غيّرت هاتفك، فنزّل التطبيق واضغط «استرجع نسخة» واختر الملف.</div><div class="muted">كما يُحفظ التطبيق تلقائيًا على حساب جوجل الخاص بك إذا كان «النسخ الاحتياطي» مفعّلًا في إعدادات الهاتف.</div><div class="prow"><button class="gold" data-bku="out">💾 احفظ نسخة</button><button class="ghost" data-bku="in">📂 استرجع نسخة</button></div></div>';
 }
 function bkAct(a){
   if(a==='out'){const ls={};BK_LS.forEach(k=>{try{const v=localStorage.getItem(k);if(v!==null)ls[k]=v;}catch(e){}});
@@ -1721,20 +1725,20 @@ function bkAct(a){
   if(a==='ok'&&bkPending){const txt=bkPending;bkPending=null;let o;try{o=JSON.parse(txt);}catch(e){return;}
     bkLock=true;try{clearTimeout(tmr);clearTimeout(lsT);}catch(e){}
     let ok=false;try{ok=Android.backupApply(txt);}catch(e){}
-    if(!ok){bkLock=false;openDlg('<h3>⚠ ما نفعش</h3><div>الملف ده مش نسخة سليمة من بوصلة قلبك.</div><div class="prow"><button class="gold" data-close>تمام</button></div>');return;}
+    if(!ok){bkLock=false;openDlg('<h3>⚠ تعذّر ذلك</h3><div>هذا الملف ليس نسخة سليمة من بوصلة قلبك.</div><div class="prow"><button class="gold" data-close>حسنًا</button></div>');return;}
     const ls=o.ls||{};BK_LS.forEach(k=>{try{if(ls[k]!=null)localStorage.setItem(k,ls[k]);else localStorage.removeItem(k);}catch(e){}});
-    openDlg('<h3>✅ اترجعت بياناتك</h3><div>ثواني والتطبيق هيفتح من جديد ببياناتك.</div>');
+    openDlg('<h3>✅ استُرجعت بياناتك</h3><div>سيُعاد فتح التطبيق ببياناتك خلال ثوانٍ.</div>');
     setTimeout(()=>{try{Android.reloadPage();}catch(e){location.reload();}},1200);return;}
 }
 window.backupDone=function(r){
-  if(r===1)openDlg('<h3>✅ اتحفظت النسخة</h3><div>خلّي الملف في مكان أمان (درايف أو ابعته لنفسك على الواتساب).</div><div class="prow"><button class="gold" data-close>تمام</button></div>');
-  else if(r===0)openDlg('<h3>⚠ ما اتحفظتش</h3><div>جرّب تاني واختار مكان تاني للملف.</div><div class="prow"><button class="gold" data-close>تمام</button></div>');
+  if(r===1)openDlg('<h3>✅ حُفظت النسخة</h3><div>احتفظ بالملف في مكان آمن (درايف أو أرسله لنفسك على واتساب).</div><div class="prow"><button class="gold" data-close>حسنًا</button></div>');
+  else if(r===0)openDlg('<h3>⚠ لم تُحفظ</h3><div>حاول مجددًا واختر مكانًا آخر للملف.</div><div class="prow"><button class="gold" data-close>حسنًا</button></div>');
 };
 window.backupGot=function(txt){
   let o=null;try{o=JSON.parse(txt);}catch(e){}
-  if(!o||!o.bousla||!o.app){openDlg('<h3>⚠ الملف ده مش نسخة</h3><div>اختار ملف النسخة اللي حفظته من «احفظ نسخة» (اسمه بيبدأ بـ bousla-backup).</div><div class="prow"><button class="gold" data-close>تمام</button></div>');return;}
+  if(!o||!o.bousla||!o.app){openDlg('<h3>⚠ هذا الملف ليس نسخة</h3><div>اختر ملف النسخة الذي حفظته من «احفظ نسخة» (يبدأ اسمه بـ bousla-backup).</div><div class="prow"><button class="gold" data-close>حسنًا</button></div>');return;}
   bkPending=txt;const d=o.t?new Date(o.t).toLocaleString('ar-EG'):'';
-  openDlg('<h3>📂 استرجاع نسخة</h3><div>النسخة دي متاخدة '+d+'.</div><div>بياناتك الحالية هتتشال وتتحط مكانها بيانات النسخة. موافق؟</div><div class="prow"><button class="gold" data-bku="ok">✓ استرجع</button><button class="ghost" data-close>لأ</button></div>');
+  openDlg('<h3>📂 استرجاع نسخة</h3><div>أُخذت هذه النسخة في'+d+'.</div><div>ستُحذف بياناتك الحالية وتحلّ محلها بيانات النسخة. هل توافق؟</div><div class="prow"><button class="gold" data-bku="ok">✓ استرجع</button><button class="ghost" data-close>لا</button></div>');
 };
 let apkAsked=false;
 window.apkPrompt=function(){
@@ -1742,7 +1746,7 @@ window.apkPrompt=function(){
   try{if(!(Android.getApkUpdate&&Android.getApkUpdate()>Android.getAppVersion()))return;}catch(e){return;}
   const d=document.getElementById('dlg');if(d&&d.classList.contains('on'))return;
   apkAsked=true;
-  openDlg('<h3>⬆ فيه تحديث جديد</h3><div>نزلت نسخة جديدة من بوصلة قلبك. حدّث دلوقتي عشان توصلك آخر المزايا.</div><div class="muted">بياناتك مش هتتمسح.</div><div class="prow"><button class="gold" data-apk>حدّث الآن</button><button class="ghost" data-close>بعدين</button></div>');
+  openDlg('<h3>⬆ يوجد تحديث جديد</h3><div>صدرت نسخة جديدة من بوصلة قلبك. حدّث الآن لتحصل على أحدث المزايا.</div><div class="muted">لن تُحذف بياناتك.</div><div class="prow"><button class="gold" data-apk>حدّث الآن</button><button class="ghost" data-close>لاحقًا</button></div>');
 };
 (function(){let n=0;const iv=setInterval(()=>{n++;apkPrompt();if(apkAsked||n>20)clearInterval(iv);},3000);})();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){apkAsked=false;setTimeout(apkPrompt,2500);}});

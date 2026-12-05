@@ -158,13 +158,13 @@ public class AlarmReceiver extends BroadcastReceiver {
                 if (done) return;
                 if ("start".equals(kind)) {
                     nTitle = "⏰ " + title;
-                    nText = "دلوقتي وقته. عملتها؟ دوس وسجّل الإثبات.";
-                    say = "حان وقت " + title + ". عملتها؟";
+                    nText = "حان وقته الآن. هل فعلته؟ اضغط وسجّل الإثبات.";
+                    say = "حان وقت " + title + ". هل فعلته؟";
                     clip = "s_" + id;
                 } else {
-                    nTitle = "لسه ما سجّلتش: " + title;
-                    nText = "وقته قرب يخلص. ما تسيبهوش يفوت — وسجّل الإثبات.";
-                    say = "لسه ما سجّلتش " + title + ". وقته قرب يخلص.";
+                    nTitle = "لم تسجّل بعد: " + title;
+                    nText = "أوشك وقته على الانتهاء. لا تدعه يفوتك — وسجّل الإثبات.";
+                    say = "لم تسجّل " + title + " بعد. أوشك وقته على الانتهاء.";
                     clip = "f_" + id;
                 }
                 openKind = "prove";
@@ -173,11 +173,11 @@ public class AlarmReceiver extends BroadcastReceiver {
             case "review":
             case "review2": {
                 if (today.equals(sd) && st.optBoolean("reviewed", false)) return;
-                nTitle = "review".equals(kind) ? "⚖ وقت المحاسبة" : "⚖ لسه ما حاسبتش نفسك النهاردة";
-                nText = "«حاسبوا أنفسكم قبل أن تحاسبوا» — راجع يومك قبل ما تنام.";
+                nTitle = "review".equals(kind) ? "⚖ وقت المحاسبة" : "⚖ لم تحاسب نفسك اليوم بعد";
+                nText = "«حاسبوا أنفسكم قبل أن تحاسبوا» — راجع يومك قبل أن تنام.";
                 openKind = "review";
                 clip = kind;
-                say = "review".equals(kind) ? "وقت المحاسبة. حاسبوا أنفسكم قبل أن تحاسبوا." : "لسه ما حاسبتش نفسك النهاردة.";
+                say = "review".equals(kind) ? "وقت المحاسبة. حاسبوا أنفسكم قبل أن تحاسبوا." : "لم تحاسب نفسك اليوم بعد.";
                 break;
             }
             case "ycheck": {
@@ -186,18 +186,18 @@ public class AlarmReceiver extends BroadcastReceiver {
                 else if (yesterday.equals(sd)) reviewed = st.optBoolean("reviewed", false);
                 else reviewed = sd.isEmpty(); // never opened: nothing to review
                 if (reviewed) return;
-                nTitle = "⚖ ما حاسبتش نفسك امبارح";
-                nText = "اقفل حساب امبارح الأول، وبعدين ابدأ يومك.";
+                nTitle = "⚖ لم تحاسب نفسك أمس";
+                nText = "أغلق محاسبة الأمس أولًا، ثم ابدأ يومك.";
                 openKind = "yreview";
-                say = "ما حاسبتش نفسك امبارح. اقفل حساب امبارح الأول.";
+                say = "لم تحاسب نفسك أمس. أغلق محاسبة الأمس أولًا.";
                 clip = "ycheck";
                 break;
             }
             case "test": {
                 nTitle = "🔔 بوصلة قلبك — إشعار تجريبي";
-                nText = "لو شايف الرسالة دي على الموبايل أو الساعة، التنبيهات شغالة ✓";
+                nText = "إذا ظهرت هذه الرسالة على الهاتف أو الساعة، فالتنبيهات تعمل ✓";
                 openKind = "test";
-                say = "بوصلة قلبك. التنبيهات الناطقة شغالة، الحمد لله.";
+                say = "بوصلة قلبك. التنبيهات الناطقة تعمل، والحمد لله.";
                 clip = "test";
                 break;
             }
@@ -281,7 +281,7 @@ public class AlarmReceiver extends BroadcastReceiver {
             NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
             if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel("bousla_update") == null) {
                 NotificationChannel ch = new NotificationChannel("bousla_update", "التحديثات", NotificationManager.IMPORTANCE_DEFAULT);
-                ch.setDescription("إشعار لما ينزل تحديث جديد للتطبيق");
+                ch.setDescription("إشعار عند صدور تحديث جديد للتطبيق");
                 nm.createNotificationChannel(ch);
             }
             Intent open = new Intent(c, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
@@ -289,7 +289,7 @@ public class AlarmReceiver extends BroadcastReceiver {
             PendingIntent pi = PendingIntent.getActivity(c, 7997, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, "bousla_update") : new Notification.Builder(c);
             b.setSmallIcon(R.drawable.ic_stat).setContentTitle("🆕 تحديث جديد لبوصلة قلبك")
-                    .setContentText("النسخة " + Widgets.arDigits(String.valueOf(v)) + " نزلت — دوس هنا وبعدين «حدّث الآن».")
+                    .setContentText("النسخة " + Widgets.arDigits(String.valueOf(v)) + " صدرت — اضغط هنا ثم «حدّث الآن».")
                     .setAutoCancel(true).setDeleteIntent(hush(c)).setContentIntent(pi);
             nm.notify(7997, b.build());
             return true;
@@ -303,7 +303,7 @@ public class AlarmReceiver extends BroadcastReceiver {
             NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
             if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CH_PRE) == null) {
                 NotificationChannel ch = new NotificationChannel(CH_PRE, "قبل الصلاة", NotificationManager.IMPORTANCE_HIGH);
-                ch.setDescription("تنبيه قبل الأذان بدقايق");
+                ch.setDescription("تنبيه قبل الأذان بدقائق");
                 nm.createNotificationChannel(ch);
             }
             Intent open = new Intent(c, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
@@ -311,7 +311,7 @@ public class AlarmReceiver extends BroadcastReceiver {
             PendingIntent pi = PendingIntent.getActivity(c, 7996, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CH_PRE) : new Notification.Builder(c);
             b.setSmallIcon(R.drawable.ic_stat).setContentTitle("🕌 اقترب وقت صلاة " + prayer)
-                    .setContentText("باقي " + Widgets.arDigits(String.valueOf(mins)) + " دقايق على الأذان. قوم اتوضّى واستعدّ.")
+                    .setContentText("بقي " + Widgets.arDigits(String.valueOf(mins)) + " دقائق على الأذان. قم فتوضّأ واستعدّ.")
                     .setAutoCancel(true).setDeleteIntent(hush(c)).setContentIntent(pi).setCategory(Notification.CATEGORY_REMINDER);
             if (Build.VERSION.SDK_INT >= 26) b.setTimeoutAfter((mins + 5) * 60_000L);
             nm.notify(7996, b.build());
@@ -445,7 +445,7 @@ public class AlarmReceiver extends BroadcastReceiver {
                 .setCategory(Notification.CATEGORY_REMINDER);
         if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_HIGH).setDefaults(Notification.DEFAULT_ALL);
 
-        String btn = "prove".equals(openKind) ? "عملتها ✓ سجّل الإثبات" : "حاسب نفسك دلوقتي";
+        String btn = "prove".equals(openKind) ? "فعلته ✓ سجّل الإثبات" : "حاسب نفسك الآن";
         b.addAction(new Notification.Action.Builder(null, btn, piOpen).build());
 
         Intent sn = new Intent(c, AlarmReceiver.class);
@@ -457,7 +457,7 @@ public class AlarmReceiver extends BroadcastReceiver {
         sn.putExtra("notif", notifId);
         PendingIntent piSnooze = PendingIntent.getBroadcast(c, 800000 + (code % 100000), sn,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        b.addAction(new Notification.Action.Builder(null, "لسه — فكّرني بعد ٣٠ د", piSnooze).build());
+        b.addAction(new Notification.Action.Builder(null, "ليس بعد — ذكّرني بعد ٣٠ د", piSnooze).build());
 
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         nm.notify(notifId, b.build());

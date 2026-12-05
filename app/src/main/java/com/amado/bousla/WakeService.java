@@ -41,8 +41,8 @@ public class WakeService extends Service {
         }
         String id = in != null ? in.getStringExtra("id") : "fajr";
         String title = in != null && in.getStringExtra("title") != null ? in.getStringExtra("title") : "⏰ منبّه";
-        String text = "sunrise".equals(id) ? "طلعت الشمس — «اللهم بك أصبحنا». بعد ربع ساعة يبدأ وقت الضحى."
-                : "قوم يا عبد الله — اتوضّى وصلّي ركعتين قبل الفجر، واستغفر في السحر.";
+        String text = "sunrise".equals(id) ? "أشرقت الشمس — «اللهم بك أصبحنا». بعد ربع ساعة يبدأ وقت الضحى."
+                : "قم يا عبد الله — توضّأ وصلِّ ركعتين قبل الفجر، واستغفر في السحر.";
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CH) == null) {
             NotificationChannel ch = new NotificationChannel(CH, "المنبّه", NotificationManager.IMPORTANCE_HIGH);
@@ -62,8 +62,8 @@ public class WakeService extends Service {
                 .setStyle(new Notification.BigTextStyle().bigText(text))
                 .setContentIntent(piOpen).setDeleteIntent(piStop).setCategory(Notification.CATEGORY_ALARM)
                 .setFullScreenIntent(piOpen, true)
-                .addAction(new Notification.Action.Builder(null, "⏹ صحيت", piStop).build())
-                .addAction(new Notification.Action.Builder(null, "😴 بعد ١٠ دقايق", piSnooze).build());
+                .addAction(new Notification.Action.Builder(null, "⏹ استيقظت", piStop).build())
+                .addAction(new Notification.Action.Builder(null, "😴 بعد ١٠ دقائق", piSnooze).build());
         if (Build.VERSION.SDK_INT >= 29) startForeground(NOTIF, b.build(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
         else startForeground(NOTIF, b.build());
         if (!"stopped".equals(RadioService.state)) { try { stopService(new Intent(this, RadioService.class)); } catch (Exception ignored) {} }

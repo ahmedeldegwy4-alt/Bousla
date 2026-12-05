@@ -1,5 +1,5 @@
 <resources>
-    <string name="w_small">الصلاة الجاية والتاريخ الهجري</string>
+    <string name="w_small">الصلاة القادمة والتاريخ الهجري</string>
     <string name="w_prayer">مواقيت الصلاة الخمسة والعد التنازلي</string>
-    <string name="w_large">الصلاة الجاية، الهجري، تقدّمك، وحكمة اليوم</string>
+    <string name="w_large">الصلاة القادمة، الهجري، تقدّمك، وحكمة اليوم</string>
 </resources>

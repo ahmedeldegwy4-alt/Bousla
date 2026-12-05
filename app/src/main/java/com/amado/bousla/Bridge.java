@@ -213,7 +213,7 @@ public class Bridge {
     public void testSpeak() {
         Store.p(c).edit().putString("ttsStatus", "pending").apply();
         new android.os.Handler(android.os.Looper.getMainLooper()).post(() ->
-                Speaker.say(c, "test", "بوصلة قلبك. التنبيهات الناطقة شغالة، الحمد لله.", null));
+                Speaker.say(c, "test", "بوصلة قلبك. التنبيهات الناطقة تعمل، والحمد لله.", null));
     }
 
     @JavascriptInterface
