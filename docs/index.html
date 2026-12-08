@@ -686,7 +686,7 @@ function speakCard(){
   if(!Android.setSpeak)return '<div class="card due"><h3>🔊 التنبيهات الناطقة</h3><div>نزّل أحدث نسخة من التطبيق لتُقرأ التنبيهات بصوت.</div><div class="prow"><button class="gold" data-apk>تنزيل التحديث</button></div></div>';
   let on=true;try{on=Android.getSpeak();}catch(e){}
   return '<div class="card due"><h3>🔊 التنبيهات الناطقة</h3><div class="muted">ينطق التطبيق التنبيه بصوت فور وصوله. يتبع الصوتُ مستوى صوت الإشعارات، فإن كان الهاتف صامتًا فلن ينطق.</div>'+
-    '<div class="prow"><button class="'+(on?'gold':'ghost')+'" data-speak="1">'+(on?'✓ ':'')+'مفعّل</button><button class="'+(!on?'gold':'ghost')+'" data-speak="0">'+(!on?'✓ ':'')+'متوقف</button><button data-speaktest>▶ جرّب الصوت</button></div><div class="muted" id="speakMsg"></div></div>'+easyCard()+flipCard()+gapCard();
+    '<div class="prow"><button class="'+(on?'gold':'ghost')+'" data-speak="1">'+(on?'✓ ':'')+'مفعّل</button><button class="'+(!on?'gold':'ghost')+'" data-speak="0">'+(!on?'✓ ':'')+'متوقف</button><button data-speaktest>▶ جرّب الصوت</button></div><div class="muted" id="speakMsg"></div></div>'+easyCard()+introCard()+flipCard()+gapCard();
 }
 function easyCard(){return '<div class="card"><h3>👴 الوضع السهل (بلا كتابة)</h3><div class="muted">الإثبات والمحاسبة بالاختيارات وعلامة ✓ فقط، والأرقام بزرّي + و −. مناسب لكبار السن.</div><div class="chips big"><span class="chip'+(easy()?' on':'')+'" data-easy="1">✓ مفعّل</span><span class="chip'+(!easy()?' on':'')+'" data-easy="0">بالكتابة</span></div></div>';}
 function flipCard(){
@@ -1593,9 +1593,10 @@ document.addEventListener('change',e=>{
   if(e.target.id==='qSurah'||e.target.id==='qReciter'||e.target.id==='qTafsir')loadSurah(document.getElementById('qSurah').value,document.getElementById('qReciter').value,document.getElementById('qTafsir').value);
 });
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-bku],[data-flip],[data-adfj],[data-adtry],[data-locm],[data-mfed],[data-mfgo],[data-mfjump],[data-mfmark],[data-mffull],[data-mfclose],[data-rvall],[data-easy],[data-fchip],[data-step],[data-setc],#dlgX,#dlgX2,[data-msh],[data-sub],[data-tj],[data-tjclose],[data-tjread],[data-tjext],[data-rd],[data-rdst],[data-rdsleep],[data-ad],[data-wakef],[data-wakes],[data-adpre],[data-ads],[data-adp],[data-adplay],[data-hc],[data-wis],[data-bk],[data-mt],[data-mthz],[data-wtoggle],[data-wtype],[data-wday],[data-wstart],[data-wend],[data-wdel],[data-cmode],[data-qloc],[data-qlocset],[data-gap],[data-dk],[data-dkev],[data-dkoff],[data-dkph],[data-speak],[data-speaktest],[data-ttsset],[data-test],[data-zk],[data-adcat],[data-adlog],[data-adreset],[data-qmode],[data-hz],[data-hzall],[data-qplay],[data-qtaf],[data-qtdb],[data-qlog],#qPlayAll,#qPause,#qTafAll,[data-apk],[data-prove],[data-save],[data-undo],[data-close],[data-chip],[data-rchip],[data-snooze],[data-toggle],[data-etoggle],[data-skip],[data-unskip],[data-rv],[data-closerv],[data-del],[data-add],#sgClose,nav button,#resetActs,#dlgOk');
+  const t=e.target.closest('[data-intro],[data-bku],[data-flip],[data-adfj],[data-adtry],[data-locm],[data-mfed],[data-mfgo],[data-mfjump],[data-mfmark],[data-mffull],[data-mfclose],[data-rvall],[data-easy],[data-fchip],[data-step],[data-setc],#dlgX,#dlgX2,[data-msh],[data-sub],[data-tj],[data-tjclose],[data-tjread],[data-tjext],[data-rd],[data-rdst],[data-rdsleep],[data-ad],[data-wakef],[data-wakes],[data-adpre],[data-ads],[data-adp],[data-adplay],[data-hc],[data-wis],[data-bk],[data-mt],[data-mthz],[data-wtoggle],[data-wtype],[data-wday],[data-wstart],[data-wend],[data-wdel],[data-cmode],[data-qloc],[data-qlocset],[data-gap],[data-dk],[data-dkev],[data-dkoff],[data-dkph],[data-speak],[data-speaktest],[data-ttsset],[data-test],[data-zk],[data-adcat],[data-adlog],[data-adreset],[data-qmode],[data-hz],[data-hzall],[data-qplay],[data-qtaf],[data-qtdb],[data-qlog],#qPlayAll,#qPause,#qTafAll,[data-apk],[data-prove],[data-save],[data-undo],[data-close],[data-chip],[data-rchip],[data-snooze],[data-toggle],[data-etoggle],[data-skip],[data-unskip],[data-rv],[data-closerv],[data-del],[data-add],#sgClose,nav button,#resetActs,#dlgOk');
   if(!t){if(e.target.id==='dlg')closeDlg();return;}
   const D=t.dataset;
+  if(D.intro!==undefined){try{if(D.intro==='1')localStorage.removeItem('introOff');else localStorage.setItem('introOff','1');}catch(e){}renderEdit();if(D.intro==='1')playIntro(true);return;}
   if(D.bku){bkAct(D.bku);return;}
   if(D.rd==='toggle'){rdToggle();return;}
   if(D.msh){const r=rdGet(),on=(r.st==='playing'||r.st==='buffering')&&r.nm&&r.nm.indexOf(MSH.n)===0;if(on&&mshFromName(r.nm))mshCur=mshFromName(r.nm);const sel=+(document.getElementById('mshSel')||{value:mshIdx()}).value;
@@ -1711,6 +1712,21 @@ setInterval(()=>{if(today()!==lastDay){lastDay=today();suggestFor=null;rvKey=nul
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset)return;
   if(t.dataset.fix&&t.dataset.rk)rvDraftSet(t.dataset.rk,t.dataset.fix,'fix',t.value);
   else if(t.id==='rvNote'&&t.dataset.rk)rvDraftSet(t.dataset.rk,'_note','t',t.value);});
+/* ---------- صوت الترحيب عند فتح التطبيق ---------- */
+function introOn(){try{return localStorage.getItem('introOff')!=='1';}catch(e){return true;}}
+function introCard(){const on=introOn();
+  return '<div class="card"><h3>🎙 صوت الترحيب</h3><div class="muted">عند فتح التطبيق يُسمَع: «بوصلةُ قلبِك… وِجهتُك محبّةُ الله».</div><div class="prow"><button class="'+(on?'gold':'ghost')+'" data-intro="1">مفعّل</button><button class="'+(on?'ghost':'gold')+'" data-intro="0">متوقف</button></div></div>';}
+function playIntro(force){
+  if(!force){if(!introOn()||!window.Android)return;
+    let last=0;try{last=+localStorage.getItem('introAt')||0;}catch(e){}
+    if(Date.now()-last<10*60*1000)return;}
+  try{localStorage.setItem('introAt',String(Date.now()));}catch(e){}
+  const a=new Audio('voices/intro.mp3');a.volume=0.9;
+  a.onerror=()=>{const b=new Audio('https://ahmedeldegwy4-alt.github.io/Bousla/voices/intro.mp3');b.volume=0.9;b.play().catch(()=>{});};
+  a.play().catch(()=>{});
+}
+setTimeout(()=>playIntro(false),600);
+
 /* ---------- نسخة احتياطية في ملف + طلب التحديث ---------- */
 const BK_LS=['mshAuto','mshS','mushafCfg','rdSt','rvDraft','tjDone'];
 let bkPending=null;
