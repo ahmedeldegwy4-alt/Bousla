@@ -1715,7 +1715,7 @@ document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset)return;
 /* ---------- صوت الترحيب عند فتح التطبيق ---------- */
 function introOn(){try{return localStorage.getItem('introOff')!=='1';}catch(e){return true;}}
 function introCard(){const on=introOn();
-  return '<div class="card"><h3>🎙 صوت الترحيب</h3><div class="muted">عند فتح التطبيق يُسمَع: «بوصلةُ قلبِك… وِجهتُك محبّةُ الله».</div><div class="prow"><button class="'+(on?'gold':'ghost')+'" data-intro="1">مفعّل</button><button class="'+(on?'ghost':'gold')+'" data-intro="0">متوقف</button></div></div>';}
+  return '<div class="card"><h3>🎙 صوت الترحيب</h3><div class="muted">عند فتح التطبيق يُسمَع: «بُوصْلَةُ قَلْبِكْ… حَاسِبْ نَفْسَكْ، يَسْتَقِمْ قَلْبُكْ».</div><div class="prow"><button class="'+(on?'gold':'ghost')+'" data-intro="1">مفعّل</button><button class="'+(on?'ghost':'gold')+'" data-intro="0">متوقف</button></div></div>';}
 function playIntro(force){
   if(!force){if(!introOn()||!window.Android)return;
     let last=0;try{last=+localStorage.getItem('introAt')||0;}catch(e){}
