@@ -2,6 +2,7 @@ package com.amado.bousla;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
@@ -70,7 +71,8 @@ public class MainActivity extends Activity {
                 checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
         }
-        Scheduler.scheduleAll(this);
+        final Context appCtx = getApplicationContext();
+        new Thread(() -> { try { Scheduler.scheduleAll(appCtx); } catch (Exception ignored) {} }).start();
         handle(getIntent());
     }
 

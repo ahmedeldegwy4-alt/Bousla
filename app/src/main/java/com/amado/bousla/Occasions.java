@@ -105,13 +105,55 @@ public class Occasions {
                 nm.createNotificationChannel(ch);
             }
             Intent open = new Intent(c, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            open.putExtra("kind", "wisdom"); open.putExtra("id", "");
+            open.putExtra("kind", "occasion"); open.putExtra("id", "");
             PendingIntent pi = PendingIntent.getActivity(c, id, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CH) : new Notification.Builder(c);
             b.setSmallIcon(R.drawable.ic_stat).setContentTitle(tt[0]).setContentText(tt[1])
                     .setStyle(new Notification.BigTextStyle().bigText(tt[1])).setAutoCancel(true).setContentIntent(pi);
             nm.notify(id, b.build());
+            log(c, tt);
             return true;
         } catch (Exception e) { return false; }
+    }
+
+    /** Keep the last notices so they can be read again in the app. */
+    static synchronized void log(Context c, String[] tt) {
+        try {
+            org.json.JSONArray a = new org.json.JSONArray(Store.p(c).getString("occLog", "[]"));
+            org.json.JSONArray n = new org.json.JSONArray();
+            n.put(new org.json.JSONObject().put("t", System.currentTimeMillis()).put("title", tt[0]).put("text", tt[1]));
+            for (int i = 0; i < a.length() && n.length() < 40; i++) {
+                org.json.JSONObject o = a.getJSONObject(i);
+                if (o.optString("title").equals(tt[0]) && System.currentTimeMillis() - o.optLong("t") < 86400000L) continue;
+                n.put(o);
+            }
+            Store.p(c).edit().putString("occLog", n.toString()).apply();
+        } catch (Exception ignored) {}
+    }
+
+    /** Received notices plus the occasions of the coming year (by date), for the occasions screen. */
+    static String data(Context c) {
+        try {
+            org.json.JSONObject r = new org.json.JSONObject();
+            r.put("log", new org.json.JSONArray(Store.p(c).getString("occLog", "[]")));
+            org.json.JSONArray next = new org.json.JSONArray();
+            java.util.Calendar g = java.util.Calendar.getInstance();
+            g.set(java.util.Calendar.HOUR_OF_DAY, 12); g.set(java.util.Calendar.MINUTE, 0);
+            for (int i = 0; i < 360; i++) {
+                long ms = g.getTimeInMillis() + i * 86400000L;
+                int[] h = hijri(ms);
+                String[] e = h[1] == 13 ? null : eve(h[0], h[1], "");
+                String[] d = day(h[0], h[1]);
+                if (h[0] == 12 && h[1] == 9) e = null;   // Arafah: keep the day entry only
+                for (String[] x : new String[][]{e, d}) {
+                    if (x == null) continue;
+                    String t = x[0].replace("غدًا ", "").replace("اليوم ", "");
+                    if (h[0] == 7 && h[1] == 1) t = "🌙 دخول شهر رجب";
+                    next.put(new org.json.JSONObject().put("t", ms).put("title", t));
+                }
+            }
+            r.put("next", next);
+            return r.toString();
+        } catch (Exception e) { return "{\"log\":[],\"next\":[]}"; }
     }
 }

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>بوصلة قلبك</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{--bg:#0f1f1c;--card:#16302b;--card2:#1c3b35;--line:#2a4c45;--ink:#eef3ef;--mute:#9fb7b0;--gold:#d9b45a;--gold2:#f0d28a;--ok:#5fc59a;--warn:#e8a54b;--bad:#e46b6b}
 *{box-sizing:border-box}
@@ -749,6 +749,7 @@ window.openFromNotif=function(kind,id){
   if(kind==='prayer'){show('prayer');renderPrayerTab();return;}
   if(kind==='update'){goSub('edit');return;}
   if(kind==='today'){show('today');window.scrollTo({top:0});return;}
+  if(kind==='occasion'){occScreen();return;}
   if(kind==='wisdom'){show('today');window.scrollTo({top:0});return;}
   if(kind==='dhikr'){adCat=null;show('adhkar');renderAdhkar();return;}
   if(kind==='review'){rvKey=today();renderReview();show('review');return;}
@@ -1383,7 +1384,8 @@ function wisCard(){const c=wisCfg(),nat=window.Android&&Android.setWisdom;
      (window.Android?'<div class="muted">نزّل أحدث نسخة من التطبيق ليعمل الإشعار.</div>':''))+'</div>';}
 
 /* ---------- التاريخ الهجري وعدّاد رمضان ---------- */
-function hijriOf(d){try{const p=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(d);
+let HJF=null;
+function hijriOf(d){try{if(!HJF)HJF=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'});const p=HJF.formatToParts(d);
   const g=t=>+((p.find(x=>x.type===t)||{}).value||0);return {d:g('day'),m:g('month'),y:g('year')};}catch(e){return null;}}
 function hijriText(d){try{return new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(d);}catch(e){return '';}}
 function nextRamadan(){const now=new Date(),h=hijriOf(now);if(!h||!h.m)return null;
@@ -1599,7 +1601,7 @@ document.addEventListener('click',e=>{
   if(!t){if(e.target.id==='dlg')closeDlg();return;}
   const D=t.dataset;
   if(D.fsi){try{Android.openFullScreen();}catch(e){}return;}
-  if(D.occ!==undefined){if(D.occ==='test'){try{Android.testOcc();}catch(e){}return;}try{Android.setOcc(D.occ==='1');}catch(e){}renderEdit();return;}
+  if(D.occ!==undefined){if(D.occ==='test'){try{Android.testOcc();}catch(e){}return;}if(D.occ==='list'){occScreen();return;}try{Android.setOcc(D.occ==='1');}catch(e){}renderEdit();return;}
   if(D.intro!==undefined){try{if(D.intro==='1')localStorage.removeItem('introOff');else localStorage.setItem('introOff','1');}catch(e){}renderEdit();if(D.intro==='1')playIntro(true);return;}
   if(D.bku){bkAct(D.bku);return;}
   if(D.rd==='toggle'){rdToggle();return;}
@@ -1721,7 +1723,21 @@ function occCard(){
   if(!window.Android)return '';
   if(!Android.setOcc)return '<div class="card"><h3>📅 المناسبات الدينية</h3><div class="muted">إشعار بدخول الأشهر الهجرية ورمضان والعيدين وعرفة وعاشوراء والأيام البيض والذكريات التاريخية. نزّل أحدث نسخة من التطبيق ليعمل.</div></div>';
   let on=true;try{on=Android.getOcc();}catch(e){}
-  return '<div class="card"><h3>📅 المناسبات الدينية</h3><div class="muted">إشعار في الساعة ١١ صباحًا: قبل دخول الأشهر الهجرية ورمضان والعشر الأواخر والعيدين وعرفة وعاشوراء والأيام البيض، وفي يوم الذكريات التاريخية كبدر وفتح مكة. حسب تقويم أم القرى.</div><div class="prow"><button class="'+(on?'gold':'ghost')+'" data-occ="1">مفعّل</button><button class="'+(on?'ghost':'gold')+'" data-occ="0">متوقف</button><button class="ghost" data-occ="test">▶ جرّب</button></div></div>';
+  return '<div class="card"><h3>📅 المناسبات الدينية</h3><div class="muted">إشعار في الساعة ١١ صباحًا: قبل دخول الأشهر الهجرية ورمضان والعشر الأواخر والعيدين وعرفة وعاشوراء والأيام البيض، وفي يوم الذكريات التاريخية كبدر وفتح مكة. حسب تقويم أم القرى.</div><div class="prow"><button class="'+(on?'gold':'ghost')+'" data-occ="1">مفعّل</button><button class="'+(on?'ghost':'gold')+'" data-occ="0">متوقف</button><button class="ghost" data-occ="test">▶ جرّب</button></div>'+(Android.occData?'<div class="prow"><button class="gold" data-occ="list">📜 عرض المناسبات</button></div>':'')+'</div>';
+}
+
+function occScreen(){
+  let d={log:[],next:[]};try{if(window.Android&&Android.occData)d=JSON.parse(Android.occData());}catch(e){}
+  const day=ms=>{const x=new Date(ms);return hijriText(x)+' — '+x.toLocaleDateString('ar-EG',{day:'numeric',month:'long'});};
+  const left=ms=>{const n=Math.round((new Date(ms).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5);return n<=0?'اليوم':n===1?'غدًا':'بعد '+AR(n)+' يومًا';};
+  let h='<h3>📅 المناسبات الدينية</h3>';
+  if(d.log.length){h+='<div class="muted" style="margin-top:6px"><b>وصلتك مؤخرًا</b></div>';
+    h+=d.log.map((o,i)=>'<div class="card" style="margin:8px 0'+(i===0?';border-color:var(--gold)':'')+'"><b style="color:var(--gold2)">'+esc(o.title)+'</b><div style="line-height:1.9;margin-top:4px">'+esc(o.text)+'</div><div class="muted" style="font-size:12px">'+new Date(o.t).toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})+'</div></div>').join('');}
+  else h+='<div class="muted">لم تصلك تنبيهات مناسبات بعد.</div>';
+  if(d.next.length){h+='<div class="muted" style="margin-top:10px"><b>القادمة</b> (حسب تقويم أم القرى)</div>';
+    h+=d.next.slice(0,25).map(o=>'<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)"><div><b>'+esc(o.title)+'</b><div class="muted" style="font-size:12px">'+day(o.t)+'</div></div><div class="muted" style="white-space:nowrap">'+left(o.t)+'</div></div>').join('');}
+  h+='<div class="prow"><button class="gold" data-close>حسنًا</button></div>';
+  openDlg(h);
 }
 
 /* ---------- صوت الترحيب عند فتح التطبيق ---------- */

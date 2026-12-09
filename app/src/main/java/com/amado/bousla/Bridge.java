@@ -304,6 +304,7 @@ public class Bridge {
     @JavascriptInterface public boolean getOcc() { return Occasions.enabled(c); }
     @JavascriptInterface public void setOcc(boolean on) { Store.p(c).edit().putBoolean("occOn", on).apply(); }
     @JavascriptInterface public void testOcc() { Occasions.check(c, true); }
+    @JavascriptInterface public String occData() { return Occasions.data(c); }
 
     @JavascriptInterface
     public boolean canFullScreen() {
