@@ -17,6 +17,7 @@ final class Scheduler {
     static final int CODE_REVIEW2 = 900002;
     static final int CODE_YCHECK = 900003;
     static final int CODE_UPD = 900060;
+    static final int CODE_OCC = 900061;
 
     /** Cancel every alarm we set before and set them again from the saved schedule. */
     static void scheduleAll(Context c) {
@@ -47,6 +48,7 @@ final class Scheduler {
         setDaily(c, CODE_REVIEW2, "review2", "", "", 22, 30);
         setDaily(c, CODE_YCHECK, "ycheck", "", "", 9, 30);
         scheduleUpd(c);
+        setDaily(c, CODE_OCC, "occasion", "", "", 11, 0);
         p.edit().putString("codes", codes.toString()).apply();
         scheduleDhikr(c);
         scheduleWisdom(c);

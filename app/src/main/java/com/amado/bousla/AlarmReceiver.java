@@ -108,6 +108,14 @@ public class AlarmReceiver extends BroadcastReceiver {
             return;
         }
 
+        if ("occasion".equals(kind)) {
+            if (in.getBooleanExtra("daily", false)) Scheduler.setDaily(c, Scheduler.CODE_OCC, "occasion", "", "", 11, 0);
+            long w = waitMs(c);
+            if (w > 0) { defer(c, in, "occasion", Scheduler.CODE_OCC, w); return; }
+            if (Occasions.check(c, false)) mark(c);
+            return;
+        }
+
         if ("wisdom".equals(kind)) {
             if (in.getBooleanExtra("daily", false)) Scheduler.scheduleWisdom(c);
             long w = waitMs(c);

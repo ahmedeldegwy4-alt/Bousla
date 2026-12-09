@@ -23,6 +23,7 @@ import android.os.Vibrator;
 public class WakeService extends Service {
     static final String CH = "bousla_wake";
     static final int NOTIF = 7995;
+    static volatile boolean running = false;
     private MediaPlayer mp;
     private CallGuard guard;
     private Vibrator vib;
@@ -54,20 +55,22 @@ public class WakeService extends Service {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         PendingIntent piSnooze = PendingIntent.getService(this, 12, new Intent(this, WakeService.class).setAction("snooze")
                 .putExtra("id", id).putExtra("title", title), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        Intent open = new Intent(this, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        open.putExtra("kind", "prayer"); open.putExtra("id", "");
+        Intent open = new Intent(this, WakeActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        open.putExtra("id", id).putExtra("title", title).putExtra("text", text);
         PendingIntent piOpen = PendingIntent.getActivity(this, 13, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CH) : new Notification.Builder(this);
         b.setSmallIcon(R.drawable.ic_stat).setContentTitle(title).setContentText(text)
                 .setStyle(new Notification.BigTextStyle().bigText(text))
-                .setContentIntent(piOpen).setDeleteIntent(piStop).setCategory(Notification.CATEGORY_ALARM)
+                .setContentIntent(piOpen).setCategory(Notification.CATEGORY_ALARM).setOngoing(true)
                 .setFullScreenIntent(piOpen, true)
                 .addAction(new Notification.Action.Builder(null, "⏹ استيقظت", piStop).build())
                 .addAction(new Notification.Action.Builder(null, "😴 بعد ١٠ دقائق", piSnooze).build());
         if (Build.VERSION.SDK_INT >= 29) startForeground(NOTIF, b.build(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
         else startForeground(NOTIF, b.build());
         if (!"stopped".equals(RadioService.state)) { try { stopService(new Intent(this, RadioService.class)); } catch (Exception ignored) {} }
+        running = true;
         ring();
+        try { startActivity(open); } catch (Exception ignored) {}
         h.removeCallbacks(autoStop);
         h.postDelayed(autoStop, 3 * 60_000L);
         return START_NOT_STICKY;
@@ -104,6 +107,7 @@ public class WakeService extends Service {
 
     @Override
     public void onDestroy() {
+        running = false;
         h.removeCallbacks(autoStop);
         release();
         if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE); else stopForeground(true);

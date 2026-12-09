@@ -686,7 +686,7 @@ function speakCard(){
   if(!Android.setSpeak)return '<div class="card due"><h3>🔊 التنبيهات الناطقة</h3><div>نزّل أحدث نسخة من التطبيق لتُقرأ التنبيهات بصوت.</div><div class="prow"><button class="gold" data-apk>تنزيل التحديث</button></div></div>';
   let on=true;try{on=Android.getSpeak();}catch(e){}
   return '<div class="card due"><h3>🔊 التنبيهات الناطقة</h3><div class="muted">ينطق التطبيق التنبيه بصوت فور وصوله. يتبع الصوتُ مستوى صوت الإشعارات، فإن كان الهاتف صامتًا فلن ينطق.</div>'+
-    '<div class="prow"><button class="'+(on?'gold':'ghost')+'" data-speak="1">'+(on?'✓ ':'')+'مفعّل</button><button class="'+(!on?'gold':'ghost')+'" data-speak="0">'+(!on?'✓ ':'')+'متوقف</button><button data-speaktest>▶ جرّب الصوت</button></div><div class="muted" id="speakMsg"></div></div>'+easyCard()+introCard()+flipCard()+gapCard();
+    '<div class="prow"><button class="'+(on?'gold':'ghost')+'" data-speak="1">'+(on?'✓ ':'')+'مفعّل</button><button class="'+(!on?'gold':'ghost')+'" data-speak="0">'+(!on?'✓ ':'')+'متوقف</button><button data-speaktest>▶ جرّب الصوت</button></div><div class="muted" id="speakMsg"></div></div>'+easyCard()+introCard()+occCard()+flipCard()+gapCard();
 }
 function easyCard(){return '<div class="card"><h3>👴 الوضع السهل (بلا كتابة)</h3><div class="muted">الإثبات والمحاسبة بالاختيارات وعلامة ✓ فقط، والأرقام بزرّي + و −. مناسب لكبار السن.</div><div class="chips big"><span class="chip'+(easy()?' on':'')+'" data-easy="1">✓ مفعّل</span><span class="chip'+(!easy()?' on':'')+'" data-easy="0">بالكتابة</span></div></div>';}
 function flipCard(){
@@ -1213,7 +1213,9 @@ function renderAdhan(){
   h+='<div class="card"><b>⏰ المنبّه</b><div class="muted">منبّه يرنّ بصوت منبّه الهاتف ويهتز حتى تضغط «استيقظت» أو «بعد ١٠ دقائق».</div>'+
     '<div style="margin-top:8px"><b>قبل الفجر</b></div><div class="chips big">'+[[0,'متوقف'],[10,'بـ١٠ د'],[15,'بربع ساعة'],[30,'بنصف ساعة'],[60,'بساعة']].map(x=>'<span class="chip'+(a.wakeFajr===x[0]?' on':'')+'" data-wakef="'+x[0]+'">'+x[1]+'</span>').join('')+'</div>'+
     '<div style="margin-top:8px"><b>🌅 الشروق</b></div><div class="chips big"><span class="chip'+(a.wakeSun?' on':'')+'" data-wakes="1">✓ مفعّل</span><span class="chip'+(!a.wakeSun?' on':'')+'" data-wakes="0">متوقف</span></div>'+
-    (window.Android&&!Android.setGap?'<div class="muted" style="color:var(--warn)">يلزم تحديث التطبيق ليعمل المنبّه.</div>':'')+'</div>';
+    (window.Android&&!Android.setGap?'<div class="muted" style="color:var(--warn)">يلزم تحديث التطبيق ليعمل المنبّه.</div>':'')+
+    (window.Android&&Android.canFullScreen?(Android.canFullScreen()?'<div class="muted">📱 يظهر المنبّه على الشاشة كلها، حتى والهاتف مقفول.</div>':'<div class="muted" style="color:var(--warn)">⚠ ليظهر المنبّه على الشاشة كلها، اسمح للتطبيق بـ«الإشعارات بملء الشاشة».</div><div class="prow"><button class="gold" data-fsi="1">السماح بملء الشاشة</button></div>'):
+     (window.Android&&Android.setGap?'<div class="muted">📱 لظهور المنبّه على الشاشة كلها، نزّل أحدث نسخة من التطبيق.</div>':''))+'</div>';
   h+='<div class="card"><b>⏰ تنبيه «اقترب وقت الصلاة»</b><div class="muted">إشعار صوتي قبل كل أذان، لتتمكن من الوضوء والاستعداد. يعمل حتى لو كان الأذان متوقفًا.</div><div class="chips">'+[[0,'متوقف'],[5,'قبلها بـ٥ د'],[10,'قبلها بـ١٠ د'],[15,'قبلها بـ١٥ د'],[20,'قبلها بـ٢٠ د']].map(x=>'<span class="chip'+(a.pre===x[0]?' on':'')+'" data-adpre="'+x[0]+'">'+x[1]+'</span>').join('')+'</div></div>';
   el.innerHTML=h;
 }
@@ -1593,9 +1595,11 @@ document.addEventListener('change',e=>{
   if(e.target.id==='qSurah'||e.target.id==='qReciter'||e.target.id==='qTafsir')loadSurah(document.getElementById('qSurah').value,document.getElementById('qReciter').value,document.getElementById('qTafsir').value);
 });
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-intro],[data-bku],[data-flip],[data-adfj],[data-adtry],[data-locm],[data-mfed],[data-mfgo],[data-mfjump],[data-mfmark],[data-mffull],[data-mfclose],[data-rvall],[data-easy],[data-fchip],[data-step],[data-setc],#dlgX,#dlgX2,[data-msh],[data-sub],[data-tj],[data-tjclose],[data-tjread],[data-tjext],[data-rd],[data-rdst],[data-rdsleep],[data-ad],[data-wakef],[data-wakes],[data-adpre],[data-ads],[data-adp],[data-adplay],[data-hc],[data-wis],[data-bk],[data-mt],[data-mthz],[data-wtoggle],[data-wtype],[data-wday],[data-wstart],[data-wend],[data-wdel],[data-cmode],[data-qloc],[data-qlocset],[data-gap],[data-dk],[data-dkev],[data-dkoff],[data-dkph],[data-speak],[data-speaktest],[data-ttsset],[data-test],[data-zk],[data-adcat],[data-adlog],[data-adreset],[data-qmode],[data-hz],[data-hzall],[data-qplay],[data-qtaf],[data-qtdb],[data-qlog],#qPlayAll,#qPause,#qTafAll,[data-apk],[data-prove],[data-save],[data-undo],[data-close],[data-chip],[data-rchip],[data-snooze],[data-toggle],[data-etoggle],[data-skip],[data-unskip],[data-rv],[data-closerv],[data-del],[data-add],#sgClose,nav button,#resetActs,#dlgOk');
+  const t=e.target.closest('[data-occ],[data-fsi],[data-intro],[data-bku],[data-flip],[data-adfj],[data-adtry],[data-locm],[data-mfed],[data-mfgo],[data-mfjump],[data-mfmark],[data-mffull],[data-mfclose],[data-rvall],[data-easy],[data-fchip],[data-step],[data-setc],#dlgX,#dlgX2,[data-msh],[data-sub],[data-tj],[data-tjclose],[data-tjread],[data-tjext],[data-rd],[data-rdst],[data-rdsleep],[data-ad],[data-wakef],[data-wakes],[data-adpre],[data-ads],[data-adp],[data-adplay],[data-hc],[data-wis],[data-bk],[data-mt],[data-mthz],[data-wtoggle],[data-wtype],[data-wday],[data-wstart],[data-wend],[data-wdel],[data-cmode],[data-qloc],[data-qlocset],[data-gap],[data-dk],[data-dkev],[data-dkoff],[data-dkph],[data-speak],[data-speaktest],[data-ttsset],[data-test],[data-zk],[data-adcat],[data-adlog],[data-adreset],[data-qmode],[data-hz],[data-hzall],[data-qplay],[data-qtaf],[data-qtdb],[data-qlog],#qPlayAll,#qPause,#qTafAll,[data-apk],[data-prove],[data-save],[data-undo],[data-close],[data-chip],[data-rchip],[data-snooze],[data-toggle],[data-etoggle],[data-skip],[data-unskip],[data-rv],[data-closerv],[data-del],[data-add],#sgClose,nav button,#resetActs,#dlgOk');
   if(!t){if(e.target.id==='dlg')closeDlg();return;}
   const D=t.dataset;
+  if(D.fsi){try{Android.openFullScreen();}catch(e){}return;}
+  if(D.occ!==undefined){if(D.occ==='test'){try{Android.testOcc();}catch(e){}return;}try{Android.setOcc(D.occ==='1');}catch(e){}renderEdit();return;}
   if(D.intro!==undefined){try{if(D.intro==='1')localStorage.removeItem('introOff');else localStorage.setItem('introOff','1');}catch(e){}renderEdit();if(D.intro==='1')playIntro(true);return;}
   if(D.bku){bkAct(D.bku);return;}
   if(D.rd==='toggle'){rdToggle();return;}
@@ -1712,6 +1716,14 @@ setInterval(()=>{if(today()!==lastDay){lastDay=today();suggestFor=null;rvKey=nul
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset)return;
   if(t.dataset.fix&&t.dataset.rk)rvDraftSet(t.dataset.rk,t.dataset.fix,'fix',t.value);
   else if(t.id==='rvNote'&&t.dataset.rk)rvDraftSet(t.dataset.rk,'_note','t',t.value);});
+/* ---------- إشعارات المناسبات الدينية ---------- */
+function occCard(){
+  if(!window.Android)return '';
+  if(!Android.setOcc)return '<div class="card"><h3>📅 المناسبات الدينية</h3><div class="muted">إشعار بدخول الأشهر الهجرية ورمضان والعيدين وعرفة وعاشوراء والأيام البيض والذكريات التاريخية. نزّل أحدث نسخة من التطبيق ليعمل.</div></div>';
+  let on=true;try{on=Android.getOcc();}catch(e){}
+  return '<div class="card"><h3>📅 المناسبات الدينية</h3><div class="muted">إشعار في الساعة ١١ صباحًا: قبل دخول الأشهر الهجرية ورمضان والعشر الأواخر والعيدين وعرفة وعاشوراء والأيام البيض، وفي يوم الذكريات التاريخية كبدر وفتح مكة. حسب تقويم أم القرى.</div><div class="prow"><button class="'+(on?'gold':'ghost')+'" data-occ="1">مفعّل</button><button class="'+(on?'ghost':'gold')+'" data-occ="0">متوقف</button><button class="ghost" data-occ="test">▶ جرّب</button></div></div>';
+}
+
 /* ---------- صوت الترحيب عند فتح التطبيق ---------- */
 function introOn(){try{return localStorage.getItem('introOff')!=='1';}catch(e){return true;}}
 function introCard(){const on=introOn();
@@ -1765,7 +1777,7 @@ window.apkPrompt=function(){
   openDlg('<h3>⬆ يوجد تحديث جديد</h3><div>صدرت نسخة جديدة من بوصلة قلبك. حدّث الآن لتحصل على أحدث المزايا.</div><div class="muted">لن تُحذف بياناتك.</div><div class="prow"><button class="gold" data-apk>حدّث الآن</button><button class="ghost" data-close>لاحقًا</button></div>');
 };
 (function(){let n=0;const iv=setInterval(()=>{n++;apkPrompt();if(apkAsked||n>20)clearInterval(iv);},3000);})();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){apkAsked=false;setTimeout(apkPrompt,2500);}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{renderAdhan();}catch(e){}apkAsked=false;setTimeout(apkPrompt,2500);}});
 
 initDb();
 </script>

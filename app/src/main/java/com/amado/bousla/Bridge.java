@@ -299,4 +299,29 @@ public class Bridge {
         MainActivity a = MainActivity.current;
         if (a != null) a.reloadPage();
     }
+
+    /* ---------- المناسبات الدينية + المنبّه بملء الشاشة ---------- */
+    @JavascriptInterface public boolean getOcc() { return Occasions.enabled(c); }
+    @JavascriptInterface public void setOcc(boolean on) { Store.p(c).edit().putBoolean("occOn", on).apply(); }
+    @JavascriptInterface public void testOcc() { Occasions.check(c, true); }
+
+    @JavascriptInterface
+    public boolean canFullScreen() {
+        if (android.os.Build.VERSION.SDK_INT < 34) return true;
+        android.app.NotificationManager nm = (android.app.NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        return nm.canUseFullScreenIntent();
+    }
+
+    @JavascriptInterface
+    public void openFullScreen() {
+        if (android.os.Build.VERSION.SDK_INT < 34) return;
+        try {
+            Intent i = new Intent(android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
+                    android.net.Uri.parse("package:" + c.getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            c.startActivity(i);
+        } catch (Exception e) {
+            try { c.startActivity(new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, c.getPackageName()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception ignored) {}
+        }
+    }
 }
