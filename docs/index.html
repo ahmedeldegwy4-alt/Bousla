@@ -1211,7 +1211,7 @@ function renderAdhan(){
   h+='<label class="f">المؤذّن</label>'+SHEIKHS.map(([k,n])=>'<div class="hs" style="padding:6px 0;border-top:1px solid var(--line)"><span class="chip'+(a.sheikh===k?' on':'')+'" data-ads="'+k+'">'+(a.sheikh===k?'✓ ':'')+n+'</span><button class="ghost" data-adplay="'+k+'">▶ استمع</button></div>').join('')+
     '<label class="f">الصلوات</label><div class="chips">'+ADHAN_PR.map(([k,n])=>'<span class="chip'+(a.prayers[k]!==false?' on':'')+'" data-adp="'+k+'">'+n+'</span>').join('')+'</div>'+
     '<div class="prow"><button class="ghost" data-ad="stop">⏹ إيقاف الصوت</button></div>'+
-    '<div class="muted">يعمل الأذان على مستوى صوت المنبّه. لإيقافه أثناء التشغيل، اضغط «إيقاف الأذان» في الإشعار.</div>'+(window.Android&&Android.setAdhanScreen?(function(){let on=true;try{on=Android.getAdhanScreen();}catch(e){}return '<div style="margin-top:8px"><b>📱 الأذان على الشاشة كلها</b></div><div class="muted">شاشة بخلفية إسلامية فيها زرّا «إيقاف الأذان» و«إخفاء».</div><div class="chips big"><span class="chip'+(on?' on':'')+'" data-adscr="1">✓ مفعّل</span><span class="chip'+(!on?' on':'')+'" data-adscr="0">متوقف</span></div><div class="prow"><button class="gold" data-adprev="1">▶ معاينة شاشة الأذان</button></div>';})():'')+'</div>';
+    '<div class="muted">يعمل الأذان على مستوى صوت المنبّه. لإيقافه أثناء التشغيل، اضغط «إيقاف الأذان» في الإشعار.</div>'+bgGuard()+(window.Android&&Android.setAdhanScreen?(function(){let on=true;try{on=Android.getAdhanScreen();}catch(e){}return '<div style="margin-top:8px"><b>📱 الأذان على الشاشة كلها</b></div><div class="muted">شاشة بخلفية إسلامية فيها زرّا «إيقاف الأذان» و«إخفاء».</div><div class="chips big"><span class="chip'+(on?' on':'')+'" data-adscr="1">✓ مفعّل</span><span class="chip'+(!on?' on':'')+'" data-adscr="0">متوقف</span></div><div class="prow"><button class="gold" data-adprev="1">▶ معاينة شاشة الأذان</button></div>';})():'')+'</div>';
   h+='<div class="card"><b>⏰ المنبّه</b><div class="muted">منبّه يرنّ بصوت منبّه الهاتف ويهتز حتى تضغط «استيقظت» أو «بعد ١٠ دقائق».</div>'+
     '<div style="margin-top:8px"><b>قبل الفجر</b></div><div class="chips big">'+[[0,'متوقف'],[10,'بـ١٠ د'],[15,'بربع ساعة'],[30,'بنصف ساعة'],[60,'بساعة']].map(x=>'<span class="chip'+(a.wakeFajr===x[0]?' on':'')+'" data-wakef="'+x[0]+'">'+x[1]+'</span>').join('')+'</div>'+
     '<div style="margin-top:8px"><b>🌅 الشروق</b></div><div class="chips big"><span class="chip'+(a.wakeSun?' on':'')+'" data-wakes="1">✓ مفعّل</span><span class="chip'+(!a.wakeSun?' on':'')+'" data-wakes="0">متوقف</span></div>'+
@@ -1599,9 +1599,10 @@ document.addEventListener('change',e=>{
   if(e.target.id==='qSurah'||e.target.id==='qReciter'||e.target.id==='qTafsir')loadSurah(document.getElementById('qSurah').value,document.getElementById('qReciter').value,document.getElementById('qTafsir').value);
 });
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-share],[data-walpha],[data-adprev],[data-adscr],[data-occ],[data-fsi],[data-intro],[data-bku],[data-flip],[data-adfj],[data-adtry],[data-locm],[data-mfed],[data-mfgo],[data-mfjump],[data-mfmark],[data-mffull],[data-mfclose],[data-rvall],[data-easy],[data-fchip],[data-step],[data-setc],#dlgX,#dlgX2,[data-msh],[data-sub],[data-tj],[data-tjclose],[data-tjread],[data-tjext],[data-rd],[data-rdst],[data-rdsleep],[data-ad],[data-wakef],[data-wakes],[data-adpre],[data-ads],[data-adp],[data-adplay],[data-hc],[data-wis],[data-bk],[data-mt],[data-mthz],[data-wtoggle],[data-wtype],[data-wday],[data-wstart],[data-wend],[data-wdel],[data-cmode],[data-qloc],[data-qlocset],[data-gap],[data-dk],[data-dkev],[data-dkoff],[data-dkph],[data-speak],[data-speaktest],[data-ttsset],[data-test],[data-zk],[data-adcat],[data-adlog],[data-adreset],[data-qmode],[data-hz],[data-hzall],[data-qplay],[data-qtaf],[data-qtdb],[data-qlog],#qPlayAll,#qPause,#qTafAll,[data-apk],[data-prove],[data-save],[data-undo],[data-close],[data-chip],[data-rchip],[data-snooze],[data-toggle],[data-etoggle],[data-skip],[data-unskip],[data-rv],[data-closerv],[data-del],[data-add],#sgClose,nav button,#resetActs,#dlgOk');
+  const t=e.target.closest('[data-bgfix],[data-share],[data-walpha],[data-adprev],[data-adscr],[data-occ],[data-fsi],[data-intro],[data-bku],[data-flip],[data-adfj],[data-adtry],[data-locm],[data-mfed],[data-mfgo],[data-mfjump],[data-mfmark],[data-mffull],[data-mfclose],[data-rvall],[data-easy],[data-fchip],[data-step],[data-setc],#dlgX,#dlgX2,[data-msh],[data-sub],[data-tj],[data-tjclose],[data-tjread],[data-tjext],[data-rd],[data-rdst],[data-rdsleep],[data-ad],[data-wakef],[data-wakes],[data-adpre],[data-ads],[data-adp],[data-adplay],[data-hc],[data-wis],[data-bk],[data-mt],[data-mthz],[data-wtoggle],[data-wtype],[data-wday],[data-wstart],[data-wend],[data-wdel],[data-cmode],[data-qloc],[data-qlocset],[data-gap],[data-dk],[data-dkev],[data-dkoff],[data-dkph],[data-speak],[data-speaktest],[data-ttsset],[data-test],[data-zk],[data-adcat],[data-adlog],[data-adreset],[data-qmode],[data-hz],[data-hzall],[data-qplay],[data-qtaf],[data-qtdb],[data-qlog],#qPlayAll,#qPause,#qTafAll,[data-apk],[data-prove],[data-save],[data-undo],[data-close],[data-chip],[data-rchip],[data-snooze],[data-toggle],[data-etoggle],[data-skip],[data-unskip],[data-rv],[data-closerv],[data-del],[data-add],#sgClose,nav button,#resetActs,#dlgOk');
   if(!t){if(e.target.id==='dlg')closeDlg();return;}
   const D=t.dataset;
+  if(D.bgfix){try{if(D.bgfix==='bat')Android.askBattery();else Android.openAutostart();}catch(e){}return;}
   if(D.share){shareApp();return;}
   if(D.walpha!==undefined){try{Android.setWidgetAlpha(+D.walpha);}catch(e){}renderEdit();return;}
   if(D.adprev){try{Android.setAdhanScreen(true);Android.testAdhan(adhanCfg().sheikh);}catch(e){}return;}
@@ -1763,6 +1764,17 @@ function shareApp(){
   if(window.Android&&Android.shareText){try{Android.shareText(SHARE_TXT);return;}catch(e){}}
   if(navigator.share){navigator.share({title:'بوصلة قلبك',text:SHARE_TXT}).catch(()=>{});return;}
   location.href='https://wa.me/?text='+encodeURIComponent(SHARE_TXT);
+}
+
+/* ---------- ضمان عمل الأذان في الخلفية (إنفينكس وغيرها) ---------- */
+function bgGuard(){
+  if(!window.Android||!Android.isBatteryFree)return '';
+  let free=true,mk='';try{free=Android.isBatteryFree();mk=Android.getMaker();}catch(e){}
+  const tr=/infinix|tecno|itel|xiaomi|redmi|poco|oppo|realme|vivo|huawei|honor/.test(mk);
+  if(free&&!tr)return '';
+  return '<div class="card due" style="margin-top:10px"><b>⚠ لضمان الأذان في وقته</b><div class="muted">بعض الهواتف (مثل إنفينكس وتكنو وشاومي وريلمي) توقف التطبيقات في الخلفية لتوفير البطارية، فلا يعمل الأذان.</div>'+
+    (free?'<div class="muted">✓ مسموح للتطبيق بالعمل في الخلفية.</div>':'<div class="prow"><button class="gold" data-bgfix="bat">🔋 السماح بالعمل في الخلفية</button></div>')+
+    (tr?'<div class="muted">ثم فعّل «التشغيل التلقائي» للتطبيق، واجعل البطارية «بلا قيود».</div><div class="prow"><button class="ghost" data-bgfix="auto">🚀 التشغيل التلقائي</button></div>':'')+'</div>';
 }
 
 /* ---------- صوت الترحيب عند فتح التطبيق ---------- */

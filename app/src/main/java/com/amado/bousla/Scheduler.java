@@ -85,7 +85,7 @@ final class Scheduler {
                 i.putExtra("title", e.optString(2, ""));
                 i.putExtra("when", at);
                 i.putExtra("pre", pre);
-                setAt(c, CODE_PRE, i, at);
+                setClock(c, CODE_PRE, i, at);
                 return;
             }
         } catch (Exception ignored) {}
@@ -116,7 +116,7 @@ final class Scheduler {
             }
             if (bid == null) return;
             i.putExtra("id", bid); i.putExtra("title", btitle); i.putExtra("when", best);
-            setAt(c, CODE_WAKE, i, best);
+            setClock(c, CODE_WAKE, i, best);
         } catch (Exception ignored) {}
     }
 
@@ -125,7 +125,7 @@ final class Scheduler {
         i.putExtra("code", CODE_WAKE_SNOOZE);
         long at = System.currentTimeMillis() + 10 * 60_000L;
         i.putExtra("when", at); i.putExtra("snoozed", true);
-        setAt(c, CODE_WAKE_SNOOZE, i, at);
+        setClock(c, CODE_WAKE_SNOOZE, i, at);
     }
 
     static void scheduleAdhan(Context c) {
@@ -152,7 +152,7 @@ final class Scheduler {
                 i.putExtra("id", key);
                 i.putExtra("title", e.optString(2, ""));
                 i.putExtra("when", ts);
-                setAt(c, CODE_ADHAN, i, ts);
+                setClock(c, CODE_ADHAN, i, ts);
                 return;
             }
         } catch (Exception ignored) {}
@@ -253,5 +253,18 @@ final class Scheduler {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         try { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + 60 * 60 * 1000L, broadcast(c, CODE_UPD, i)); }
         catch (Exception ignored) {}
+    }
+
+    /** Alarm-clock alarm: highest priority, survives Doze and most phone-maker battery savers. */
+    static void setClock(Context c, int code, Intent i, long when) {
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        PendingIntent pi = broadcast(c, code, i);
+        try {
+            Intent show = new Intent(c, MainActivity.class).putExtra("kind", "prayer").putExtra("id", "");
+            PendingIntent ps = PendingIntent.getActivity(c, code, show, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            am.setAlarmClock(new AlarmManager.AlarmClockInfo(when, ps), pi);
+        } catch (Exception e) {
+            setAt(c, code, i, when);
+        }
     }
 }

@@ -305,6 +305,45 @@ public class Bridge {
     @JavascriptInterface public void setOcc(boolean on) { Store.p(c).edit().putBoolean("occOn", on).apply(); }
     @JavascriptInterface public void testOcc() { Occasions.check(c, true); }
     @JavascriptInterface public String occData() { return Occasions.data(c); }
+    @JavascriptInterface public String getMaker() { return (Build.MANUFACTURER + " " + Build.MODEL).toLowerCase(java.util.Locale.ROOT); }
+    @JavascriptInterface
+    public boolean isBatteryFree() {
+        if (Build.VERSION.SDK_INT < 23) return true;
+        android.os.PowerManager pm = (android.os.PowerManager) c.getSystemService(Context.POWER_SERVICE);
+        return pm != null && pm.isIgnoringBatteryOptimizations(c.getPackageName());
+    }
+    @JavascriptInterface
+    public void askBattery() {
+        if (Build.VERSION.SDK_INT < 23) return;
+        try {
+            c.startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                    android.net.Uri.parse("package:" + c.getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Exception e) {
+            try { c.startActivity(new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception ignored) {}
+        }
+    }
+    /** Phone-maker auto-start screens (Infinix/Tecno/itel, Xiaomi, Oppo/Realme, Vivo, Huawei); falls back to app info. */
+    @JavascriptInterface
+    public void openAutostart() {
+        String[][] cs = {
+                {"com.transsion.phonemaster", "com.cyin.himgr.autostart.AutoStartActivity"},
+                {"com.transsion.phonemaster", "com.cyin.himgr.applicationmanager.view.activities.AppManagerActivity"},
+                {"com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"},
+                {"com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity"},
+                {"com.oplus.safecenter", "com.oplus.safecenter.permission.startup.StartupAppListActivity"},
+                {"com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"},
+                {"com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"}};
+        for (String[] x : cs) {
+            try {
+                Intent i = new Intent().setComponent(new android.content.ComponentName(x[0], x[1])).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                c.startActivity(i); return;
+            } catch (Exception ignored) {}
+        }
+        try {
+            c.startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    android.net.Uri.parse("package:" + c.getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Exception ignored) {}
+    }
     @JavascriptInterface
     public void shareText(String text) {
         Intent s = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
