@@ -33,6 +33,9 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <activity android:name=".AdhanActivity" android:exported="false" android:showWhenLocked="true" android:turnScreenOn="true"
+            android:launchMode="singleTop" android:excludeFromRecents="true" android:taskAffinity=".adhan"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen"/>
         <activity android:name=".WakeActivity" android:exported="false" android:showWhenLocked="true" android:turnScreenOn="true"
             android:launchMode="singleTop" android:excludeFromRecents="true" android:taskAffinity=".wake"
             android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen"/>

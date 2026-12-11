@@ -17,6 +17,7 @@ import android.os.IBinder;
 public class AdhanService extends Service {
     static final String CH = "bousla_adhan";
     static final int NOTIF = 7997;
+    static volatile boolean running = false;
     private MediaPlayer mp;
     private CallGuard guard;
 
@@ -37,19 +38,23 @@ public class AdhanService extends Service {
         }
         Intent stop = new Intent(this, AdhanService.class).setAction("stop");
         PendingIntent piStop = PendingIntent.getService(this, 1, stop, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        Intent open = new Intent(this, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        open.putExtra("kind", "prayer");
-        open.putExtra("id", "");
+        boolean screen = Store.p(this).getBoolean("adhanScreen", true);
+        Intent open = screen
+                ? new Intent(this, AdhanActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION | Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra("prayer", prayer)
+                : new Intent(this, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra("kind", "prayer").putExtra("id", "");
         PendingIntent piOpen = PendingIntent.getActivity(this, 2, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         String title = prayer != null ? "🕌 حان الآن موعد أذان " + prayer : "🕌 الأذان";
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CH) : new Notification.Builder(this);
         b.setSmallIcon(R.drawable.ic_stat).setContentTitle(title).setContentText("«حيّ على الصلاة، حيّ على الفلاح»")
                 .setContentIntent(piOpen).setDeleteIntent(piStop).setCategory(Notification.CATEGORY_ALARM)
                 .addAction(new Notification.Action.Builder(null, "⏹ إيقاف الأذان", piStop).build());
+        if (screen) b.setFullScreenIntent(piOpen, true);
         if (Build.VERSION.SDK_INT >= 29) startForeground(NOTIF, b.build(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
         else startForeground(NOTIF, b.build());
         if (!"stopped".equals(RadioService.state)) { try { stopService(new Intent(this, RadioService.class)); } catch (Exception ignored) {} }
+        running = true;
         play(sheikh);
+        if (screen && running) { try { startActivity(open); } catch (Exception ignored) {} }
         return START_NOT_STICKY;
     }
 
@@ -109,6 +114,7 @@ public class AdhanService extends Service {
 
     @Override
     public void onDestroy() {
+        running = false;
         release();
         if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE); else stopForeground(true);
         super.onDestroy();
