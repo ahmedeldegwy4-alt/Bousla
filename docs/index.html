@@ -290,6 +290,7 @@ body.compact .status{display:none}
   <button data-g="adhkar"><span class="ic">📿</span>الأذكار</button>
   <button data-g="prayer"><span class="ic">🕌</span>الصلاة</button>
   <button data-g="me"><span class="ic">🧭</span>بوصلتي</button>
+  <button data-g="set"><span class="ic">⚙</span>الإعدادات</button>
 </nav>
 
 <div class="dlg" id="dlg"><div class="in" id="dlgIn"></div></div>
@@ -1555,7 +1556,8 @@ const GROUPS=[
  {g:'quran',subs:[{k:'q-mushaf',l:'📖 المصحف'},{k:'q-listen',l:'🎧 استماع'},{k:'q-hifz',l:'🧠 الحفظ'},{k:'q-mutash',l:'🔁 المتشابهات'},{k:'q-tajweed',l:'🎙 التجويد'},{k:'radio',l:'📻 الراديو'}]},
  {g:'adhkar',subs:[]},
  {g:'prayer',subs:[{k:'prayer',l:'🕌 المواقيت'},{k:'c-qibla',l:'🕋 القبلة'}]},
- {g:'me',subs:[{k:'c-stats',l:'🧭 تقدّمك'},{k:'women',l:'🌸 العذر',w:1},{k:'edit',l:'✎ الأعمال والإعدادات'}]}
+ {g:'me',subs:[{k:'c-stats',l:'🧭 تقدّمك'},{k:'women',l:'🌸 العذر',w:1}]},
+ {g:'set',subs:[{k:'edit',l:'⚙ الأعمال والإعدادات'}]}
 ];
 let curV='today';const lastSub={};
 function curKey(){if(curV==='quran'){const m=(document.querySelector('[data-qmode].on')||{dataset:{qmode:'listen'}}).dataset.qmode;return 'q-'+m;}if(curV==='compass')return 'c-'+(typeof qbMode!=='undefined'?qbMode:'qibla');return curV;}
