@@ -68,6 +68,7 @@ public final class Widgets {
         try { date = new SimpleDateFormat("EEEE", new Locale("ar")).format(new java.util.Date(now)) + "، " + hijri().replace("📅 ", ""); } catch (Exception ignored) {}
         for (int id : ids) {
             RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_prayer);
+            v.setInt(R.id.w_root, "setBackgroundResource", bgRes(c));
             v.setTextViewText(R.id.p_date, date);
             if (next > 0) {
                 v.setTextViewText(R.id.p_next, nextName);
@@ -165,6 +166,7 @@ public final class Widgets {
             boolean big = ids == large;
             for (int id : ids) {
                 RemoteViews v = new RemoteViews(c.getPackageName(), big ? R.layout.widget_large : R.layout.widget_small);
+                v.setInt(R.id.w_root, "setBackgroundResource", bgRes(c));
                 v.setTextViewText(R.id.w_prayer, prayer);
                 v.setTextViewText(R.id.w_hijri, hijri);
                 if (next > 0) {
@@ -193,5 +195,17 @@ public final class Widgets {
         Intent i = Scheduler.alarmIntent(c, "widget", "", "", 0, 0, false);
         i.putExtra("code", CODE_WIDGET);
         Scheduler.setAt(c, CODE_WIDGET, i, at);
+    }
+
+    /** Background opacity chosen in the app: 100, 80, 60, 40, 20 or 0 percent. */
+    static int bgRes(Context c) {
+        switch (Store.p(c).getInt("wAlpha", 100)) {
+            case 80: return R.drawable.widget_bg_80;
+            case 60: return R.drawable.widget_bg_60;
+            case 40: return R.drawable.widget_bg_40;
+            case 20: return R.drawable.widget_bg_20;
+            case 0: return R.drawable.widget_bg_0;
+            default: return R.drawable.widget_bg_100;
+        }
     }
 }

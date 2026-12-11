@@ -686,7 +686,7 @@ function speakCard(){
   if(!Android.setSpeak)return '<div class="card due"><h3>🔊 التنبيهات الناطقة</h3><div>نزّل أحدث نسخة من التطبيق لتُقرأ التنبيهات بصوت.</div><div class="prow"><button class="gold" data-apk>تنزيل التحديث</button></div></div>';
   let on=true;try{on=Android.getSpeak();}catch(e){}
   return '<div class="card due"><h3>🔊 التنبيهات الناطقة</h3><div class="muted">ينطق التطبيق التنبيه بصوت فور وصوله. يتبع الصوتُ مستوى صوت الإشعارات، فإن كان الهاتف صامتًا فلن ينطق.</div>'+
-    '<div class="prow"><button class="'+(on?'gold':'ghost')+'" data-speak="1">'+(on?'✓ ':'')+'مفعّل</button><button class="'+(!on?'gold':'ghost')+'" data-speak="0">'+(!on?'✓ ':'')+'متوقف</button><button data-speaktest>▶ جرّب الصوت</button></div><div class="muted" id="speakMsg"></div></div>'+easyCard()+introCard()+occCard()+flipCard()+gapCard();
+    '<div class="prow"><button class="'+(on?'gold':'ghost')+'" data-speak="1">'+(on?'✓ ':'')+'مفعّل</button><button class="'+(!on?'gold':'ghost')+'" data-speak="0">'+(!on?'✓ ':'')+'متوقف</button><button data-speaktest>▶ جرّب الصوت</button></div><div class="muted" id="speakMsg"></div></div>'+easyCard()+introCard()+occCard()+walphaCard()+flipCard()+gapCard();
 }
 function easyCard(){return '<div class="card"><h3>👴 الوضع السهل (بلا كتابة)</h3><div class="muted">الإثبات والمحاسبة بالاختيارات وعلامة ✓ فقط، والأرقام بزرّي + و −. مناسب لكبار السن.</div><div class="chips big"><span class="chip'+(easy()?' on':'')+'" data-easy="1">✓ مفعّل</span><span class="chip'+(!easy()?' on':'')+'" data-easy="0">بالكتابة</span></div></div>';}
 function flipCard(){
@@ -1597,9 +1597,10 @@ document.addEventListener('change',e=>{
   if(e.target.id==='qSurah'||e.target.id==='qReciter'||e.target.id==='qTafsir')loadSurah(document.getElementById('qSurah').value,document.getElementById('qReciter').value,document.getElementById('qTafsir').value);
 });
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-adprev],[data-adscr],[data-occ],[data-fsi],[data-intro],[data-bku],[data-flip],[data-adfj],[data-adtry],[data-locm],[data-mfed],[data-mfgo],[data-mfjump],[data-mfmark],[data-mffull],[data-mfclose],[data-rvall],[data-easy],[data-fchip],[data-step],[data-setc],#dlgX,#dlgX2,[data-msh],[data-sub],[data-tj],[data-tjclose],[data-tjread],[data-tjext],[data-rd],[data-rdst],[data-rdsleep],[data-ad],[data-wakef],[data-wakes],[data-adpre],[data-ads],[data-adp],[data-adplay],[data-hc],[data-wis],[data-bk],[data-mt],[data-mthz],[data-wtoggle],[data-wtype],[data-wday],[data-wstart],[data-wend],[data-wdel],[data-cmode],[data-qloc],[data-qlocset],[data-gap],[data-dk],[data-dkev],[data-dkoff],[data-dkph],[data-speak],[data-speaktest],[data-ttsset],[data-test],[data-zk],[data-adcat],[data-adlog],[data-adreset],[data-qmode],[data-hz],[data-hzall],[data-qplay],[data-qtaf],[data-qtdb],[data-qlog],#qPlayAll,#qPause,#qTafAll,[data-apk],[data-prove],[data-save],[data-undo],[data-close],[data-chip],[data-rchip],[data-snooze],[data-toggle],[data-etoggle],[data-skip],[data-unskip],[data-rv],[data-closerv],[data-del],[data-add],#sgClose,nav button,#resetActs,#dlgOk');
+  const t=e.target.closest('[data-walpha],[data-adprev],[data-adscr],[data-occ],[data-fsi],[data-intro],[data-bku],[data-flip],[data-adfj],[data-adtry],[data-locm],[data-mfed],[data-mfgo],[data-mfjump],[data-mfmark],[data-mffull],[data-mfclose],[data-rvall],[data-easy],[data-fchip],[data-step],[data-setc],#dlgX,#dlgX2,[data-msh],[data-sub],[data-tj],[data-tjclose],[data-tjread],[data-tjext],[data-rd],[data-rdst],[data-rdsleep],[data-ad],[data-wakef],[data-wakes],[data-adpre],[data-ads],[data-adp],[data-adplay],[data-hc],[data-wis],[data-bk],[data-mt],[data-mthz],[data-wtoggle],[data-wtype],[data-wday],[data-wstart],[data-wend],[data-wdel],[data-cmode],[data-qloc],[data-qlocset],[data-gap],[data-dk],[data-dkev],[data-dkoff],[data-dkph],[data-speak],[data-speaktest],[data-ttsset],[data-test],[data-zk],[data-adcat],[data-adlog],[data-adreset],[data-qmode],[data-hz],[data-hzall],[data-qplay],[data-qtaf],[data-qtdb],[data-qlog],#qPlayAll,#qPause,#qTafAll,[data-apk],[data-prove],[data-save],[data-undo],[data-close],[data-chip],[data-rchip],[data-snooze],[data-toggle],[data-etoggle],[data-skip],[data-unskip],[data-rv],[data-closerv],[data-del],[data-add],#sgClose,nav button,#resetActs,#dlgOk');
   if(!t){if(e.target.id==='dlg')closeDlg();return;}
   const D=t.dataset;
+  if(D.walpha!==undefined){try{Android.setWidgetAlpha(+D.walpha);}catch(e){}renderEdit();return;}
   if(D.adprev){try{Android.setAdhanScreen(true);Android.testAdhan(adhanCfg().sheikh);}catch(e){}return;}
   if(D.adscr!==undefined){try{Android.setAdhanScreen(D.adscr==='1');}catch(e){}renderAdhan();return;}
   if(D.fsi){try{Android.openFullScreen();}catch(e){}return;}
@@ -1740,6 +1741,15 @@ function occScreen(){
     h+=d.next.slice(0,25).map(o=>'<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)"><div><b>'+esc(o.title)+'</b><div class="muted" style="font-size:12px">'+day(o.t)+'</div></div><div class="muted" style="white-space:nowrap">'+left(o.t)+'</div></div>').join('');}
   h+='<div class="prow"><button class="gold" data-close>حسنًا</button></div>';
   openDlg(h);
+}
+
+/* ---------- شفافية الويدجت ---------- */
+function walphaCard(){
+  if(!window.Android)return '';
+  if(!Android.setWidgetAlpha)return '<div class="card"><h3>🪟 شفافية الويدجت</h3><div class="muted">نزّل أحدث نسخة من التطبيق لتتحكم في شفافية الويدجت.</div></div>';
+  let a=100;try{a=Android.getWidgetAlpha();}catch(e){}
+  const L=[[100,'غامق'],[80,'٨٠٪'],[60,'٦٠٪'],[40,'٤٠٪'],[20,'٢٠٪'],[0,'شفاف']];
+  return '<div class="card"><h3>🪟 شفافية الويدجت</h3><div class="muted">درجة وضوح خلفية الويدجت على الشاشة الرئيسية. يتغيّر فورًا.</div><div class="chips big">'+L.map(x=>'<span class="chip'+(a===x[0]?' on':'')+'" data-walpha="'+x[0]+'">'+x[1]+'</span>').join('')+'</div></div>';
 }
 
 /* ---------- صوت الترحيب عند فتح التطبيق ---------- */

@@ -305,6 +305,8 @@ public class Bridge {
     @JavascriptInterface public void setOcc(boolean on) { Store.p(c).edit().putBoolean("occOn", on).apply(); }
     @JavascriptInterface public void testOcc() { Occasions.check(c, true); }
     @JavascriptInterface public String occData() { return Occasions.data(c); }
+    @JavascriptInterface public int getWidgetAlpha() { return Store.p(c).getInt("wAlpha", 100); }
+    @JavascriptInterface public void setWidgetAlpha(int a) { Store.p(c).edit().putInt("wAlpha", a).commit(); try { Widgets.updateAll(c); } catch (Exception ignored) {} }
     @JavascriptInterface public boolean getAdhanScreen() { return Store.p(c).getBoolean("adhanScreen", true); }
     @JavascriptInterface public void setAdhanScreen(boolean on) { Store.p(c).edit().putBoolean("adhanScreen", on).apply(); }
 
