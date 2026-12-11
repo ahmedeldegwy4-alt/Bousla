@@ -305,6 +305,13 @@ public class Bridge {
     @JavascriptInterface public void setOcc(boolean on) { Store.p(c).edit().putBoolean("occOn", on).apply(); }
     @JavascriptInterface public void testOcc() { Occasions.check(c, true); }
     @JavascriptInterface public String occData() { return Occasions.data(c); }
+    @JavascriptInterface
+    public void shareText(String text) {
+        Intent s = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+                .putExtra(Intent.EXTRA_SUBJECT, "بوصلة قلبك");
+        Intent ch = Intent.createChooser(s, "شارك «بوصلة قلبك»").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try { c.startActivity(ch); } catch (Exception ignored) {}
+    }
     @JavascriptInterface public int getWidgetAlpha() { return Store.p(c).getInt("wAlpha", 100); }
     @JavascriptInterface public void setWidgetAlpha(int a) { Store.p(c).edit().putInt("wAlpha", a).commit(); try { Widgets.updateAll(c); } catch (Exception ignored) {} }
     @JavascriptInterface public boolean getAdhanScreen() { return Store.p(c).getBoolean("adhanScreen", true); }

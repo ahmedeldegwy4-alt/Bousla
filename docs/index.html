@@ -715,7 +715,7 @@ function backupCard(){if(window.Android&&Android.backupExport)return fileBackupC
 function versionCard(){if(!window.Android)return '';let v=0,r=0;try{v=Android.getAppVersion();r=Android.getApkUpdate();}catch(e){}
   return '<div class="card"><div class="hs"><span>📱 نسخة التطبيق: '+AR(v)+'</span>'+(r>v?'<button class="gold" data-apk>⬆ تحديث لنسخة '+AR(r)+'</button>':'<span class="muted">✓ أحدث نسخة</span>')+'</div></div>';}
 function renderEdit(){
-  document.getElementById('edit').innerHTML=versionCard()+wisCard()+backupCard()+womenCard()+speakCard()+testCard()+PILLARS.map((p,i)=>'<div class="pillar'+(openPillar==='e'+p.id?' open':'')+'"><div class="ph" data-etoggle="'+p.id+'"><div class="badge">'+AR(i+1)+'</div><div class="pt">'+esc(p.t)+'<div class="pmeta">'+AR(acts(p.id).length)+' أعمال</div></div><div class="chev">‹</div></div><div class="pb">'+
+  document.getElementById('edit').innerHTML=shareCard()+versionCard()+wisCard()+backupCard()+womenCard()+speakCard()+testCard()+PILLARS.map((p,i)=>'<div class="pillar'+(openPillar==='e'+p.id?' open':'')+'"><div class="ph" data-etoggle="'+p.id+'"><div class="badge">'+AR(i+1)+'</div><div class="pt">'+esc(p.t)+'<div class="pmeta">'+AR(acts(p.id).length)+' أعمال</div></div><div class="chev">‹</div></div><div class="pb">'+
     acts(p.id).map(a=>'<div class="erow"><span>'+esc(a.t)+'<small>'+esc(a.q)+(a.w?' · '+winTxt(a.w):'')+'</small></span><button class="ghost" data-del="'+p.id+'|'+a.id+'">حذف</button></div>').join('')+
     '<div class="card" style="margin-top:8px"><b>عمل جديد</b><label class="f">اسم العمل</label><input type="text" id="n-'+p.id+'"><label class="f">سؤال الإثبات</label><input type="text" id="q-'+p.id+'" placeholder="مثلًا: ماذا عملت بالضبط؟">'+
     '<div class="grid2"><div><label class="f">نوع الإثبات</label><select id="k-'+p.id+'">'+Object.entries(KINDS).map(([v,l])=>'<option value="'+v+'">'+l+'</option>').join('')+'</select></div><div><label class="f">أقل رقم (للنوع رقم)</label><input type="number" id="m-'+p.id+'" value="1"></div>'+
@@ -1599,9 +1599,10 @@ document.addEventListener('change',e=>{
   if(e.target.id==='qSurah'||e.target.id==='qReciter'||e.target.id==='qTafsir')loadSurah(document.getElementById('qSurah').value,document.getElementById('qReciter').value,document.getElementById('qTafsir').value);
 });
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-walpha],[data-adprev],[data-adscr],[data-occ],[data-fsi],[data-intro],[data-bku],[data-flip],[data-adfj],[data-adtry],[data-locm],[data-mfed],[data-mfgo],[data-mfjump],[data-mfmark],[data-mffull],[data-mfclose],[data-rvall],[data-easy],[data-fchip],[data-step],[data-setc],#dlgX,#dlgX2,[data-msh],[data-sub],[data-tj],[data-tjclose],[data-tjread],[data-tjext],[data-rd],[data-rdst],[data-rdsleep],[data-ad],[data-wakef],[data-wakes],[data-adpre],[data-ads],[data-adp],[data-adplay],[data-hc],[data-wis],[data-bk],[data-mt],[data-mthz],[data-wtoggle],[data-wtype],[data-wday],[data-wstart],[data-wend],[data-wdel],[data-cmode],[data-qloc],[data-qlocset],[data-gap],[data-dk],[data-dkev],[data-dkoff],[data-dkph],[data-speak],[data-speaktest],[data-ttsset],[data-test],[data-zk],[data-adcat],[data-adlog],[data-adreset],[data-qmode],[data-hz],[data-hzall],[data-qplay],[data-qtaf],[data-qtdb],[data-qlog],#qPlayAll,#qPause,#qTafAll,[data-apk],[data-prove],[data-save],[data-undo],[data-close],[data-chip],[data-rchip],[data-snooze],[data-toggle],[data-etoggle],[data-skip],[data-unskip],[data-rv],[data-closerv],[data-del],[data-add],#sgClose,nav button,#resetActs,#dlgOk');
+  const t=e.target.closest('[data-share],[data-walpha],[data-adprev],[data-adscr],[data-occ],[data-fsi],[data-intro],[data-bku],[data-flip],[data-adfj],[data-adtry],[data-locm],[data-mfed],[data-mfgo],[data-mfjump],[data-mfmark],[data-mffull],[data-mfclose],[data-rvall],[data-easy],[data-fchip],[data-step],[data-setc],#dlgX,#dlgX2,[data-msh],[data-sub],[data-tj],[data-tjclose],[data-tjread],[data-tjext],[data-rd],[data-rdst],[data-rdsleep],[data-ad],[data-wakef],[data-wakes],[data-adpre],[data-ads],[data-adp],[data-adplay],[data-hc],[data-wis],[data-bk],[data-mt],[data-mthz],[data-wtoggle],[data-wtype],[data-wday],[data-wstart],[data-wend],[data-wdel],[data-cmode],[data-qloc],[data-qlocset],[data-gap],[data-dk],[data-dkev],[data-dkoff],[data-dkph],[data-speak],[data-speaktest],[data-ttsset],[data-test],[data-zk],[data-adcat],[data-adlog],[data-adreset],[data-qmode],[data-hz],[data-hzall],[data-qplay],[data-qtaf],[data-qtdb],[data-qlog],#qPlayAll,#qPause,#qTafAll,[data-apk],[data-prove],[data-save],[data-undo],[data-close],[data-chip],[data-rchip],[data-snooze],[data-toggle],[data-etoggle],[data-skip],[data-unskip],[data-rv],[data-closerv],[data-del],[data-add],#sgClose,nav button,#resetActs,#dlgOk');
   if(!t){if(e.target.id==='dlg')closeDlg();return;}
   const D=t.dataset;
+  if(D.share){shareApp();return;}
   if(D.walpha!==undefined){try{Android.setWidgetAlpha(+D.walpha);}catch(e){}renderEdit();return;}
   if(D.adprev){try{Android.setAdhanScreen(true);Android.testAdhan(adhanCfg().sheikh);}catch(e){}return;}
   if(D.adscr!==undefined){try{Android.setAdhanScreen(D.adscr==='1');}catch(e){}renderAdhan();return;}
@@ -1752,6 +1753,16 @@ function walphaCard(){
   let a=100;try{a=Android.getWidgetAlpha();}catch(e){}
   const L=[[100,'غامق'],[80,'٨٠٪'],[60,'٦٠٪'],[40,'٤٠٪'],[20,'٢٠٪'],[0,'شفاف']];
   return '<div class="card"><h3>🪟 شفافية الويدجت</h3><div class="muted">درجة وضوح خلفية الويدجت على الشاشة الرئيسية. يتغيّر فورًا.</div><div class="chips big">'+L.map(x=>'<span class="chip'+(a===x[0]?' on':'')+'" data-walpha="'+x[0]+'">'+x[1]+'</span>').join('')+'</div></div>';
+}
+
+/* ---------- مشاركة التطبيق ---------- */
+const SHARE_URL='https://github.com/ahmedeldegwy4-alt/Bousla/releases/download/latest/Bousla.apk';
+const SHARE_TXT='🧭 «بوصلة قلبك» — حاسِبْ نفسَك يستقِمْ قلبُك\n\nتطبيق يعينك على الأسباب العشرة الجالبة لمحبة الله كما ذكرها ابن القيم: متابعة يومية ومحاسبة، والقرآن (مصحف واستماع وحفظ وتجويد)، والأذكار، ومواقيت الصلاة والأذان، والقبلة، وإذاعات القرآن.\n\n📥 حمّله مجانًا من هنا:\n'+SHARE_URL;
+function shareCard(){return '<div class="card" style="text-align:center"><b>📤 شارك التطبيق</b><div class="muted">انشر الخير، وأرسل التطبيق لأهلك وأصحابك على واتساب أو ماسنجر أو غيرهما. «الدالّ على الخير كفاعله».</div><div class="prow" style="justify-content:center"><button class="gold" data-share="1">📤 شارك التطبيق</button></div></div>';}
+function shareApp(){
+  if(window.Android&&Android.shareText){try{Android.shareText(SHARE_TXT);return;}catch(e){}}
+  if(navigator.share){navigator.share({title:'بوصلة قلبك',text:SHARE_TXT}).catch(()=>{});return;}
+  location.href='https://wa.me/?text='+encodeURIComponent(SHARE_TXT);
 }
 
 /* ---------- صوت الترحيب عند فتح التطبيق ---------- */
