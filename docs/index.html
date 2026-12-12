@@ -271,6 +271,19 @@ body.compact .status{display:none}
     <div id="women"></div>
   </section>
 
+  <section class="view" id="v-shorts">
+    <div class="card" style="text-align:center">
+      <h2 style="margin-top:0">مقاطع قناة الأبرار</h2>
+      <p class="muted">آية وتأمل في أقل من دقيقة. شاهدها هنا، وشاركها مع من تحب.</p>
+      <div class="prow" style="justify-content:center">
+        <button class="gold" data-shl="sub">🔔 اشترك في القناة</button>
+        <button class="ghost" data-shl="fb">صفحتنا على فيسبوك</button>
+      </div>
+    </div>
+    <iframe id="shFrame" title="مقاطع الأبرار" style="width:100%;border:0;display:block;height:calc(100vh - 150px);min-height:560px;background:#0F1F1C;border-radius:14px" allow="autoplay; encrypted-media; picture-in-picture"></iframe>
+    <p class="muted" style="text-align:center;margin-top:8px">يحتاج هذا القسم إلى اتصال بالإنترنت.</p>
+  </section>
+
   <section class="view" id="v-edit">
     <h2>تعديل الأعمال</h2>
     <p class="muted">لكل عمل سؤال إثبات ووقت تذكير. أضف ما يناسبك.</p>
@@ -284,11 +297,12 @@ body.compact .status{display:none}
   </footer>
 </div>
 
-<nav>
+<nav class="n7">
   <button data-g="today" class="on"><span class="ic">☀</span><span>اليوم<span id="rvDot"></span></span></button>
   <button data-g="quran"><span class="ic">📖</span>القرآن</button>
   <button data-g="adhkar"><span class="ic">📿</span>الأذكار</button>
   <button data-g="prayer"><span class="ic">🕌</span>الصلاة</button>
+  <button data-g="shorts"><span class="ic">🎬</span>مقاطع</button>
   <button data-g="me"><span class="ic">🧭</span>بوصلتي</button>
   <button data-g="set"><span class="ic">⚙</span>الإعدادات</button>
 </nav>
@@ -1556,6 +1570,7 @@ const GROUPS=[
  {g:'quran',subs:[{k:'q-mushaf',l:'📖 المصحف'},{k:'q-listen',l:'🎧 استماع'},{k:'q-hifz',l:'🧠 الحفظ'},{k:'q-mutash',l:'🔁 المتشابهات'},{k:'q-tajweed',l:'🎙 التجويد'},{k:'radio',l:'📻 الراديو'}]},
  {g:'adhkar',subs:[]},
  {g:'prayer',subs:[{k:'prayer',l:'🕌 المواقيت'},{k:'c-qibla',l:'🕋 القبلة'}]},
+ {g:'shorts',subs:[]},
  {g:'me',subs:[{k:'c-stats',l:'🧭 تقدّمك'},{k:'women',l:'🌸 العذر',w:1}]},
  {g:'set',subs:[{k:'edit',l:'⚙ الأعمال والإعدادات'}]}
 ];
@@ -1582,9 +1597,25 @@ function goSub(k){
   if(k.startsWith('c-')){show('compass');setCMode(k.slice(2));return;}
   if(k==='women'){show('women');renderWomen();return;}
   if(k==='adhkar'){adCat=null;show('adhkar');renderAdhkar();return;}
+  if(k==='shorts'){show('shorts');shOpen();return;}
   show(k);
 }
-function show(v){if(v!=='compass')qiblaOff();rdWatch(v==='radio');curV=v;document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));renderSub();window.scrollTo({top:0});}
+function show(v){if(v!=='compass')qiblaOff();if(v!=='shorts')shPause();rdWatch(v==='radio');curV=v;document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));renderSub();window.scrollTo({top:0});}
+
+/* ===== مقاطع قناة الأبرار (صفحة على GitHub Pages فيها مشغّل يوتيوب) ===== */
+const SH_PAGE='https://ahmedeldegwy4-alt.github.io/Bousla/shorts.html';
+const SH_SUB='https://www.youtube.com/@alabrartube?sub_confirmation=1';
+const SH_FB='https://www.facebook.com/alabrartube';
+function shOpen(){const f=document.getElementById('shFrame');if(f&&!f.getAttribute('src'))f.setAttribute('src',SH_PAGE);}
+function shPause(){const f=document.getElementById('shFrame');if(f&&f.getAttribute('src'))try{f.contentWindow.postMessage({bousla:'pause'},'*');}catch(e){}}
+function shLink(u){if(window.Android&&Android.openUrl){try{Android.openUrl(u);return;}catch(e){}}window.open(u,'_blank');}
+window.addEventListener('message',e=>{
+  if(e.origin!=='https://ahmedeldegwy4-alt.github.io'||!e.data||e.data.bousla!==1||typeof e.data.share!=='string')return;
+  const t=e.data.share.slice(0,600);
+  if(window.Android&&Android.shareText){try{Android.shareText(t);return;}catch(x){}}
+  if(navigator.share)navigator.share({text:t}).catch(()=>{});
+});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-shl]');if(!b)return;shLink(b.dataset.shl==='sub'?SH_SUB:SH_FB);});
 
 document.addEventListener('change',e=>{
   if(e.target.id==='wisH'){settings.wis=Object.assign(wisCfg(),{h:+e.target.value,m:0});mark('settings');syncNative();return;}
