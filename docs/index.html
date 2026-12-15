@@ -1078,7 +1078,7 @@ function renderPrayerTimes(){
   let h='<h2>مواقيت الصلاة</h2>'+locCard()+'<div class="card due"><div class="hs"><span>الصلاة القادمة</span><b style="font-size:20px">'+nx.n+' — '+fmtT(nx.at)+'</b></div><div class="muted">المتبقي '+(hh?AR(hh)+' ساعة و':'')+AR(mm)+' دقيقة</div></div><div class="card">';
   h+=PRAYERS.map(([k,n])=>{const d=t[k];if(!d)return '';const isNext=nx.k===k&&nx.at.toDateString()===now.toDateString();const past=d<now&&!isNext;
     return '<div class="hs" style="padding:7px 0;border-top:1px solid var(--line)'+(isNext?';color:var(--gold2);font-weight:700':past?';opacity:.55':'')+'"><span>'+(isNext?'◀ ':'')+n+'</span><span>'+fmtT(d)+'</span></div>';}).join('');
-  h+='</div><details class="card"><summary class="muted">طريقة الحساب: '+PT_METHODS[c.method].n+' · العصر '+(c.asr===2?'حنفي':'جمهور')+'</summary>'+
+  h+='</div>'+ptCalCard()+'<details class="card"><summary class="muted">طريقة الحساب: '+PT_METHODS[c.method].n+' · العصر '+(c.asr===2?'حنفي':'جمهور')+'</summary>'+
     '<label class="f">طريقة الحساب</label><select id="ptMethod">'+Object.entries(PT_METHODS).map(([k,v])=>'<option value="'+k+'"'+(k===c.method?' selected':'')+'>'+v.n+'</option>').join('')+'</select>'+
     '<label class="f">وقت العصر</label><select id="ptAsr"><option value="1"'+(c.asr===1?' selected':'')+'>الجمهور (الشافعي والمالكي والحنبلي)</option><option value="2"'+(c.asr===2?' selected':'')+'>الحنفي</option></select>'+
     '<div class="muted" style="margin-top:6px">المواقيت محسوبة فلكياً من موقعك، وقد تختلف دقيقة أو دقيقتين عن تقويم مسجدك.</div></details>';
@@ -1635,9 +1635,10 @@ document.addEventListener('change',e=>{
   if(e.target.id==='qSurah'||e.target.id==='qReciter'||e.target.id==='qTafsir')loadSurah(document.getElementById('qSurah').value,document.getElementById('qReciter').value,document.getElementById('qTafsir').value);
 });
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-adperfile],[data-wfont],[data-adpick],[data-bgfix],[data-share],[data-walpha],[data-adprev],[data-adscr],[data-occ],[data-fsi],[data-intro],[data-bku],[data-flip],[data-adfj],[data-adtry],[data-locm],[data-mfed],[data-mfgo],[data-mfjump],[data-mfmark],[data-mffull],[data-mfclose],[data-rvall],[data-easy],[data-fchip],[data-step],[data-setc],#dlgX,#dlgX2,[data-msh],[data-sub],[data-tj],[data-tjclose],[data-tjread],[data-tjext],[data-rd],[data-rdst],[data-rdsleep],[data-ad],[data-wakef],[data-wakes],[data-adpre],[data-ads],[data-adp],[data-adplay],[data-hc],[data-wis],[data-bk],[data-mt],[data-mthz],[data-wtoggle],[data-wtype],[data-wday],[data-wstart],[data-wend],[data-wdel],[data-cmode],[data-qloc],[data-qlocset],[data-gap],[data-dk],[data-dkev],[data-dkoff],[data-dkph],[data-speak],[data-speaktest],[data-ttsset],[data-test],[data-zk],[data-adcat],[data-adlog],[data-adreset],[data-qmode],[data-hz],[data-hzall],[data-qplay],[data-qtaf],[data-qtdb],[data-qlog],#qPlayAll,#qPause,#qTafAll,[data-apk],[data-prove],[data-save],[data-undo],[data-close],[data-chip],[data-rchip],[data-snooze],[data-toggle],[data-etoggle],[data-skip],[data-unskip],[data-rv],[data-closerv],[data-del],[data-add],#sgClose,nav button,#resetActs,#dlgOk');
+  const t=e.target.closest('[data-ptcal],[data-adperfile],[data-wfont],[data-adpick],[data-bgfix],[data-share],[data-walpha],[data-adprev],[data-adscr],[data-occ],[data-fsi],[data-intro],[data-bku],[data-flip],[data-adfj],[data-adtry],[data-locm],[data-mfed],[data-mfgo],[data-mfjump],[data-mfmark],[data-mffull],[data-mfclose],[data-rvall],[data-easy],[data-fchip],[data-step],[data-setc],#dlgX,#dlgX2,[data-msh],[data-sub],[data-tj],[data-tjclose],[data-tjread],[data-tjext],[data-rd],[data-rdst],[data-rdsleep],[data-ad],[data-wakef],[data-wakes],[data-adpre],[data-ads],[data-adp],[data-adplay],[data-hc],[data-wis],[data-bk],[data-mt],[data-mthz],[data-wtoggle],[data-wtype],[data-wday],[data-wstart],[data-wend],[data-wdel],[data-cmode],[data-qloc],[data-qlocset],[data-gap],[data-dk],[data-dkev],[data-dkoff],[data-dkph],[data-speak],[data-speaktest],[data-ttsset],[data-test],[data-zk],[data-adcat],[data-adlog],[data-adreset],[data-qmode],[data-hz],[data-hzall],[data-qplay],[data-qtaf],[data-qtdb],[data-qlog],#qPlayAll,#qPause,#qTafAll,[data-apk],[data-prove],[data-save],[data-undo],[data-close],[data-chip],[data-rchip],[data-snooze],[data-toggle],[data-etoggle],[data-skip],[data-unskip],[data-rv],[data-closerv],[data-del],[data-add],#sgClose,nav button,#resetActs,#dlgOk');
   if(!t){if(e.target.id==='dlg')closeDlg();return;}
   const D=t.dataset;
+  if(D.ptcal){ptCalAct(D.ptcal);return;}
   if(D.adperfile){try{Android.pickAdhanFor(D.adperfile);}catch(e){}return;}
   if(D.wfont){try{if(D.wfont==='pick')Android.pickFont();else{Android.resetWidgetFont();renderEdit();}}catch(e){}return;}
   if(D.adpick){try{Android.pickAdhan();}catch(e){}return;}
@@ -1857,6 +1858,44 @@ document.addEventListener('change',e=>{
   const a=adhanCfg();a.per=Object.assign({},a.per||{});if(v)a.per[k]=v;else delete a.per[k];
   settings.adhan=a;mark('settings');adhanSent='';syncAdhan();renderAdhan();
 });
+
+/* ---------- مواقيت أي يوم في السنة ---------- */
+let ptCalDate=null;
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function ptCalCard(){
+  const L=ptLoc();if(!L)return '';const c=ptCfg();
+  const d=ptCalDate?new Date(ptCalDate):new Date();d.setHours(12,0,0,0);
+  const t=ptCalc(d,L[0],L[1],c.method,c.asr);
+  const isToday=d.toDateString()===new Date().toDateString();
+  let h='<div class="card"><b>📅 مواقيت يوم آخر</b><div class="muted">اختر أي تاريخ لتعرف مواقيته.</div>'+
+    '<div style="display:flex;gap:8px;align-items:center;margin:8px 0"><button class="ghost" data-ptcal="+1">▶</button>'+
+    '<input type="date" id="ptCalIn" value="'+ymd(d)+'" style="flex:1;text-align:center">'+
+    '<button class="ghost" data-ptcal="-1">◀</button></div>'+
+    '<div class="hs" style="margin-bottom:4px"><b>'+d.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</b><span class="muted">'+hijriText(d).replace(/^[^،,]+[،,]\s*/,'')+'</span></div>';
+  h+=PRAYERS.map(([k,n])=>t[k]?'<div class="hs" style="padding:6px 0;border-top:1px solid var(--line)"><span>'+n+'</span><span>'+fmtT(t[k])+'</span></div>':'').join('');
+  h+='<div class="prow">'+(isToday?'':'<button class="ghost" data-ptcal="today">اليوم</button>')+'<button class="gold" data-ptcal="month">📋 جدول الشهر كامل</button></div></div>';
+  return h;
+}
+function ptMonthTable(){
+  const L=ptLoc();if(!L)return;const c=ptCfg();
+  const b=ptCalDate?new Date(ptCalDate):new Date();const y=b.getFullYear(),m=b.getMonth(),n=new Date(y,m+1,0).getDate();
+  const cols=PRAYERS.filter(([k])=>k!=='sunrise'||true);
+  let h='<h3>🕌 مواقيت '+b.toLocaleDateString('ar-EG',{month:'long',year:'numeric'})+'</h3><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px;text-align:center"><tr style="color:var(--gold2)"><th>اليوم</th>'+cols.map(([k,nm])=>'<th>'+nm+'</th>').join('')+'</tr>';
+  const today=new Date().toDateString();
+  for(let i=1;i<=n;i++){const d=new Date(y,m,i,12);const t=ptCalc(d,L[0],L[1],c.method,c.asr);const now=d.toDateString()===today;
+    h+='<tr style="border-top:1px solid var(--line)'+(now?';color:var(--gold2);font-weight:700':'')+'"><td>'+AR(i)+' '+d.toLocaleDateString('ar-EG',{weekday:'short'})+'</td>'+cols.map(([k])=>'<td>'+(t[k]?fmtT(t[k]).replace(/\s*[صم]$/,''):'')+'</td>').join('')+'</tr>';}
+  h+='</table></div><div class="prow"><button class="ghost" data-ptcal="pm">◀ الشهر السابق</button><button class="ghost" data-ptcal="nm">الشهر التالي ▶</button></div><div class="prow"><button class="gold" data-close>حسنًا</button></div>';
+  openDlg(h);
+}
+function ptCalAct(a){
+  const d=ptCalDate?new Date(ptCalDate):new Date();
+  if(a==='today')ptCalDate=null;
+  else if(a==='month'){ptMonthTable();return;}
+  else if(a==='pm'||a==='nm'){d.setDate(1);d.setMonth(d.getMonth()+(a==='nm'?1:-1));ptCalDate=d.getTime();ptMonthTable();renderPrayerTimes();return;}
+  else{d.setDate(d.getDate()+(+a));ptCalDate=d.getTime();}
+  renderPrayerTimes();
+}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='ptCalIn'&&e.target.value){const p=e.target.value.split('-').map(Number);ptCalDate=new Date(p[0],p[1]-1,p[2],12).getTime();renderPrayerTimes();}});
 
 /* ---------- صوت الترحيب عند فتح التطبيق ---------- */
 function introOn(){try{return localStorage.getItem('introOff')!=='1';}catch(e){return true;}}
