@@ -241,7 +241,7 @@ public class MainActivity extends Activity {
     }
 
     /* ---------- نسخة احتياطية: حفظ واسترجاع ملف ---------- */
-    private static final int REQ_BK_SAVE = 7101, REQ_BK_OPEN = 7102, REQ_ADHAN = 7103;
+    private static final int REQ_BK_SAVE = 7101, REQ_BK_OPEN = 7102, REQ_ADHAN = 7103, REQ_FONT = 7104;
     private String backupOut;
 
     void saveBackup(String json) {
@@ -275,6 +275,15 @@ public class MainActivity extends Activity {
         });
     }
 
+    void pickFont() {
+        runOnUiThread(() -> {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.setType("*/*");
+            try { startActivityForResult(i, REQ_FONT); } catch (Exception ignored) {}
+        });
+    }
+
     void reloadPage() {
         runOnUiThread(() -> { loadPage(); Scheduler.scheduleAll(this); });
     }
@@ -290,6 +299,28 @@ public class MainActivity extends Activity {
                 os.write(out.getBytes(java.nio.charset.StandardCharsets.UTF_8));
                 js("window.backupDone&&backupDone(1)");
             } catch (Exception e) { js("window.backupDone&&backupDone(0)"); }
+        } else if (req == REQ_FONT) {
+            if (u == null) return;
+            new Thread(() -> {
+                String name = "خط من الهاتف";
+                try (android.database.Cursor cu = getContentResolver().query(u, null, null, null, null)) {
+                    if (cu != null && cu.moveToFirst()) {
+                        int ix = cu.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME);
+                        if (ix >= 0) name = cu.getString(ix);
+                    }
+                } catch (Exception ignored) {}
+                java.io.File tmp = new java.io.File(getFilesDir(), "wfont.tmp"), dst = new java.io.File(getFilesDir(), "wfont");
+                boolean ok = false;
+                try (InputStream is = getContentResolver().openInputStream(u); OutputStream os = new java.io.FileOutputStream(tmp)) {
+                    byte[] b = new byte[65536]; int n; long tot = 0;
+                    while ((n = is.read(b)) > 0) { os.write(b, 0, n); tot += n; if (tot > 20L * 1024 * 1024) throw new Exception("big"); }
+                    android.graphics.Typeface tf = android.graphics.Typeface.createFromFile(tmp);
+                    ok = tf != null && tf != android.graphics.Typeface.DEFAULT;
+                } catch (Exception e) { ok = false; }
+                if (ok) { dst.delete(); ok = tmp.renameTo(dst); } else tmp.delete();
+                if (ok) { Store.p(this).edit().putString("wfont", name).apply(); Widgets.resetFonts(); Widgets.updateAll(this); }
+                js("window.fontPicked&&fontPicked(" + (ok ? org.json.JSONObject.quote(name) : "null") + ")");
+            }).start();
         } else if (req == REQ_ADHAN) {
             if (u == null) return;
             new Thread(() -> {

@@ -236,6 +236,8 @@ public final class Widgets {
         }
     }
 
+    static void resetFonts() { tfNum = null; tfMonth = null; }
+
     static String two(int n) { return arDigits((n < 10 ? "0" : "") + n); }
 
     static android.graphics.Bitmap dateBitmap(Context c) {
@@ -246,8 +248,13 @@ public final class Widgets {
                 else tfNum = android.graphics.Typeface.create(android.graphics.Typeface.createFromAsset(c.getAssets(), "fonts/Cairo.ttf"), android.graphics.Typeface.BOLD);
                 if (tfNum == null) tfNum = android.graphics.Typeface.DEFAULT_BOLD;
             } catch (Exception e) { tfNum = android.graphics.Typeface.DEFAULT_BOLD; }
-            try { tfMonth = android.graphics.Typeface.createFromAsset(c.getAssets(), "fonts/ArefRuqaa-Bold.ttf"); }
-            catch (Exception e) { tfMonth = android.graphics.Typeface.SERIF; }
+            tfMonth = null;
+            java.io.File wf = new java.io.File(c.getFilesDir(), "wfont");
+            if (wf.exists()) { try { tfMonth = android.graphics.Typeface.createFromFile(wf); } catch (Exception ignored) {} }
+            if (tfMonth == null) {
+                try { tfMonth = android.graphics.Typeface.createFromAsset(c.getAssets(), "fonts/ArefRuqaa-Bold.ttf"); }
+                catch (Exception e) { tfMonth = android.graphics.Typeface.SERIF; }
+            }
         }
         java.util.Calendar g = java.util.Calendar.getInstance();
         int[] h = Occasions.hijri(System.currentTimeMillis());

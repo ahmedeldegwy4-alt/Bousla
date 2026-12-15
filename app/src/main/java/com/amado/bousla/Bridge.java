@@ -305,6 +305,9 @@ public class Bridge {
     @JavascriptInterface public void setOcc(boolean on) { Store.p(c).edit().putBoolean("occOn", on).apply(); }
     @JavascriptInterface public void testOcc() { Occasions.check(c, true); }
     @JavascriptInterface public String occData() { return Occasions.data(c); }
+    @JavascriptInterface public void pickFont() { MainActivity a = MainActivity.current; if (a != null) a.pickFont(); }
+    @JavascriptInterface public String getWidgetFont() { return new java.io.File(c.getFilesDir(), "wfont").exists() ? Store.p(c).getString("wfont", "خط من الهاتف") : ""; }
+    @JavascriptInterface public void resetWidgetFont() { new java.io.File(c.getFilesDir(), "wfont").delete(); Store.p(c).edit().remove("wfont").apply(); Widgets.resetFonts(); Widgets.updateAll(c); }
     @JavascriptInterface public void pickAdhan() { MainActivity a = MainActivity.current; if (a != null) a.pickAdhan(); }
     @JavascriptInterface public String getCustomAdhan() {
         java.io.File f = new java.io.File(c.getFilesDir(), "adhan_custom");
