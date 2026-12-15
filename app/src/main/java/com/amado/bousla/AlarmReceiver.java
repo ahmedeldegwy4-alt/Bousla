@@ -340,6 +340,9 @@ public class AlarmReceiver extends BroadcastReceiver {
             sheikh = a.optString("sheikh", "refaat");
             // Fajr has its own adhan with «الصلاة خير من النوم»
             if ("fajr".equals(id) && a.optBoolean("fajrSpecial", true)) sheikh = "fajr";
+            // a muezzin chosen for this prayer wins
+            JSONObject per = a.optJSONObject("per");
+            if (per != null && id != null && !per.optString(id, "").isEmpty()) sheikh = per.optString(id);
         } catch (Exception ignored) {}
         Intent s = new Intent(c, AdhanService.class);
         s.putExtra("prayer", prayerName);

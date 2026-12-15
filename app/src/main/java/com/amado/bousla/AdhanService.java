@@ -63,8 +63,9 @@ public class AdhanService extends Service {
         guard = new CallGuard(this, this::stopSelf);
         if (!guard.start(AudioAttributes.USAGE_ALARM)) { stopSelf(); return; }   // in a call: no adhan sound
         // The adhan must never be silent: the chosen voice from the app, else from the website, else Sheikh Refaat.
-        if ("custom".equals(sheikh)) {
-            if (playFile(new java.io.File(getFilesDir(), "adhan_custom"))) return;
+        if ("custom".equals(sheikh) || sheikh.startsWith("file:")) {
+            String fn = "custom".equals(sheikh) ? "adhan_custom" : "adhan_custom_" + sheikh.substring(5);
+            if (playFile(new java.io.File(getFilesDir(), fn))) return;
             sheikh = "refaat";
         }
         if (playAsset(sheikh)) return;

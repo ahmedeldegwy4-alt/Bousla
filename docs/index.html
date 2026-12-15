@@ -1213,7 +1213,7 @@ function syncAdhan(){
   const suns=[];
   for(let i=0;i<30;i++){const day=new Date(d);day.setDate(d.getDate()+i);const t=ptCalc(day,L[0],L[1],c.method,c.asr);
     ADHAN_PR.forEach(([k,n])=>{if(t[k])times.push([t[k].getTime(),k,n]);});if(t.sunrise)suns.push(t.sunrise.getTime());}
-  const json=JSON.stringify({on:a.on,fajrSpecial:a.fajrSpecial,pre:a.pre,wakeFajr:a.wakeFajr,wakeSun:a.wakeSun,sheikh:a.sheikh,prayers:a.prayers,times,suns});
+  const json=JSON.stringify({on:a.on,fajrSpecial:a.fajrSpecial,pre:a.pre,wakeFajr:a.wakeFajr,wakeSun:a.wakeSun,sheikh:a.sheikh,prayers:a.prayers,per:a.per||{},times,suns});
   const sig=json.slice(0,300)+times.length+(times[0]||[]).join();if(sig===adhanSent)return;adhanSent=sig;
   try{Android.setAdhan(json);}catch(e){}
 }
@@ -1228,6 +1228,7 @@ function renderAdhan(){
   const SHK=hasPick?SHEIKHS.concat([['custom','🎵 أذان من الهاتف'+(custName?' — '+esc(custName):'')]]):SHEIKHS;
   h+='<label class="f">المؤذّن</label>'+SHK.map(([k,n])=>'<div class="hs" style="padding:6px 0;border-top:1px solid var(--line)"><span class="chip'+(a.sheikh===k?' on':'')+'" data-ads="'+k+'" style="white-space:normal;overflow-wrap:anywhere;max-width:100%">'+(a.sheikh===k?'✓ ':'')+n+'</span><button class="ghost" data-adplay="'+k+'">▶ استمع</button></div>').join('')+(hasPick?'<div class="prow"><button class="ghost" data-adpick="1">📂 '+(cust?'تغيير ملف الأذان':'اختر ملف أذان من الهاتف')+'</button></div><div class="muted">اختر أي ملف صوتي (MP3 وغيره) من هاتفك ليكون الأذان.</div>':'')+
     '<label class="f">الصلوات</label><div class="chips">'+ADHAN_PR.map(([k,n])=>'<span class="chip'+(a.prayers[k]!==false?' on':'')+'" data-adp="'+k+'">'+n+'</span>').join('')+'</div>'+
+    perAdhanBlock(a)+
     '<div class="prow"><button class="ghost" data-ad="stop">⏹ إيقاف الصوت</button></div>'+
     '<div class="muted">يعمل الأذان على مستوى صوت المنبّه. لإيقافه أثناء التشغيل، اضغط «إيقاف الأذان» في الإشعار.</div>'+bgGuard()+(window.Android&&Android.setAdhanScreen?(function(){let on=true;try{on=Android.getAdhanScreen();}catch(e){}return '<div style="margin-top:8px"><b>📱 الأذان على الشاشة كلها</b></div><div class="muted">شاشة بخلفية إسلامية فيها زرّا «إيقاف الأذان» و«إخفاء».</div><div class="chips big"><span class="chip'+(on?' on':'')+'" data-adscr="1">✓ مفعّل</span><span class="chip'+(!on?' on':'')+'" data-adscr="0">متوقف</span></div><div class="prow"><button class="gold" data-adprev="1">▶ معاينة شاشة الأذان</button></div>';})():'')+'</div>';
   h+='<div class="card"><b>⏰ المنبّه</b><div class="muted">منبّه يرنّ بصوت منبّه الهاتف ويهتز حتى تضغط «استيقظت» أو «بعد ١٠ دقائق».</div>'+
@@ -1634,9 +1635,10 @@ document.addEventListener('change',e=>{
   if(e.target.id==='qSurah'||e.target.id==='qReciter'||e.target.id==='qTafsir')loadSurah(document.getElementById('qSurah').value,document.getElementById('qReciter').value,document.getElementById('qTafsir').value);
 });
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-wfont],[data-adpick],[data-bgfix],[data-share],[data-walpha],[data-adprev],[data-adscr],[data-occ],[data-fsi],[data-intro],[data-bku],[data-flip],[data-adfj],[data-adtry],[data-locm],[data-mfed],[data-mfgo],[data-mfjump],[data-mfmark],[data-mffull],[data-mfclose],[data-rvall],[data-easy],[data-fchip],[data-step],[data-setc],#dlgX,#dlgX2,[data-msh],[data-sub],[data-tj],[data-tjclose],[data-tjread],[data-tjext],[data-rd],[data-rdst],[data-rdsleep],[data-ad],[data-wakef],[data-wakes],[data-adpre],[data-ads],[data-adp],[data-adplay],[data-hc],[data-wis],[data-bk],[data-mt],[data-mthz],[data-wtoggle],[data-wtype],[data-wday],[data-wstart],[data-wend],[data-wdel],[data-cmode],[data-qloc],[data-qlocset],[data-gap],[data-dk],[data-dkev],[data-dkoff],[data-dkph],[data-speak],[data-speaktest],[data-ttsset],[data-test],[data-zk],[data-adcat],[data-adlog],[data-adreset],[data-qmode],[data-hz],[data-hzall],[data-qplay],[data-qtaf],[data-qtdb],[data-qlog],#qPlayAll,#qPause,#qTafAll,[data-apk],[data-prove],[data-save],[data-undo],[data-close],[data-chip],[data-rchip],[data-snooze],[data-toggle],[data-etoggle],[data-skip],[data-unskip],[data-rv],[data-closerv],[data-del],[data-add],#sgClose,nav button,#resetActs,#dlgOk');
+  const t=e.target.closest('[data-adperfile],[data-wfont],[data-adpick],[data-bgfix],[data-share],[data-walpha],[data-adprev],[data-adscr],[data-occ],[data-fsi],[data-intro],[data-bku],[data-flip],[data-adfj],[data-adtry],[data-locm],[data-mfed],[data-mfgo],[data-mfjump],[data-mfmark],[data-mffull],[data-mfclose],[data-rvall],[data-easy],[data-fchip],[data-step],[data-setc],#dlgX,#dlgX2,[data-msh],[data-sub],[data-tj],[data-tjclose],[data-tjread],[data-tjext],[data-rd],[data-rdst],[data-rdsleep],[data-ad],[data-wakef],[data-wakes],[data-adpre],[data-ads],[data-adp],[data-adplay],[data-hc],[data-wis],[data-bk],[data-mt],[data-mthz],[data-wtoggle],[data-wtype],[data-wday],[data-wstart],[data-wend],[data-wdel],[data-cmode],[data-qloc],[data-qlocset],[data-gap],[data-dk],[data-dkev],[data-dkoff],[data-dkph],[data-speak],[data-speaktest],[data-ttsset],[data-test],[data-zk],[data-adcat],[data-adlog],[data-adreset],[data-qmode],[data-hz],[data-hzall],[data-qplay],[data-qtaf],[data-qtdb],[data-qlog],#qPlayAll,#qPause,#qTafAll,[data-apk],[data-prove],[data-save],[data-undo],[data-close],[data-chip],[data-rchip],[data-snooze],[data-toggle],[data-etoggle],[data-skip],[data-unskip],[data-rv],[data-closerv],[data-del],[data-add],#sgClose,nav button,#resetActs,#dlgOk');
   if(!t){if(e.target.id==='dlg')closeDlg();return;}
   const D=t.dataset;
+  if(D.adperfile){try{Android.pickAdhanFor(D.adperfile);}catch(e){}return;}
   if(D.wfont){try{if(D.wfont==='pick')Android.pickFont();else{Android.resetWidgetFont();renderEdit();}}catch(e){}return;}
   if(D.adpick){try{Android.pickAdhan();}catch(e){}return;}
   if(D.bgfix){try{if(D.bgfix==='bat')Android.askBattery();else Android.openAutostart();}catch(e){}return;}
@@ -1815,7 +1817,12 @@ function bgGuard(){
     (tr?'<div class="muted">ثم فعّل «التشغيل التلقائي» للتطبيق، واجعل البطارية «بلا قيود».</div><div class="prow"><button class="ghost" data-bgfix="auto">🚀 التشغيل التلقائي</button></div>':'')+'</div>';
 }
 
-window.adhanPicked=function(name){
+window.adhanPicked=function(name,slot){
+  if(slot){
+    if(!name){renderAdhan();openDlg('<h3>⚠ تعذّر إضافة الملف</h3><div>اختر ملفًا صوتيًا أصغر من ٣٠ ميجابايت.</div><div class="prow"><button class="gold" data-close>حسنًا</button></div>');return;}
+    const a=adhanCfg();a.per=Object.assign({},a.per||{});a.per[slot]='file:'+slot;settings.adhan=a;mark('settings');adhanSent='';syncAdhan();renderAdhan();
+    const pn=(ADHAN_PR.find(x=>x[0]===slot)||[0,''])[1];
+    openDlg('<h3>✅ أُضيف أذان '+pn+'</h3><div>«'+esc(perName(name))+'»</div><div class="prow"><button class="gold" data-adplay="file:'+slot+'">▶ استمع</button><button class="ghost" data-close>حسنًا</button></div>');return;}
   if(!name){openDlg('<h3>⚠ تعذّر إضافة الملف</h3><div>اختر ملفًا صوتيًا أصغر من ٣٠ ميجابايت.</div><div class="prow"><button class="gold" data-close>حسنًا</button></div>');return;}
   settings.adhan=Object.assign(adhanCfg(),{sheikh:'custom'});mark('settings');adhanSent='';syncAdhan();renderAdhan();
   openDlg('<h3>✅ أُضيف الأذان</h3><div>«'+esc(name)+'» هو الأذان الآن.</div><div class="prow"><button class="gold" data-adplay="custom">▶ استمع</button><button class="ghost" data-close>حسنًا</button></div>');
@@ -1826,6 +1833,30 @@ window.fontPicked=function(name){
   if(!name){openDlg('<h3>⚠ الملف ليس خطًا</h3><div>اختر ملف خط بامتداد TTF أو OTF.</div><div class="prow"><button class="gold" data-close>حسنًا</button></div>');return;}
   openDlg('<h3>✅ تغيّر خط الويدجت</h3><div>«'+esc(name)+'» يُستخدم الآن في ويدجت التاريخ.</div><div class="prow"><button class="gold" data-close>حسنًا</button></div>');
 };
+
+/* ---------- مؤذّن لكل صلاة ---------- */
+function perName(n){n=String(n||'').replace(/\.[a-z0-9]{2,5}$/i,'').replace(/[_\-]+/g,' ').trim();return n.length>22?n.slice(0,21)+'…':n;}
+function perAdhanBlock(a){
+  if(!(window.Android&&Android.pickAdhanFor))return '';
+  const per=a.per||{};
+  const rows=ADHAN_PR.map(([k,n])=>{
+    const v=per[k]||'';let f='';try{f=Android.getCustomAdhanFor(k);}catch(e){}
+    const opts=[['','الافتراضي']].concat(SHEIKHS).concat(k==='fajr'?[['fajr','أذان الفجر الخاص']]:[]).concat([['file:'+k,'🎵 ملف من الهاتف'+(f?' — '+perName(f):'')]]);
+    return '<div style="padding:8px 0;border-top:1px solid var(--line)"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="min-width:58px">'+n+'</b>'+
+      '<select data-adper="'+k+'" style="flex:1;min-width:150px">'+opts.map(([ov,ol])=>'<option value="'+ov+'"'+(ov===v?' selected':'')+'>'+esc(ol)+'</option>').join('')+'</select>'+
+      '<button class="ghost" data-adplay="'+(v||(k==='fajr'&&a.fajrSpecial?'fajr':a.sheikh))+'">▶</button></div>'+
+      (v==='file:'+k?'<div class="prow"><button class="ghost" data-adperfile="'+k+'">📂 '+(f?'تغيير الملف':'اختر ملف')+'</button></div>':'')+'</div>';
+  }).join('');
+  return '<label class="f">🕌 مؤذّن لكل صلاة</label><div class="muted">اختر لكل صلاة مؤذّنها، أو ملفًا من هاتفك. «الافتراضي» يستخدم المؤذّن المختار في القائمة.</div>'+rows;
+}
+document.addEventListener('change',e=>{
+  const s=e.target.closest&&e.target.closest('[data-adper]');if(!s)return;
+  const k=s.dataset.adper,v=s.value;
+  if(v.startsWith('file:')){let f='';try{f=Android.getCustomAdhanFor(k);}catch(x){}
+    if(!f){window._perPending=k;try{Android.pickAdhanFor(k);}catch(x){}renderAdhan();return;}}
+  const a=adhanCfg();a.per=Object.assign({},a.per||{});if(v)a.per[k]=v;else delete a.per[k];
+  settings.adhan=a;mark('settings');adhanSent='';syncAdhan();renderAdhan();
+});
 
 /* ---------- صوت الترحيب عند فتح التطبيق ---------- */
 function introOn(){try{return localStorage.getItem('introOff')!=='1';}catch(e){return true;}}

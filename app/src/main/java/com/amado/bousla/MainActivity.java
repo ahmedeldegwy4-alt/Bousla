@@ -266,7 +266,9 @@ public class MainActivity extends Activity {
         });
     }
 
-    void pickAdhan() {
+    private String adhanSlot = "";
+    void pickAdhan(String slot) {
+        adhanSlot = slot == null ? "" : slot.replaceAll("[^a-z]", "");
         runOnUiThread(() -> {
             Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
             i.addCategory(Intent.CATEGORY_OPENABLE);
@@ -323,6 +325,7 @@ public class MainActivity extends Activity {
             }).start();
         } else if (req == REQ_ADHAN) {
             if (u == null) return;
+            final String slot = adhanSlot;
             new Thread(() -> {
                 String name = "أذان من الهاتف";
                 try (android.database.Cursor cu = getContentResolver().query(u, null, null, null, null)) {
@@ -339,10 +342,11 @@ public class MainActivity extends Activity {
                     while ((n = is.read(b)) > 0) { os.write(b, 0, n); tot += n; if (tot > 30L * 1024 * 1024) throw new Exception("big"); }
                     ok = tot > 1000;
                 } catch (Exception e) { ok = false; }
-                if (ok) ok = tmp.renameTo(new java.io.File(getFilesDir(), "adhan_custom"));
+                java.io.File dst = new java.io.File(getFilesDir(), slot.isEmpty() ? "adhan_custom" : "adhan_custom_" + slot);
+                if (ok) { dst.delete(); ok = tmp.renameTo(dst); }
                 else tmp.delete();
-                if (ok) Store.p(this).edit().putString("customAdhan", name).apply();
-                js("window.adhanPicked&&adhanPicked(" + (ok ? org.json.JSONObject.quote(name) : "null") + ")");
+                if (ok) Store.p(this).edit().putString(slot.isEmpty() ? "customAdhan" : "customAdhan_" + slot, name).apply();
+                js("window.adhanPicked&&adhanPicked(" + (ok ? org.json.JSONObject.quote(name) : "null") + "," + org.json.JSONObject.quote(slot) + ")");
             }).start();
         } else if (req == REQ_BK_OPEN) {
             if (u == null) return;
