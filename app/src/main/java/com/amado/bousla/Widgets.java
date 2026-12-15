@@ -217,6 +217,8 @@ public final class Widgets {
     /* ---------- ويدجت التاريخ: ميلادي وهجري بخط الرقعة ---------- */
     static final String[] GMONTHS = {"يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"};
     static final String[] HMONTHS = {"", "محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة", "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"};
+    static final String[] GMONTHS_T = {"يَنَايِرُ", "فِبْرَايِرُ", "مَارِسُ", "أَبْرِيلُ", "مَايُو", "يُونْيُو", "يُولْيُو", "أَغُسْطُسُ", "سِبْتَمْبَرُ", "أُكْتُوبَرُ", "نُوفَمْبَرُ", "دِيسَمْبَرُ"};
+    static final String[] HMONTHS_T = {"", "مُحَرَّمٌ", "صَفَرٌ", "رَبِيعٌ الأَوَّلُ", "رَبِيعٌ الآخِرُ", "جُمَادَى الأُولَى", "جُمَادَى الآخِرَةُ", "رَجَبٌ", "شَعْبَانُ", "رَمَضَانُ", "شَوَّالٌ", "ذُو القَعْدَةِ", "ذُو الحِجَّةِ"};
     private static android.graphics.Typeface tfNum, tfMonth;
 
     static void updateDate(Context ctx) {
@@ -252,7 +254,7 @@ public final class Widgets {
             java.io.File wf = new java.io.File(c.getFilesDir(), "wfont");
             if (wf.exists()) { try { tfMonth = android.graphics.Typeface.createFromFile(wf); } catch (Exception ignored) {} }
             if (tfMonth == null) {
-                try { tfMonth = android.graphics.Typeface.createFromAsset(c.getAssets(), "fonts/ArefRuqaa-Bold.ttf"); }
+                try { tfMonth = android.graphics.Typeface.createFromAsset(c.getAssets(), "fonts/Amiri-Regular.ttf"); }
                 catch (Exception e) { tfMonth = android.graphics.Typeface.SERIF; }
             }
         }
@@ -283,17 +285,19 @@ public final class Widgets {
         cv.drawLine(W / 2f, H * 0.22f, W / 2f, H * 0.78f, ln);
 
         // right half: Gregorian (number outside, month inside); left half: Hijri (month inside, number outside)
-        drawHalf(cv, W / 2f + 14, W - 30, gNum, gMon, true, H);
-        drawHalf(cv, 30, W / 2f - 14, hNum, hMon, false, H);
+        boolean amiri = !new java.io.File(c.getFilesDir(), "wfont").exists();
+        int gm = g.get(java.util.Calendar.MONTH);
+        drawHalf(cv, W / 2f + 14, W - 30, gNum, gMon, amiri ? GMONTHS_T[gm] : null, true, H);
+        drawHalf(cv, 30, W / 2f - 14, hNum, hMon, amiri ? HMONTHS_T[h[0]] : null, false, H);
         return b;
     }
 
-    private static void drawHalf(android.graphics.Canvas cv, float x0, float x1, String num, String mon, boolean numRight, int H) {
+    private static void drawHalf(android.graphics.Canvas cv, float x0, float x1, String num, String mon, String monT, boolean numRight, int H) {
         android.graphics.Paint pn = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
         pn.setTypeface(tfNum); pn.setColor(0xFFFFFFFF); pn.setShadowLayer(8, 0, 3, 0x66000000);
         android.graphics.Paint pm = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
         pm.setTypeface(tfMonth); pm.setColor(0xFFFFFFFF); pm.setShadowLayer(8, 0, 3, 0x66000000);
-        float sN = 132, sM = 104, gap = 22, avail = x1 - x0;
+        float sN = 132, sM = 112, gap = 22, avail = x1 - x0;
         pn.setTextSize(sN); pm.setTextSize(sM);
         float wn = pn.measureText(num), wm = pm.measureText(mon);
         float k = Math.min(1f, avail / (wn + gap + wm));
@@ -301,12 +305,15 @@ public final class Widgets {
         wn = pn.measureText(num); wm = pm.measureText(mon);
         float total = wn + gap * k + wm, start = x0 + (avail - total) / 2f;
         float baseN = H / 2f + pn.getTextSize() * 0.36f, baseM = H / 2f + pm.getTextSize() * 0.30f;
-        if (numRight) {
-            cv.drawText(mon, start, baseM, pm);
-            cv.drawText(num, start + wm + gap * k, baseN, pn);
-        } else {
-            cv.drawText(num, start, baseN, pn);
-            cv.drawText(mon, start + wn + gap * k, baseM, pm);
+        float xm = numRight ? start : start + wn + gap * k, xn = numRight ? start + wm + gap * k : start;
+        if (monT != null) {
+            // the vowel marks in a fainter white, like decorative calligraphy; the letters drawn over them in full white
+            android.graphics.Paint pt = new android.graphics.Paint(pm);
+            pt.setColor(0x99FFFFFF); pt.clearShadowLayer();
+            float wt = pt.measureText(monT);
+            cv.drawText(monT, xm + (wm - wt) / 2f, baseM, pt);
         }
+        cv.drawText(mon, xm, baseM, pm);
+        cv.drawText(num, xn, baseN, pn);
     }
 }
