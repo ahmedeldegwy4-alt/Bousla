@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Build;
 import android.os.SystemClock;
 import android.widget.RemoteViews;
 
@@ -26,6 +27,9 @@ public final class Widgets {
         @Override public void onUpdate(Context c, AppWidgetManager m, int[] ids) { updateAll(c); }
     }
 
+    public static class DateW extends AppWidgetProvider {
+        @Override public void onUpdate(Context c, AppWidgetManager m, int[] ids) { updateDate(c); }
+    }
     public static class Prayer extends AppWidgetProvider {
         @Override public void onUpdate(Context c, AppWidgetManager m, int[] ids) { updateAll(c); }
     }
@@ -110,6 +114,7 @@ public final class Widgets {
     }
 
     static void updateAll(Context ctx) {
+        try { updateDate(ctx); } catch (Exception ignored) {}
         Context c = ctx.getApplicationContext();
         AppWidgetManager m = AppWidgetManager.getInstance(c);
         int[] small = m.getAppWidgetIds(new ComponentName(c, Small.class));
@@ -206,6 +211,95 @@ public final class Widgets {
             case 20: return R.drawable.widget_bg_20;
             case 0: return R.drawable.widget_bg_0;
             default: return R.drawable.widget_bg_100;
+        }
+    }
+
+    /* ---------- ويدجت التاريخ: ميلادي وهجري بخط الرقعة ---------- */
+    static final String[] GMONTHS = {"يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"};
+    static final String[] HMONTHS = {"", "محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة", "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"};
+    private static android.graphics.Typeface tfNum, tfMonth;
+
+    static void updateDate(Context ctx) {
+        Context c = ctx.getApplicationContext();
+        AppWidgetManager m = AppWidgetManager.getInstance(c);
+        int[] ids = m.getAppWidgetIds(new ComponentName(c, DateW.class));
+        if (ids.length == 0) return;
+        android.graphics.Bitmap bmp = dateBitmap(c);
+        Intent open = new Intent(c, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        open.putExtra("kind", "wisdom"); open.putExtra("id", "");
+        PendingIntent pi = PendingIntent.getActivity(c, 7993, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        for (int id : ids) {
+            RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_date);
+            v.setImageViewBitmap(R.id.d_img, bmp);
+            v.setOnClickPendingIntent(R.id.d_img, pi);
+            m.updateAppWidget(id, v);
+        }
+    }
+
+    static String two(int n) { return arDigits((n < 10 ? "0" : "") + n); }
+
+    static android.graphics.Bitmap dateBitmap(Context c) {
+        if (tfNum == null) {
+            try {
+                if (Build.VERSION.SDK_INT >= 26)
+                    tfNum = new android.graphics.Typeface.Builder(c.getAssets(), "fonts/Cairo.ttf").setFontVariationSettings("'wght' 800").build();
+                else tfNum = android.graphics.Typeface.create(android.graphics.Typeface.createFromAsset(c.getAssets(), "fonts/Cairo.ttf"), android.graphics.Typeface.BOLD);
+                if (tfNum == null) tfNum = android.graphics.Typeface.DEFAULT_BOLD;
+            } catch (Exception e) { tfNum = android.graphics.Typeface.DEFAULT_BOLD; }
+            try { tfMonth = android.graphics.Typeface.createFromAsset(c.getAssets(), "fonts/ArefRuqaa-Bold.ttf"); }
+            catch (Exception e) { tfMonth = android.graphics.Typeface.SERIF; }
+        }
+        java.util.Calendar g = java.util.Calendar.getInstance();
+        int[] h = Occasions.hijri(System.currentTimeMillis());
+        String gNum = two(g.get(java.util.Calendar.DAY_OF_MONTH)), gMon = GMONTHS[g.get(java.util.Calendar.MONTH)];
+        String hNum = two(h[1]), hMon = HMONTHS[h[0]];
+
+        int W = 1000, H = 230;
+        android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(W, H, android.graphics.Bitmap.Config.ARGB_8888);
+        android.graphics.Canvas cv = new android.graphics.Canvas(b);
+        android.graphics.Paint bg = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        int a;
+        switch (Store.p(c).getInt("wAlpha", 100)) {
+            case 80: a = 0x70; break; case 60: a = 0x55; break; case 40: a = 0x3A; break;
+            case 20: a = 0x1F; break; case 0: a = 0; break; default: a = 0x8C;
+        }
+        android.graphics.RectF r = new android.graphics.RectF(4, 4, W - 4, H - 4);
+        if (a > 0) {
+            bg.setColor(android.graphics.Color.argb(a, 20, 30, 28));
+            cv.drawRoundRect(r, 56, 56, bg);
+            bg.setStyle(android.graphics.Paint.Style.STROKE); bg.setStrokeWidth(2);
+            bg.setColor(android.graphics.Color.argb(Math.min(0x55, a), 255, 255, 255));
+            cv.drawRoundRect(r, 56, 56, bg);
+        }
+        android.graphics.Paint ln = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        ln.setColor(0x55FFFFFF); ln.setStrokeWidth(2);
+        cv.drawLine(W / 2f, H * 0.22f, W / 2f, H * 0.78f, ln);
+
+        // right half: Gregorian (number outside, month inside); left half: Hijri (month inside, number outside)
+        drawHalf(cv, W / 2f + 14, W - 30, gNum, gMon, true, H);
+        drawHalf(cv, 30, W / 2f - 14, hNum, hMon, false, H);
+        return b;
+    }
+
+    private static void drawHalf(android.graphics.Canvas cv, float x0, float x1, String num, String mon, boolean numRight, int H) {
+        android.graphics.Paint pn = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        pn.setTypeface(tfNum); pn.setColor(0xFFFFFFFF); pn.setShadowLayer(8, 0, 3, 0x66000000);
+        android.graphics.Paint pm = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        pm.setTypeface(tfMonth); pm.setColor(0xFFFFFFFF); pm.setShadowLayer(8, 0, 3, 0x66000000);
+        float sN = 132, sM = 104, gap = 22, avail = x1 - x0;
+        pn.setTextSize(sN); pm.setTextSize(sM);
+        float wn = pn.measureText(num), wm = pm.measureText(mon);
+        float k = Math.min(1f, avail / (wn + gap + wm));
+        pn.setTextSize(sN * k); pm.setTextSize(sM * k);
+        wn = pn.measureText(num); wm = pm.measureText(mon);
+        float total = wn + gap * k + wm, start = x0 + (avail - total) / 2f;
+        float baseN = H / 2f + pn.getTextSize() * 0.36f, baseM = H / 2f + pm.getTextSize() * 0.30f;
+        if (numRight) {
+            cv.drawText(mon, start, baseM, pm);
+            cv.drawText(num, start + wm + gap * k, baseN, pn);
+        } else {
+            cv.drawText(num, start, baseN, pn);
+            cv.drawText(mon, start + wn + gap * k, baseM, pm);
         }
     }
 }

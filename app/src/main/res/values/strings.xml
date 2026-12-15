@@ -2,4 +2,5 @@
     <string name="w_small">الصلاة القادمة والتاريخ الهجري</string>
     <string name="w_prayer">مواقيت الصلاة الخمسة والعد التنازلي</string>
     <string name="w_large">الصلاة القادمة، الهجري، تقدّمك، وحكمة اليوم</string>
+    <string name="w_date">التاريخ الميلادي والهجري بخط عربي مزخرف</string>
 </resources>

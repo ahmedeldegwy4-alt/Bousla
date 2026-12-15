@@ -63,6 +63,10 @@ public class AdhanService extends Service {
         guard = new CallGuard(this, this::stopSelf);
         if (!guard.start(AudioAttributes.USAGE_ALARM)) { stopSelf(); return; }   // in a call: no adhan sound
         // The adhan must never be silent: the chosen voice from the app, else from the website, else Sheikh Refaat.
+        if ("custom".equals(sheikh)) {
+            if (playFile(new java.io.File(getFilesDir(), "adhan_custom"))) return;
+            sheikh = "refaat";
+        }
         if (playAsset(sheikh)) return;
         if (playUrl("https://ahmedeldegwy4-alt.github.io/Bousla/adhan/" + sheikh + ".mp3")) return;
         if (!"refaat".equals(sheikh) && playAsset("refaat")) return;
@@ -84,6 +88,21 @@ public class AdhanService extends Service {
             mp.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength());
             fd.close();
             mp.setOnErrorListener((m, w, e) -> { stopSelf(); return true; });
+            mp.prepare();
+            mp.start();
+            return true;
+        } catch (Exception e) {
+            if (mp != null) { try { mp.release(); } catch (Exception ignored) {} mp = null; }
+            return false;
+        }
+    }
+
+    private boolean playFile(java.io.File f) {
+        if (!f.exists() || f.length() == 0) return false;
+        try {
+            mp = newPlayer();
+            mp.setDataSource(f.getAbsolutePath());
+            mp.setOnErrorListener((m, w, e) -> { release(); if (!playAsset("refaat")) stopSelf(); return true; });
             mp.prepare();
             mp.start();
             return true;

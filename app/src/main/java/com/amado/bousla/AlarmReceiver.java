@@ -57,6 +57,11 @@ public class AlarmReceiver extends BroadcastReceiver {
         }
 
         if ("widget".equals(kind)) { Widgets.updateAll(c); return; }
+        if ("wdate".equals(kind)) {
+            Scheduler.setDaily(c, Scheduler.CODE_WDATE, "wdate", "", "", 0, 1);
+            Widgets.updateDate(c);
+            return;
+        }
         if ("hush".equals(kind)) { Speaker.stopAll(); return; }
 
         if ("adhan".equals(kind)) {

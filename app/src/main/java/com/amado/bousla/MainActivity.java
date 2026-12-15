@@ -241,7 +241,7 @@ public class MainActivity extends Activity {
     }
 
     /* ---------- نسخة احتياطية: حفظ واسترجاع ملف ---------- */
-    private static final int REQ_BK_SAVE = 7101, REQ_BK_OPEN = 7102;
+    private static final int REQ_BK_SAVE = 7101, REQ_BK_OPEN = 7102, REQ_ADHAN = 7103;
     private String backupOut;
 
     void saveBackup(String json) {
@@ -266,6 +266,15 @@ public class MainActivity extends Activity {
         });
     }
 
+    void pickAdhan() {
+        runOnUiThread(() -> {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.setType("audio/*");
+            try { startActivityForResult(i, REQ_ADHAN); } catch (Exception ignored) {}
+        });
+    }
+
     void reloadPage() {
         runOnUiThread(() -> { loadPage(); Scheduler.scheduleAll(this); });
     }
@@ -281,6 +290,29 @@ public class MainActivity extends Activity {
                 os.write(out.getBytes(java.nio.charset.StandardCharsets.UTF_8));
                 js("window.backupDone&&backupDone(1)");
             } catch (Exception e) { js("window.backupDone&&backupDone(0)"); }
+        } else if (req == REQ_ADHAN) {
+            if (u == null) return;
+            new Thread(() -> {
+                String name = "أذان من الهاتف";
+                try (android.database.Cursor cu = getContentResolver().query(u, null, null, null, null)) {
+                    if (cu != null && cu.moveToFirst()) {
+                        int ix = cu.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME);
+                        if (ix >= 0) name = cu.getString(ix);
+                    }
+                } catch (Exception ignored) {}
+                boolean ok = false;
+                java.io.File tmp = new java.io.File(getFilesDir(), "adhan_custom.tmp");
+                try (InputStream is = getContentResolver().openInputStream(u);
+                     OutputStream os = new java.io.FileOutputStream(tmp)) {
+                    byte[] b = new byte[65536]; int n; long tot = 0;
+                    while ((n = is.read(b)) > 0) { os.write(b, 0, n); tot += n; if (tot > 30L * 1024 * 1024) throw new Exception("big"); }
+                    ok = tot > 1000;
+                } catch (Exception e) { ok = false; }
+                if (ok) ok = tmp.renameTo(new java.io.File(getFilesDir(), "adhan_custom"));
+                else tmp.delete();
+                if (ok) Store.p(this).edit().putString("customAdhan", name).apply();
+                js("window.adhanPicked&&adhanPicked(" + (ok ? org.json.JSONObject.quote(name) : "null") + ")");
+            }).start();
         } else if (req == REQ_BK_OPEN) {
             if (u == null) return;
             try (InputStream is = getContentResolver().openInputStream(u)) {

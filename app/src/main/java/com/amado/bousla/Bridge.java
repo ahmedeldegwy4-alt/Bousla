@@ -305,6 +305,11 @@ public class Bridge {
     @JavascriptInterface public void setOcc(boolean on) { Store.p(c).edit().putBoolean("occOn", on).apply(); }
     @JavascriptInterface public void testOcc() { Occasions.check(c, true); }
     @JavascriptInterface public String occData() { return Occasions.data(c); }
+    @JavascriptInterface public void pickAdhan() { MainActivity a = MainActivity.current; if (a != null) a.pickAdhan(); }
+    @JavascriptInterface public String getCustomAdhan() {
+        java.io.File f = new java.io.File(c.getFilesDir(), "adhan_custom");
+        return f.exists() && f.length() > 0 ? Store.p(c).getString("customAdhan", "أذان من الهاتف") : "";
+    }
     @JavascriptInterface public String getMaker() { return (Build.MANUFACTURER + " " + Build.MODEL).toLowerCase(java.util.Locale.ROOT); }
     @JavascriptInterface
     public boolean isBatteryFree() {
