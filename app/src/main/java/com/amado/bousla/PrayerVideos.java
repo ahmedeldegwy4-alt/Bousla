@@ -67,7 +67,10 @@ final class PrayerVideos {
     static File pic(Context c, String id) { return new File(c.getFilesDir(), "pv_" + id + ".jpg"); }
 
     /** Today's video id for this prayer (rotates daily when there are several), or null. */
-    static String pick(Context c, String key) {
+    static String pick(Context c, String key) { return pick(c, key, false); }
+
+    /** test=true ignores publish times, so the owner can preview the notification. */
+    static String pick(Context c, String key, boolean test) {
         try {
             JSONArray a = new JSONObject(Store.p(c).getString("pvJson", "{}")).optJSONArray(key);
             if (a == null || a.length() == 0) return null;
@@ -78,7 +81,7 @@ final class PrayerVideos {
                 JSONObject v = a.optJSONObject(i);
                 if (v == null) continue;
                 String f = v.optString("from", "");
-                if (!f.isEmpty()) {
+                if (!test && !f.isEmpty()) {
                     try {
                         java.text.SimpleDateFormat p = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", java.util.Locale.US);
                         java.util.Date d = p.parse(f);

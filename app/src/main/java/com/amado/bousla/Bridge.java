@@ -372,7 +372,7 @@ public class Bridge {
     @JavascriptInterface public void testPrayVid() {
         new Thread(() -> {
             try { PrayerVideos.refresh(c, true); } catch (Exception ignored) {}
-            AlarmReceiver.notifyPre(c, "الظهر", 10, "dhuhr");
+            AlarmReceiver.notifyPre(c, "الظهر", 10, "dhuhr", true);
         }).start();
     }
     @JavascriptInterface public boolean getAdhanScreen() { return Store.p(c).getBoolean("adhanScreen", true); }

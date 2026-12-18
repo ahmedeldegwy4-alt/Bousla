@@ -312,7 +312,9 @@ public class AlarmReceiver extends BroadcastReceiver {
 
     static boolean notifyPre(Context c, String prayer, int mins) { return notifyPre(c, prayer, mins, null); }
 
-    static boolean notifyPre(Context c, String prayer, int mins, String key) {
+    static boolean notifyPre(Context c, String prayer, int mins, String key) { return notifyPre(c, prayer, mins, key, false); }
+
+    static boolean notifyPre(Context c, String prayer, int mins, String key, boolean test) {
         try {
             if (Build.VERSION.SDK_INT >= 33 &&
                     c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return false;
@@ -330,7 +332,7 @@ public class AlarmReceiver extends BroadcastReceiver {
                     .setContentText("بقي " + Widgets.arDigits(String.valueOf(mins)) + " دقائق على الأذان. قم فتوضّأ واستعدّ.")
                     .setAutoCancel(true).setDeleteIntent(hush(c)).setContentIntent(pi).setCategory(Notification.CATEGORY_REMINDER);
             if (Build.VERSION.SDK_INT >= 26) b.setTimeoutAfter((mins + 5) * 60_000L);
-            String vid = key != null && PrayerVideos.enabled(c) ? PrayerVideos.pick(c, key) : null;
+            String vid = key != null && PrayerVideos.enabled(c) ? PrayerVideos.pick(c, key, test) : null;
             if (vid != null) {
                 Intent watch = new Intent(c, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
                 watch.putExtra("kind", "prayervid"); watch.putExtra("id", vid);
