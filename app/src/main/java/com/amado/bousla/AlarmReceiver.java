@@ -106,7 +106,8 @@ public class AlarmReceiver extends BroadcastReceiver {
             setDone(c, "preDone", id, w1);
             String nm = title == null ? "" : title;
             String say = "اقترب وقت صلاة " + nm + ".";
-            if (notifyPre(c, nm, in.getIntExtra("pre", 10))) {
+            if (notifyPre(c, nm, in.getIntExtra("pre", 10), id)) {
+                PrayerVideos.refreshAsync(c);
                 mark(c);
                 if (Speaker.enabled(c)) Speaker.say(c, "pre_" + id, say, goAsync());
             }
@@ -309,7 +310,9 @@ public class AlarmReceiver extends BroadcastReceiver {
         } catch (Exception e) { return false; }
     }
 
-    static boolean notifyPre(Context c, String prayer, int mins) {
+    static boolean notifyPre(Context c, String prayer, int mins) { return notifyPre(c, prayer, mins, null); }
+
+    static boolean notifyPre(Context c, String prayer, int mins, String key) {
         try {
             if (Build.VERSION.SDK_INT >= 33 &&
                     c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return false;
@@ -327,6 +330,15 @@ public class AlarmReceiver extends BroadcastReceiver {
                     .setContentText("بقي " + Widgets.arDigits(String.valueOf(mins)) + " دقائق على الأذان. قم فتوضّأ واستعدّ.")
                     .setAutoCancel(true).setDeleteIntent(hush(c)).setContentIntent(pi).setCategory(Notification.CATEGORY_REMINDER);
             if (Build.VERSION.SDK_INT >= 26) b.setTimeoutAfter((mins + 5) * 60_000L);
+            String vid = key != null && PrayerVideos.enabled(c) ? PrayerVideos.pick(c, key) : null;
+            if (vid != null) {
+                Intent watch = new Intent(c, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                watch.putExtra("kind", "prayervid"); watch.putExtra("id", vid);
+                PendingIntent wpi = PendingIntent.getActivity(c, 7997, watch, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                b.addAction(new Notification.Action.Builder(R.drawable.ic_stat, "▶ شاهد قبل الصلاة", wpi).build());
+                android.graphics.Bitmap pic = PrayerVideos.picture(c, vid);
+                if (pic != null) b.setLargeIcon(pic).setStyle(new Notification.BigPictureStyle().bigPicture(pic).bigLargeIcon((android.graphics.Bitmap) null));
+            }
             nm.notify(7996, b.build());
             return true;
         } catch (Exception e) { return false; }

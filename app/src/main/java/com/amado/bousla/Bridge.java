@@ -367,6 +367,14 @@ public class Bridge {
     }
     @JavascriptInterface public int getWidgetAlpha() { return Store.p(c).getInt("wAlpha", 100); }
     @JavascriptInterface public void setWidgetAlpha(int a) { Store.p(c).edit().putInt("wAlpha", a).commit(); try { Widgets.updateAll(c); } catch (Exception ignored) {} }
+    @JavascriptInterface public boolean getPrayVid() { return PrayerVideos.enabled(c); }
+    @JavascriptInterface public void setPrayVid(boolean on) { PrayerVideos.setEnabled(c, on); if (on) PrayerVideos.refreshAsync(c); }
+    @JavascriptInterface public void testPrayVid() {
+        new Thread(() -> {
+            try { PrayerVideos.refresh(c, true); } catch (Exception ignored) {}
+            AlarmReceiver.notifyPre(c, "الظهر", 10, "dhuhr");
+        }).start();
+    }
     @JavascriptInterface public boolean getAdhanScreen() { return Store.p(c).getBoolean("adhanScreen", true); }
     @JavascriptInterface public void setAdhanScreen(boolean on) { Store.p(c).edit().putBoolean("adhanScreen", on).apply(); }
 

@@ -761,6 +761,7 @@ function syncNative(){
   }catch(e){}
 }
 window.openFromNotif=function(kind,id){
+  if(kind==='prayervid'){show('shorts');const f=document.getElementById('shFrame');if(f)f.setAttribute('src',SH_PAGE+'?v='+encodeURIComponent(id||'')+'&t='+Date.now());return;}
   if(kind==='radio'){show('radio');renderRadio();return;}
   if(kind==='prayer'){show('prayer');renderPrayerTab();return;}
   if(kind==='update'){goSub('edit');return;}
@@ -1237,7 +1238,7 @@ function renderAdhan(){
     (window.Android&&!Android.setGap?'<div class="muted" style="color:var(--warn)">يلزم تحديث التطبيق ليعمل المنبّه.</div>':'')+
     (window.Android&&Android.canFullScreen?(Android.canFullScreen()?'<div class="muted">📱 يظهر المنبّه على الشاشة كلها، حتى والهاتف مقفول.</div>':'<div class="muted" style="color:var(--warn)">⚠ ليظهر المنبّه على الشاشة كلها، اسمح للتطبيق بـ«الإشعارات بملء الشاشة».</div><div class="prow"><button class="gold" data-fsi="1">السماح بملء الشاشة</button></div>'):
      (window.Android&&Android.setGap?'<div class="muted">📱 لظهور المنبّه على الشاشة كلها، نزّل أحدث نسخة من التطبيق.</div>':''))+'</div>';
-  h+='<div class="card"><b>⏰ تنبيه «اقترب وقت الصلاة»</b><div class="muted">إشعار صوتي قبل كل أذان، لتتمكن من الوضوء والاستعداد. يعمل حتى لو كان الأذان متوقفًا.</div><div class="chips">'+[[0,'متوقف'],[5,'قبلها بـ٥ د'],[10,'قبلها بـ١٠ د'],[15,'قبلها بـ١٥ د'],[20,'قبلها بـ٢٠ د']].map(x=>'<span class="chip'+(a.pre===x[0]?' on':'')+'" data-adpre="'+x[0]+'">'+x[1]+'</span>').join('')+'</div></div>';
+  h+='<div class="card"><b>⏰ تنبيه «اقترب وقت الصلاة»</b><div class="muted">إشعار صوتي قبل كل أذان، لتتمكن من الوضوء والاستعداد. يعمل حتى لو كان الأذان متوقفًا.</div><div class="chips">'+[[0,'متوقف'],[5,'قبلها بـ٥ د'],[10,'قبلها بـ١٠ د'],[15,'قبلها بـ١٥ د'],[20,'قبلها بـ٢٠ د']].map(x=>'<span class="chip'+(a.pre===x[0]?' on':'')+'" data-adpre="'+x[0]+'">'+x[1]+'</span>').join('')+'</div>'+(window.Android&&Android.setPrayVid?(function(){let on=true;try{on=Android.getPrayVid();}catch(e){}return '<div style="margin-top:10px"><b>🎬 فيديو قصير مع التنبيه</b></div><div class="muted">يظهر في الإشعار مقطع من قناة الأبرار عن الصلاة القادمة، تشاهده هنا في التطبيق. يحتاج اتصالًا بالإنترنت.</div><div class="chips big"><span class="chip'+(on?' on':'')+'" data-pvid="1">✓ مفعّل</span><span class="chip'+(!on?' on':'')+'" data-pvid="0">متوقف</span></div>'+(on?'<div class="prow"><button class="ghost" data-pvid="test">جرّب التنبيه الآن</button></div>':'');})():'')+'</div>';
   el.innerHTML=h;
 }
 let adPreview=null;
@@ -1635,7 +1636,7 @@ document.addEventListener('change',e=>{
   if(e.target.id==='qSurah'||e.target.id==='qReciter'||e.target.id==='qTafsir')loadSurah(document.getElementById('qSurah').value,document.getElementById('qReciter').value,document.getElementById('qTafsir').value);
 });
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-ptcal],[data-adperfile],[data-wfont],[data-adpick],[data-bgfix],[data-share],[data-walpha],[data-adprev],[data-adscr],[data-occ],[data-fsi],[data-intro],[data-bku],[data-flip],[data-adfj],[data-adtry],[data-locm],[data-mfed],[data-mfgo],[data-mfjump],[data-mfmark],[data-mffull],[data-mfclose],[data-rvall],[data-easy],[data-fchip],[data-step],[data-setc],#dlgX,#dlgX2,[data-msh],[data-sub],[data-tj],[data-tjclose],[data-tjread],[data-tjext],[data-rd],[data-rdst],[data-rdsleep],[data-ad],[data-wakef],[data-wakes],[data-adpre],[data-ads],[data-adp],[data-adplay],[data-hc],[data-wis],[data-bk],[data-mt],[data-mthz],[data-wtoggle],[data-wtype],[data-wday],[data-wstart],[data-wend],[data-wdel],[data-cmode],[data-qloc],[data-qlocset],[data-gap],[data-dk],[data-dkev],[data-dkoff],[data-dkph],[data-speak],[data-speaktest],[data-ttsset],[data-test],[data-zk],[data-adcat],[data-adlog],[data-adreset],[data-qmode],[data-hz],[data-hzall],[data-qplay],[data-qtaf],[data-qtdb],[data-qlog],#qPlayAll,#qPause,#qTafAll,[data-apk],[data-prove],[data-save],[data-undo],[data-close],[data-chip],[data-rchip],[data-snooze],[data-toggle],[data-etoggle],[data-skip],[data-unskip],[data-rv],[data-closerv],[data-del],[data-add],#sgClose,nav button,#resetActs,#dlgOk');
+  const t=e.target.closest('[data-ptcal],[data-adperfile],[data-wfont],[data-adpick],[data-bgfix],[data-share],[data-walpha],[data-adprev],[data-adscr],[data-pvid],[data-occ],[data-fsi],[data-intro],[data-bku],[data-flip],[data-adfj],[data-adtry],[data-locm],[data-mfed],[data-mfgo],[data-mfjump],[data-mfmark],[data-mffull],[data-mfclose],[data-rvall],[data-easy],[data-fchip],[data-step],[data-setc],#dlgX,#dlgX2,[data-msh],[data-sub],[data-tj],[data-tjclose],[data-tjread],[data-tjext],[data-rd],[data-rdst],[data-rdsleep],[data-ad],[data-wakef],[data-wakes],[data-adpre],[data-ads],[data-adp],[data-adplay],[data-hc],[data-wis],[data-bk],[data-mt],[data-mthz],[data-wtoggle],[data-wtype],[data-wday],[data-wstart],[data-wend],[data-wdel],[data-cmode],[data-qloc],[data-qlocset],[data-gap],[data-dk],[data-dkev],[data-dkoff],[data-dkph],[data-speak],[data-speaktest],[data-ttsset],[data-test],[data-zk],[data-adcat],[data-adlog],[data-adreset],[data-qmode],[data-hz],[data-hzall],[data-qplay],[data-qtaf],[data-qtdb],[data-qlog],#qPlayAll,#qPause,#qTafAll,[data-apk],[data-prove],[data-save],[data-undo],[data-close],[data-chip],[data-rchip],[data-snooze],[data-toggle],[data-etoggle],[data-skip],[data-unskip],[data-rv],[data-closerv],[data-del],[data-add],#sgClose,nav button,#resetActs,#dlgOk');
   if(!t){if(e.target.id==='dlg')closeDlg();return;}
   const D=t.dataset;
   if(D.ptcal){ptCalAct(D.ptcal);return;}
@@ -1646,6 +1647,7 @@ document.addEventListener('click',e=>{
   if(D.share){shareApp();return;}
   if(D.walpha!==undefined){try{Android.setWidgetAlpha(+D.walpha);}catch(e){}renderEdit();return;}
   if(D.adprev){try{Android.setAdhanScreen(true);Android.testAdhan(adhanCfg().sheikh);}catch(e){}return;}
+  if(D.pvid!==undefined){try{if(D.pvid==='test')Android.testPrayVid();else Android.setPrayVid(D.pvid==='1');}catch(e){}renderAdhan();return;}
   if(D.adscr!==undefined){try{Android.setAdhanScreen(D.adscr==='1');}catch(e){}renderAdhan();return;}
   if(D.fsi){try{Android.openFullScreen();}catch(e){}return;}
   if(D.occ!==undefined){if(D.occ==='test'){try{Android.testOcc();}catch(e){}return;}if(D.occ==='list'){occScreen();return;}try{Android.setOcc(D.occ==='1');}catch(e){}renderEdit();return;}

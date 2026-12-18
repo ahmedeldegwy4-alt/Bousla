@@ -58,7 +58,7 @@ final class Updater {
         }).start();
     }
 
-    private static byte[] get(String url) throws Exception {
+    static byte[] get(String url) throws Exception {
         for (int hop = 0; hop < 5; hop++) {
             HttpURLConnection h = (HttpURLConnection) new URL(url).openConnection();
             h.setConnectTimeout(8000);

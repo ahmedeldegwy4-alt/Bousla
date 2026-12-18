@@ -66,6 +66,7 @@ public class MainActivity extends Activity {
         });
         loadPage();
         Updater.check(this, this::onNewPage);
+        PrayerVideos.refreshAsync(this);
 
         if (Build.VERSION.SDK_INT >= 33 &&
                 checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
@@ -102,7 +103,7 @@ public class MainActivity extends Activity {
         if (kind == null) return;
         String id = i.getStringExtra("id");
         String js = "window.openFromNotif&&openFromNotif('" + kind.replaceAll("[^a-z]", "") + "','" +
-                (id == null ? "" : id.replaceAll("[^A-Za-z0-9]", "")) + "')";
+                (id == null ? "" : id.replaceAll("[^A-Za-z0-9_-]", "")) + "')";
         i.removeExtra("kind");
         if (loaded) web.evaluateJavascript(js, null); else pendingJs = js;
     }

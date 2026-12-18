@@ -64,6 +64,8 @@ window.addEventListener('message',e=>{
 fetch('shorts.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{
   const now=Date.now();
   list=(d.shorts||[]).filter(x=>x.id&&(!x.at||Date.parse(x.at)<=now)).sort((a,b)=>Date.parse(b.at||0)-Date.parse(a.at||0));
+  const want=(new URLSearchParams(location.search).get('v')||'').replace(/[^A-Za-z0-9_-]/g,'');
+  if(want){let i=list.findIndex(x=>x.id===want);if(i<0){list.unshift({id:want,title:'مقطع قبل الصلاة'});i=0;}cur=i;}
   draw();
 }).catch(()=>{document.getElementById('app').innerHTML='<p class="msg">تعذّر تحميل المقاطع.<br>تأكّد من اتصالك بالإنترنت ثم حاول مرة أخرى.</p>';});
 </script>
