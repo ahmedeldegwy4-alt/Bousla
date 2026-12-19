@@ -24,6 +24,7 @@ import android.os.SystemClock;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.view.KeyEvent;
 import android.webkit.WebViewClient;
 
 public class MainActivity extends Activity {
@@ -233,6 +234,19 @@ public class MainActivity extends Activity {
         unregisterCompass();
         if (current == this) current = null;
         super.onDestroy();
+    }
+
+    /* ---------- السبحة: العدّ بأزرار الصوت ---------- */
+    static volatile boolean tasbihKeys = false;
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent e) {
+        int k = e.getKeyCode();
+        if (tasbihKeys && loaded && (k == KeyEvent.KEYCODE_VOLUME_UP || k == KeyEvent.KEYCODE_VOLUME_DOWN)) {
+            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) js("window.tbTap&&tbTap('key')");
+            return true;
+        }
+        return super.dispatchKeyEvent(e);
     }
 
     @Override

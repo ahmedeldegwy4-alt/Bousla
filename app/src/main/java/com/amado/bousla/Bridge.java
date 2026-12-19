@@ -11,6 +11,8 @@ import android.provider.Settings;
 import android.net.Uri;
 import android.os.Build;
 import android.webkit.JavascriptInterface;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -29,6 +31,28 @@ public class Bridge {
         p.edit().putString("sched", json).commit();
         Scheduler.scheduleAll(c);
     }
+
+    /** السبحة: اهتزاز قصير أو نمط (مثلاً "60,40,60"). */
+    @JavascriptInterface
+    public void vibrate(String pattern) {
+        try {
+            Vibrator v = (Vibrator) c.getSystemService(Context.VIBRATOR_SERVICE);
+            if (v == null || !v.hasVibrator()) return;
+            String[] parts = (pattern == null ? "15" : pattern).split(",");
+            if (parts.length == 1) {
+                long ms = Math.max(5, Math.min(400, Long.parseLong(parts[0].trim())));
+                if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE)); else v.vibrate(ms);
+            } else {
+                long[] pat = new long[parts.length + 1];
+                for (int i = 0; i < parts.length; i++) pat[i + 1] = Math.max(0, Math.min(400, Long.parseLong(parts[i].trim())));
+                if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createWaveform(pat, -1)); else v.vibrate(pat, -1);
+            }
+        } catch (Exception ignored) {}
+    }
+
+    /** السبحة: تشغيل/إيقاف العدّ بأزرار الصوت (يعمل والتطبيق مفتوح على شاشة السبحة فقط). */
+    @JavascriptInterface
+    public void setTasbihKeys(boolean on) { MainActivity.tasbihKeys = on; }
 
     @JavascriptInterface
     public void setStatus(String json) {
