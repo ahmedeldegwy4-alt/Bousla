@@ -209,6 +209,16 @@ body.compact .status{display:none}
 .tb .tb-sheet .g button.on{border-color:#E9C46A;background:rgba(233,196,106,.18);color:#F4E3B0}
 .tb .tb-sheet .ok{flex:2;min-height:48px;border-radius:14px;border:none;background:#E9C46A;color:#0A1730;font-size:15px;font-weight:800}
 .tb .tb-sheet .no{flex:1;min-height:48px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#C9D4EA}
+.tb .tb-vid{display:flex;align-items:center;gap:10px;width:100%;text-align:right;min-height:52px;padding:8px 12px;border-radius:16px;border:1px solid rgba(233,196,106,.35);background:rgba(233,196,106,.08);color:#F4E3B0;font-size:13.5px;font-weight:700}
+.tb .tb-vid i{font-style:normal;font-size:20px}
+.tb .tb-dots{display:grid;grid-template-columns:repeat(25,minmax(0,1fr));gap:4px}
+.tb .tb-dots span{aspect-ratio:1;border-radius:50%;background:rgba(201,212,234,.18)}
+.tb .tb-dots span.ok{background:#F6D98A;box-shadow:0 0 6px rgba(246,217,138,.6)}
+.tb .tb-dots span.now{outline:1.5px solid #E9C46A;outline-offset:1px}
+.tb .tb-chmeta{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#C9D4EA;gap:8px}
+.tb .tb-chmeta button{background:none;border:none;color:#E9C46A;font-size:12px;font-weight:700;min-height:32px;padding:0 4px}
+.tb .tb-win{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px;border-radius:18px;background:rgba(233,196,106,.12);border:1px solid rgba(233,196,106,.45);text-align:center;font-size:14px;color:#F4E3B0}
+.tb .tb-win button{min-height:46px;padding:0 18px;border-radius:14px;border:none;background:#E9C46A;color:#0A1730;font-size:14px;font-weight:800}
 @keyframes tbpop{from{r:7}to{r:4.5}}
 </style>
 </head>
@@ -811,6 +821,7 @@ function syncNative(){
 }
 window.openFromNotif=function(kind,id){
   if(kind==='prayervid'){show('shorts');const f=document.getElementById('shFrame');if(f)f.setAttribute('src',SH_PAGE+'?v='+encodeURIComponent(id||'')+'&t='+Date.now());return;}
+  if(kind==='tasbih'){tbLoad().sel='istighfar';tbSave();goSub('tasbih');return;}
   if(kind==='radio'){show('radio');renderRadio();return;}
   if(kind==='prayer'){show('prayer');renderPrayerTab();return;}
   if(kind==='update'){goSub('edit');return;}
@@ -1667,7 +1678,12 @@ const TB_BASE=[
 const TB_STAGES=['سبحان الله','الحمد لله','الله أكبر','تمام المائة'];
 const TB_TAMAM='لا إله إلا الله وحده لا شريك له، له الملك وله الحمد، وهو على كل شيء قدير';
 const TB_CH_START='2026-12-20',TB_CH_DAYS=50;
-let TB=null,tbAdd=null,tbAC=null;
+let TB=null,tbAdd=null,tbAC=null,tbVids=null;
+const TB_VIDS_URL='https://ahmedeldegwy4-alt.github.io/Bousla/challenge_videos.json';
+function tbVidsLoad(){if(tbVids)return;try{tbVids=JSON.parse(localStorage.getItem('tbVids')||'null');}catch(e){}tbVids=tbVids||{days:{}};
+  fetch(TB_VIDS_URL+'?t='+Math.floor(Date.now()/36e5)).then(r=>r.json()).then(j=>{if(j&&j.days){tbVids=j;try{localStorage.setItem('tbVids',JSON.stringify(j));}catch(e){}if(curV==='tasbih')renderTasbih();}}).catch(()=>{});}
+function tbDayDone(dk){const h=(TB&&TB.hist[dk])||{};return (h.istighfar||0)>=100;}
+function tbShareText(day){return 'الحمد لله، كمّلت اليوم '+day.toLocaleString('ar-EG')+' من تحدّي ٥٠ يوم استغفار قبل رمضان 🤍\nانضم معانا: ١٠٠ استغفار في اليوم = أقل من ٣ دقايق.\n#تحدي_50_يوم\nقناة الأبرار: https://www.youtube.com/@alabrartube\nتطبيق بوصلة قلبك: https://github.com/ahmedeldegwy4-alt/Bousla/releases/download/latest/Bousla.apk';}
 function tbLoad(){if(TB)return TB;try{TB=JSON.parse(localStorage.getItem('tasbih')||'null');}catch(e){}
   TB=Object.assign({sel:'istighfar',sound:true,keys:true,custom:[],day:'',counts:{},hist:{}},TB||{});
   if(TB.day!==today()){TB.day=today();TB.counts={};}return TB;}
@@ -1684,6 +1700,7 @@ function tbTick(big){if(!TB.sound)return;try{const C=window.AudioContext||window
 function tbTap(){if(curV!=='tasbih'||tbAdd)return;tbLoad();const c=tbCur();const n=(TB.counts[c.id]||0);if(c.after&&n>=100)return;
   const m=n+1,big=(m%33===0)||(c.after&&m===100)||(m===c.goal);TB.counts[c.id]=m;
   const hk=today();TB.hist[hk]=TB.hist[hk]||{};TB.hist[hk][c.id]=m;Object.keys(TB.hist).forEach(x=>{if(x<ago(120))delete TB.hist[x];});
+  if(c.id==='istighfar'&&m===100&&tbChDay()){try{window.Android&&Android.setTasbihDone&&Android.setTasbihDone(hk);}catch(e){}}
   tbVib(big);tbTick(big);tbSave();renderTasbih(true);}
 function tbArch(lit,last){const pts=[],L=60,R=290,B=232,ST=122,AP=26;
   for(let i=0;i<9;i++)pts.push([L,B-i*(B-ST)/9]);
@@ -1698,6 +1715,15 @@ function renderTasbih(quick){const el=document.getElementById('tasbih');if(!el)r
     if(n>=99){inR=33;full=true;ph=TB_TAMAM;small=true;sub=n>=100?'تمّت المائة — رواه مسلم':'اختم بيها المائة — رواه مسلم';}}
   const day=tbChDay();
   const chip=day?'<div class="tb-ch">تحدّي ٥٠ يوم <b>يوم '+day.toLocaleString('ar-EG')+' من ٥٠</b></div>':'';
+  let chBlock='';
+  if(day){tbVidsLoad();
+    const vid=tbVids&&tbVids.days&&tbVids.days[String(day)];
+    const vcard=vid?'<button type="button" class="tb-vid" data-tbvid="'+esc(vid)+'"><i>🎬</i><span>فيديو اليوم '+day.toLocaleString('ar-EG')+' — شاهده قبل ما تبدأ</span></button>':'';
+    let dots='',okN=0;for(let i=1;i<=TB_CH_DAYS;i++){const d=new Date(TB_CH_START+'T12:00');d.setDate(d.getDate()+i-1);const ok=tbDayDone(dk(d));if(ok)okN++;dots+='<span class="'+(ok?'ok':'')+(i===day?' now':'')+'"></span>';}
+    let nOn=true;try{if(window.Android&&Android.getTasbihNotif)nOn=Android.getTasbihNotif();}catch(e){}
+    const nbtn=window.Android&&Android.setTasbihNotif?'<button type="button" data-tbnotif>'+(nOn?'🔔 تذكير ٩ الصبح':'🔕 التذكير مقفول')+'</button>':'';
+    const win=(c.id==='istighfar'&&n>=100)?'<div class="tb-win"><b>ما شاء الله، كمّلت وردك النهارده 🤍</b><span>شارك غيرك علشان ياخد الأجر معاك</span><button type="button" data-tbshare="'+day+'">شارك إنك كمّلت اليوم '+day.toLocaleString('ar-EG')+'</button></div>':'';
+    chBlock=vcard+'<div class="tb-dots" aria-label="أيام التحدّي المكتملة">'+dots+'</div><div class="tb-chmeta"><span>كمّلت '+okN.toLocaleString('ar-EG')+' من '+day.toLocaleString('ar-EG')+' يوم</span>'+nbtn+'</div>'+win;}
   const stages=c.after?'<div class="tb-st">'+TB_STAGES.map((x,i)=>{const st=n>=100||i<stage?'done':i===stage?'now':'';return '<div class="'+st+'">'+x+'</div>';}).join('')+'</div>':'';
   const sky='<div class="tb-sky"><svg viewBox="0 0 350 270" aria-hidden="true"><defs><filter id="tbg" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+tbArch(inR,quick?inR-1:-1)+'</svg>'+
     '<div class="tb-ph'+(full?' full':'')+'" style="font-size:'+(small?(ph.length>40?'18px':'24px'):'36px')+';top:'+(ph.length>40?'60%':'52%')+'">'+esc(ph)+'</div><div class="tb-sub">'+sub+'</div></div>';
@@ -1707,7 +1733,7 @@ function renderTasbih(quick){const el=document.getElementById('tasbih');if(!el)r
   const dh='<div class="tb-dh" role="group" aria-label="اختر الذكر">'+tbList().map(x=>'<button type="button" data-tbsel="'+x.id+'" class="'+(x.id===c.id?'on':'')+'">'+esc(x.l)+'</button>').join('')+'<button type="button" class="add" data-tbadd>+ ذكر من اختيارك</button></div>';
   const row='<div class="tb-row"><button type="button" data-tbkeys class="'+(TB.keys?'on':'')+'" style="flex:1">🔊 العدّ بزرار الصوت</button><button type="button" data-tbsound class="'+(TB.sound?'on':'')+'" aria-pressed="'+TB.sound+'" style="width:92px;white-space:nowrap">'+(TB.sound?'🎵':'🔇')+' الصوت</button>'+(c.custom?'<button type="button" data-tbdel aria-label="احذف هذا الذكر" style="width:48px">🗑</button>':'')+'<button type="button" data-tbreset aria-label="ابدأ من الأول" style="width:48px">↺</button></div>';
   let sheet='';if(tbAdd)sheet='<div class="tb-sheet"><div class="in"><h3>ذكر من اختيارك</h3><input id="tbIn" value="'+esc(tbAdd.t)+'" placeholder="مثلًا: لا حول ولا قوة إلا بالله" maxlength="120"><div class="muted" style="color:#C9D4EA;font-size:13px">عدد المرات</div><div class="g">'+[33,100,500,1000].map(g=>'<button type="button" data-tbg="'+g+'" class="'+(tbAdd.g===g?'on':'')+'">'+g.toLocaleString('ar-EG')+'</button>').join('')+'</div><div class="g"><button type="button" class="ok" data-tbok>إضافة</button><button type="button" class="no" data-tbno>إلغاء</button></div></div></div>';
-  el.innerHTML='<div class="tb-top"><h2>السبحة</h2>'+chip+'</div>'+dh+stages+sky+'<div class="tb-num"><b>'+n.toLocaleString('ar-EG')+'</b><span>/ '+goal.toLocaleString('ar-EG')+'</span></div><div class="tb-bar"><i style="width:'+pct+'%"></i></div>'+beads+row+sheet;
+  el.innerHTML='<div class="tb-top"><h2>السبحة</h2>'+chip+'</div>'+chBlock+dh+stages+sky+'<div class="tb-num"><b>'+n.toLocaleString('ar-EG')+'</b><span>/ '+goal.toLocaleString('ar-EG')+'</span></div><div class="tb-bar"><i style="width:'+pct+'%"></i></div>'+beads+row+sheet;
   if(quick){const b=document.getElementById('tbBeads');if(b){b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),120);}}
   if(tbAdd&&!quick){const i=document.getElementById('tbIn');if(i)setTimeout(()=>i.focus(),50);}
 }
@@ -1717,7 +1743,10 @@ document.addEventListener('pointermove',e=>{if(sx===null)return;if(Math.abs(e.cl
 document.addEventListener('pointerup',e=>{if(sx===null)return;const b=e.target.closest&&e.target.closest('#tbBeads');if(!moved&&b)tbTap();sx=null;});
 document.addEventListener('pointercancel',()=>{sx=null;});
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='tbIn'&&tbAdd)tbAdd.t=e.target.value;});
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#tasbih [data-tbsel],#tasbih [data-tbadd],#tasbih [data-tbkeys],#tasbih [data-tbsound],#tasbih [data-tbreset],#tasbih [data-tbdel],#tasbih [data-tbg],#tasbih [data-tbok],#tasbih [data-tbno]');if(!t)return;tbLoad();
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#tasbih [data-tbsel],#tasbih [data-tbadd],#tasbih [data-tbkeys],#tasbih [data-tbsound],#tasbih [data-tbreset],#tasbih [data-tbdel],#tasbih [data-tbg],#tasbih [data-tbok],#tasbih [data-tbno],#tasbih [data-tbvid],#tasbih [data-tbshare],#tasbih [data-tbnotif]');if(!t)return;tbLoad();
+  if(t.dataset.tbvid){show('shorts');const f=document.getElementById('shFrame');if(f)f.setAttribute('src',SH_PAGE+'?v='+encodeURIComponent(t.dataset.tbvid)+'&t='+Date.now());return;}
+  if(t.dataset.tbshare){const tx=tbShareText(+t.dataset.tbshare);if(window.Android&&Android.shareText){try{Android.shareText(tx);return;}catch(x){}}if(navigator.share)navigator.share({text:tx}).catch(()=>{});else{try{navigator.clipboard.writeText(tx);}catch(x){}}return;}
+  if('tbnotif' in t.dataset){try{Android.setTasbihNotif(!Android.getTasbihNotif());}catch(x){}renderTasbih();return;}
   if(t.dataset.tbsel){TB.sel=t.dataset.tbsel;}
   else if('tbadd' in t.dataset){tbAdd={t:'',g:100};}
   else if('tbkeys' in t.dataset){TB.keys=!TB.keys;tbKeys(true);}

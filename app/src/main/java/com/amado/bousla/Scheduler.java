@@ -16,6 +16,7 @@ final class Scheduler {
     static final int CODE_REVIEW = 900001;
     static final int CODE_REVIEW2 = 900002;
     static final int CODE_YCHECK = 900003;
+    static final int CODE_TBCH = 900070;
     static final int CODE_UPD = 900060;
     static final int CODE_OCC = 900061;
     static final int CODE_WDATE = 900062;
@@ -48,6 +49,7 @@ final class Scheduler {
         setDaily(c, CODE_REVIEW, "review", "", "", 21, 0);
         setDaily(c, CODE_REVIEW2, "review2", "", "", 22, 30);
         setDaily(c, CODE_YCHECK, "ycheck", "", "", 9, 30);
+        setDaily(c, CODE_TBCH, "tbch", "", "", 9, 0);
         scheduleUpd(c);
         setDaily(c, CODE_OCC, "occasion", "", "", 11, 0);
         setDaily(c, CODE_WDATE, "wdate", "", "", 0, 1);

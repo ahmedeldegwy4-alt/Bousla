@@ -207,6 +207,22 @@ public class AlarmReceiver extends BroadcastReceiver {
                 clip = "ycheck";
                 break;
             }
+            case "tbch": {
+                if (Store.p(c).getBoolean("tbOff", false)) return;
+                int day;
+                try {
+                    java.util.Date st0 = f.parse("2026-12-20"), td = f.parse(today);
+                    day = (int) Math.round((td.getTime() - st0.getTime()) / 86400000.0) + 1;
+                } catch (Exception ex) { return; }
+                if (day < 1 || day > 50) return;
+                if (today.equals(Store.p(c).getString("tbDone", ""))) return;
+                nTitle = "📿 تحدّي ٥٠ يوم — اليوم " + day;
+                nText = "وردك النهارده ١٠٠ استغفار. افتح السبحة وابدأ، وفيديو اليوم مستنيك 🤍";
+                openKind = "tasbih";
+                say = "تحدّي خمسين يوم. اليوم " + day + ". وردك مئة استغفار.";
+                clip = "tbch";
+                break;
+            }
             case "test": {
                 nTitle = "🔔 بوصلة قلبك — إشعار تجريبي";
                 nText = "إذا ظهرت هذه الرسالة على الهاتف أو الساعة، فالتنبيهات تعمل ✓";
@@ -475,7 +491,7 @@ public class AlarmReceiver extends BroadcastReceiver {
                 .setCategory(Notification.CATEGORY_REMINDER);
         if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_HIGH).setDefaults(Notification.DEFAULT_ALL);
 
-        String btn = "prove".equals(openKind) ? "فعلته ✓ سجّل الإثبات" : "حاسب نفسك الآن";
+        String btn = "prove".equals(openKind) ? "فعلته ✓ سجّل الإثبات" : "tasbih".equals(openKind) ? "افتح السبحة 📿" : "حاسب نفسك الآن";
         b.addAction(new Notification.Action.Builder(null, btn, piOpen).build());
 
         Intent sn = new Intent(c, AlarmReceiver.class);

@@ -54,6 +54,16 @@ public class Bridge {
     @JavascriptInterface
     public void setTasbihKeys(boolean on) { MainActivity.tasbihKeys = on; }
 
+    /** تحدّي ٥٠ يوم: اليوم اتكمّل (لا داعي للتذكير). */
+    @JavascriptInterface
+    public void setTasbihDone(String day) { Store.p(c).edit().putString("tbDone", day == null ? "" : day).apply(); }
+
+    @JavascriptInterface
+    public void setTasbihNotif(boolean on) { Store.p(c).edit().putBoolean("tbOff", !on).apply(); }
+
+    @JavascriptInterface
+    public boolean getTasbihNotif() { return !Store.p(c).getBoolean("tbOff", false); }
+
     @JavascriptInterface
     public void setStatus(String json) {
         if (json == null) return;
