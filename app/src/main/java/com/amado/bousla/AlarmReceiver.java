@@ -122,6 +122,14 @@ public class AlarmReceiver extends BroadcastReceiver {
             return;
         }
 
+        if ("fastmt".equals(kind)) {
+            if (in.getBooleanExtra("daily", false)) Scheduler.setDaily(c, Scheduler.CODE_FAST, "fastmt", "", "", 20, 30);
+            long w = waitMs(c);
+            if (w > 0) { defer(c, in, "fastmt", Scheduler.CODE_FAST, w); return; }
+            if (Occasions.fastEve(c)) mark(c);
+            return;
+        }
+
         if ("wisdom".equals(kind)) {
             if (in.getBooleanExtra("daily", false)) Scheduler.scheduleWisdom(c);
             long w = waitMs(c);

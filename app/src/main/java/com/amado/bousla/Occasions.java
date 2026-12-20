@@ -77,6 +77,29 @@ public class Occasions {
         return null;
     }
 
+    /** Evening reminder before Monday/Thursday sunnah fasting. Posts at most once a day. */
+    static boolean fastEve(Context c) {
+        if (!enabled(c)) return false;
+        java.util.Calendar now = java.util.Calendar.getInstance();
+        String today = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(now.getTime());
+        if (today.equals(Store.p(c).getString("fastLast", ""))) return false;
+        int dow = now.get(java.util.Calendar.DAY_OF_WEEK);
+        if (dow != java.util.Calendar.SUNDAY && dow != java.util.Calendar.WEDNESDAY) return false;
+        int[] tm = hijri(System.currentTimeMillis() + 86400000L);
+        int m = tm[0], d = tm[1];
+        if (m == 9 || (m == 10 && d == 1) || (m == 12 && d >= 10 && d <= 13)) return false;
+        String sahur = " انوِ الصيام من الليلة وتسحّر، فإن في السحور بركة.";
+        if (d >= 13 && d <= 15) sahur = " ويوافق غدًا يومًا من الأيام البيض." + sahur;
+        String[] tt = dow == java.util.Calendar.SUNDAY
+                ? new String[]{"🌙 غدًا الاثنين",
+                    "سُئل النبي ﷺ عن صوم يوم الاثنين فقال: «ذاك يومٌ وُلدتُ فيه، ويومٌ بُعثتُ أو أُنزل عليّ فيه» (رواه مسلم)." + sahur}
+                : new String[]{"🌙 غدًا الخميس",
+                    "قال النبي ﷺ: «تُعرض الأعمال يوم الاثنين والخميس، فأحبّ أن يُعرض عملي وأنا صائم» (رواه الترمذي وحسّنه)." + sahur};
+        boolean ok = post(c, 7992, tt);
+        if (ok) Store.p(c).edit().putString("fastLast", today).apply();
+        return ok;
+    }
+
     /** Daily check: today's occasion and tomorrow's. Returns true if something was posted. */
     static boolean check(Context c, boolean force) {
         if (!force && !enabled(c)) return false;

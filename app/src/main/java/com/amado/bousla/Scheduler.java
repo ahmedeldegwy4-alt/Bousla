@@ -20,6 +20,7 @@ final class Scheduler {
     static final int CODE_UPD = 900060;
     static final int CODE_OCC = 900061;
     static final int CODE_WDATE = 900062;
+    static final int CODE_FAST = 900063;
 
     /** Cancel every alarm we set before and set them again from the saved schedule. */
     static void scheduleAll(Context c) {
@@ -53,6 +54,9 @@ final class Scheduler {
         scheduleUpd(c);
         setDaily(c, CODE_OCC, "occasion", "", "", 11, 0);
         setDaily(c, CODE_WDATE, "wdate", "", "", 0, 1);
+        setDaily(c, CODE_FAST, "fastmt", "", "", 20, 30);
+        int hh = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY);
+        if (hh >= 18 && hh < 24) { try { Occasions.fastEve(c); } catch (Exception ignored) {} }
         p.edit().putString("codes", codes.toString()).apply();
         scheduleDhikr(c);
         scheduleWisdom(c);
