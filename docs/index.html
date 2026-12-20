@@ -220,6 +220,7 @@ body.compact .status{display:none}
 .tb .tb-win{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px;border-radius:18px;background:rgba(233,196,106,.12);border:1px solid rgba(233,196,106,.45);text-align:center;font-size:14px;color:#F4E3B0}
 .tb .tb-win button{min-height:46px;padding:0 18px;border-radius:14px;border:none;background:#E9C46A;color:#0A1730;font-size:14px;font-weight:800}
 @keyframes tbpop{from{r:7}to{r:4.5}}
+.tb-win .tb-fb{background:transparent;border:1px solid currentColor;margin-top:8px;font-size:.9em;opacity:.9}
 </style>
 </head>
 <body>
@@ -1683,7 +1684,7 @@ const TB_VIDS_URL='https://ahmedeldegwy4-alt.github.io/Bousla/challenge_videos.j
 function tbVidsLoad(){if(tbVids)return;try{tbVids=JSON.parse(localStorage.getItem('tbVids')||'null');}catch(e){}tbVids=tbVids||{days:{}};
   fetch(TB_VIDS_URL+'?t='+Math.floor(Date.now()/36e5)).then(r=>r.json()).then(j=>{if(j&&j.days){tbVids=j;try{localStorage.setItem('tbVids',JSON.stringify(j));}catch(e){}if(curV==='tasbih')renderTasbih();}}).catch(()=>{});}
 function tbDayDone(dk){const h=(TB&&TB.hist[dk])||{};return (h.istighfar||0)>=100;}
-function tbShareText(day){return 'الحمد لله، كمّلت اليوم '+day.toLocaleString('ar-EG')+' من تحدّي ٥٠ يوم استغفار قبل رمضان 🤍\nانضم معانا: ١٠٠ استغفار في اليوم = أقل من ٣ دقايق.\n#تحدي_50_يوم\nقناة الأبرار: https://www.youtube.com/@alabrartube\nتطبيق بوصلة قلبك: https://github.com/ahmedeldegwy4-alt/Bousla/releases/download/latest/Bousla.apk';}
+function tbShareText(day){return 'الحمد لله، كمّلت اليوم '+day.toLocaleString('ar-EG')+' من تحدّي ٥٠ يوم استغفار قبل رمضان 🤍\nانضم معانا: ١٠٠ استغفار في اليوم = أقل من ٣ دقايق.\n#تحدي_50_يوم\nقناة الأبرار: https://www.youtube.com/@alabrartube\nصفحة الأبرار على فيسبوك: https://www.facebook.com/alabrartube\nتطبيق بوصلة قلبك: https://github.com/ahmedeldegwy4-alt/Bousla/releases/download/latest/Bousla.apk';}
 function tbLoad(){if(TB)return TB;try{TB=JSON.parse(localStorage.getItem('tasbih')||'null');}catch(e){}
   TB=Object.assign({sel:'istighfar',sound:true,keys:true,custom:[],day:'',counts:{},hist:{}},TB||{});
   if(TB.day!==today()){TB.day=today();TB.counts={};}return TB;}
@@ -1722,7 +1723,7 @@ function renderTasbih(quick){const el=document.getElementById('tasbih');if(!el)r
     let dots='',okN=0;for(let i=1;i<=TB_CH_DAYS;i++){const d=new Date(TB_CH_START+'T12:00');d.setDate(d.getDate()+i-1);const ok=tbDayDone(dk(d));if(ok)okN++;dots+='<span class="'+(ok?'ok':'')+(i===day?' now':'')+'"></span>';}
     let nOn=true;try{if(window.Android&&Android.getTasbihNotif)nOn=Android.getTasbihNotif();}catch(e){}
     const nbtn=window.Android&&Android.setTasbihNotif?'<button type="button" data-tbnotif>'+(nOn?'🔔 تذكير ٩ الصبح':'🔕 التذكير مقفول')+'</button>':'';
-    const win=(c.id==='istighfar'&&n>=100)?'<div class="tb-win"><b>ما شاء الله، كمّلت وردك النهارده 🤍</b><span>شارك غيرك علشان ياخد الأجر معاك</span><button type="button" data-tbshare="'+day+'">شارك إنك كمّلت اليوم '+day.toLocaleString('ar-EG')+'</button></div>':'';
+    const win=(c.id==='istighfar'&&n>=100)?'<div class="tb-win"><b>ما شاء الله، كمّلت وردك النهارده 🤍</b><span>شارك غيرك علشان ياخد الأجر معاك</span><button type="button" data-tbshare="'+day+'">شارك إنك كمّلت اليوم '+day.toLocaleString('ar-EG')+'</button><button type="button" class="tb-fb" data-tbfb="1">تابع صفحة الأبرار 📣</button></div>':'';
     chBlock=vcard+'<div class="tb-dots" aria-label="أيام التحدّي المكتملة">'+dots+'</div><div class="tb-chmeta"><span>كمّلت '+okN.toLocaleString('ar-EG')+' من '+day.toLocaleString('ar-EG')+' يوم</span>'+nbtn+'</div>'+win;}
   const stages=c.after?'<div class="tb-st">'+TB_STAGES.map((x,i)=>{const st=n>=100||i<stage?'done':i===stage?'now':'';return '<div class="'+st+'">'+x+'</div>';}).join('')+'</div>':'';
   const sky='<div class="tb-sky"><svg viewBox="0 0 350 270" aria-hidden="true"><defs><filter id="tbg" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>'+tbArch(inR,quick?inR-1:-1)+'</svg>'+
@@ -1745,6 +1746,7 @@ document.addEventListener('pointercancel',()=>{sx=null;});
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='tbIn'&&tbAdd)tbAdd.t=e.target.value;});
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#tasbih [data-tbsel],#tasbih [data-tbadd],#tasbih [data-tbkeys],#tasbih [data-tbsound],#tasbih [data-tbreset],#tasbih [data-tbdel],#tasbih [data-tbg],#tasbih [data-tbok],#tasbih [data-tbno],#tasbih [data-tbvid],#tasbih [data-tbshare],#tasbih [data-tbnotif]');if(!t)return;tbLoad();
   if(t.dataset.tbvid){show('shorts');const f=document.getElementById('shFrame');if(f)f.setAttribute('src',SH_PAGE+'?v='+encodeURIComponent(t.dataset.tbvid)+'&t='+Date.now());return;}
+  if(t.dataset.tbfb){shLink('https://www.facebook.com/alabrartube');return;}
   if(t.dataset.tbshare){const tx=tbShareText(+t.dataset.tbshare);if(window.Android&&Android.shareText){try{Android.shareText(tx);return;}catch(x){}}if(navigator.share)navigator.share({text:tx}).catch(()=>{});else{try{navigator.clipboard.writeText(tx);}catch(x){}}return;}
   if('tbnotif' in t.dataset){try{Android.setTasbihNotif(!Android.getTasbihNotif());}catch(x){}renderTasbih();return;}
   if(t.dataset.tbsel){TB.sel=t.dataset.tbsel;}
