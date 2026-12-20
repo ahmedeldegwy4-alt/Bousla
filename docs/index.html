@@ -1744,7 +1744,7 @@ document.addEventListener('pointermove',e=>{if(sx===null)return;if(Math.abs(e.cl
 document.addEventListener('pointerup',e=>{if(sx===null)return;const b=e.target.closest&&e.target.closest('#tbBeads');if(!moved&&b)tbTap();sx=null;});
 document.addEventListener('pointercancel',()=>{sx=null;});
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='tbIn'&&tbAdd)tbAdd.t=e.target.value;});
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#tasbih [data-tbsel],#tasbih [data-tbadd],#tasbih [data-tbkeys],#tasbih [data-tbsound],#tasbih [data-tbreset],#tasbih [data-tbdel],#tasbih [data-tbg],#tasbih [data-tbok],#tasbih [data-tbno],#tasbih [data-tbvid],#tasbih [data-tbshare],#tasbih [data-tbnotif]');if(!t)return;tbLoad();
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#tasbih [data-tbsel],#tasbih [data-tbadd],#tasbih [data-tbkeys],#tasbih [data-tbsound],#tasbih [data-tbreset],#tasbih [data-tbdel],#tasbih [data-tbg],#tasbih [data-tbok],#tasbih [data-tbno],#tasbih [data-tbvid],#tasbih [data-tbshare],#tasbih [data-tbfb],#tasbih [data-tbnotif]');if(!t)return;tbLoad();
   if(t.dataset.tbvid){show('shorts');const f=document.getElementById('shFrame');if(f)f.setAttribute('src',SH_PAGE+'?v='+encodeURIComponent(t.dataset.tbvid)+'&t='+Date.now());return;}
   if(t.dataset.tbfb){shLink('https://www.facebook.com/alabrartube');return;}
   if(t.dataset.tbshare){const tx=tbShareText(+t.dataset.tbshare);if(window.Android&&Android.shareText){try{Android.shareText(tx);return;}catch(x){}}if(navigator.share)navigator.share({text:tx}).catch(()=>{});else{try{navigator.clipboard.writeText(tx);}catch(x){}}return;}
