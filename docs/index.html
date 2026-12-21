@@ -263,6 +263,16 @@ nav button.on::before{content:"";position:absolute;top:-6px;left:28%;right:28%;h
 .zk .cnt{box-shadow:0 0 0 4px rgba(217,180,90,.08)}
 .quote{text-shadow:0 2px 14px rgba(240,210,138,.18)}
 ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:#2a4c45;border-radius:6px}
+
+/* شريط التابات الفرعية: أيقونة فوق الاسم، كلها في صف واحد بعرض متساوٍ */
+.sub{display:grid;grid-template-columns:repeat(var(--n,2),1fr);gap:6px;overflow:visible;padding:8px 0;background:linear-gradient(180deg,var(--bg) 85%,transparent)}
+.sub:empty{display:none}
+.sub button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;padding:8px 2px 7px;border-radius:14px;
+  background:linear-gradient(180deg,#183630,var(--card));border:1px solid rgba(217,180,90,.14);color:var(--mute);white-space:normal;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.sub button .si{font-size:20px;line-height:1.1}
+.sub button .st{font-size:12px;line-height:1.25;text-align:center;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.sub button.on{background:linear-gradient(180deg,#2c4a2f,#3a3a1e);border-color:var(--gold);color:var(--gold2);font-weight:700;box-shadow:0 4px 12px rgba(217,180,90,.18)}
+.sub button.on .si{transform:scale(1.1)}
 </style>
 </head>
 <body>
@@ -1676,7 +1686,7 @@ function render(){wSync();renderHijri();renderWisdom();if(document.getElementByI
 /* ===== التنقل: ٥ تابات + تابات فرعية ===== */
 const GROUPS=[
  {g:'today',subs:[{k:'today',l:'☀ اليوم'},{k:'review',l:'⚖ المحاسبة'}]},
- {g:'quran',subs:[{k:'q-mushaf',l:'📖 المصحف'},{k:'q-listen',l:'🎧 استماع'},{k:'q-hifz',l:'🧠 الحفظ'},{k:'q-mutash',l:'🔁 المتشابهات'},{k:'q-tajweed',l:'🎙 التجويد'},{k:'radio',l:'📻 الراديو'}]},
+ {g:'quran',subs:[{k:'q-mushaf',l:'📖 المصحف'},{k:'q-listen',l:'🎧 استماع'},{k:'q-hifz',l:'🧠 الحفظ'},{k:'q-mutash',l:'🔁 متشابهات'},{k:'q-tajweed',l:'🎙 التجويد'},{k:'radio',l:'📻 الراديو'}]},
  {g:'adhkar',subs:[{k:'adhkar',l:'📿 الأذكار'},{k:'tasbih',l:'✨ السبحة'}]},
  {g:'prayer',subs:[{k:'prayer',l:'🕌 المواقيت'},{k:'c-qibla',l:'🕋 القبلة'}]},
  {g:'shorts',subs:[]},
@@ -1693,7 +1703,9 @@ function renderSub(){
   const wOn=!!(settings.women&&settings.women.on),dot=(document.getElementById('rvDot')||{}).innerHTML||'';
   const el=document.getElementById('sub');if(!el)return;
   const subs=G.subs.filter(x=>!x.w||wOn);
-  el.innerHTML=subs.length>1?subs.map(x=>'<button data-sub="'+x.k+'" class="'+(x.k===k?'on':'')+'">'+x.l+(x.k==='review'?dot:'')+'</button>').join(''):'';
+  el.style.setProperty('--n',subs.length);
+  el.innerHTML=subs.length>1?subs.map(x=>{const sp=x.l.indexOf(' '),ic=sp>0?x.l.slice(0,sp):'',tx=sp>0?x.l.slice(sp+1):x.l;
+    return '<button data-sub="'+x.k+'" class="'+(x.k===k?'on':'')+'"><span class="si">'+ic+'</span><span class="st">'+tx+(x.k==='review'?dot:'')+'</span></button>';}).join(''):'';
   el.style.display=subs.length>1?'':'none';
   const on=el.querySelector('.on');if(on&&on.scrollIntoView)try{on.scrollIntoView({inline:'nearest',block:'nearest'});}catch(e){}
 }
