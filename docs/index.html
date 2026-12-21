@@ -1179,10 +1179,10 @@ function renderPrayerTimes(){
   if(!ptLoc()){el.innerHTML=locCard()+'<div class="card muted">ستظهر مواقيت الصلاة فور تحديد موقعك، أو اختر مدينة.</div>';return;}
   const t=ptToday(),nx=ptNext(),c=ptCfg(),now=new Date();
   const left=Math.max(0,Math.round((nx.at-now)/60000)),hh=Math.floor(left/60),mm=left%60;
-  let h='<h2>مواقيت الصلاة</h2>'+locCard()+'<div class="card due"><div class="hs"><span>الصلاة القادمة</span><b style="font-size:20px">'+nx.n+' — '+fmtT(nx.at)+'</b></div><div class="muted">المتبقي '+(hh?AR(hh)+' ساعة و':'')+AR(mm)+' دقيقة</div></div><div class="card">';
+  let h='<h2>مواقيت الصلاة</h2><div class="card due"><div class="hs"><span>الصلاة القادمة</span><b style="font-size:20px">'+nx.n+' — '+fmtT(nx.at)+'</b></div><div class="muted">المتبقي '+(hh?AR(hh)+' ساعة و':'')+AR(mm)+' دقيقة</div></div><div class="card">';
   h+=PRAYERS.map(([k,n])=>{const d=t[k];if(!d)return '';const isNext=nx.k===k&&nx.at.toDateString()===now.toDateString();const past=d<now&&!isNext;
     return '<div class="hs" style="padding:7px 0;border-top:1px solid var(--line)'+(isNext?';color:var(--gold2);font-weight:700':past?';opacity:.55':'')+'"><span>'+(isNext?'◀ ':'')+n+'</span><span>'+fmtT(d)+'</span></div>';}).join('');
-  h+='</div>'+ptCalCard()+'<details class="card"><summary class="muted">طريقة الحساب: '+PT_METHODS[c.method].n+' · العصر '+(c.asr===2?'حنفي':'جمهور')+'</summary>'+
+  h+='</div>'+ptCalCard()+'<h2 style="font-size:18px">⚙ الإعدادات</h2>'+locCard()+'<details class="card"><summary class="muted">طريقة الحساب: '+PT_METHODS[c.method].n+' · العصر '+(c.asr===2?'حنفي':'جمهور')+'</summary>'+
     '<label class="f">طريقة الحساب</label><select id="ptMethod">'+Object.entries(PT_METHODS).map(([k,v])=>'<option value="'+k+'"'+(k===c.method?' selected':'')+'>'+v.n+'</option>').join('')+'</select>'+
     '<label class="f">وقت العصر</label><select id="ptAsr"><option value="1"'+(c.asr===1?' selected':'')+'>الجمهور (الشافعي والمالكي والحنبلي)</option><option value="2"'+(c.asr===2?' selected':'')+'>الحنفي</option></select>'+
     '<div class="muted" style="margin-top:6px">المواقيت محسوبة فلكياً من موقعك، وقد تختلف دقيقة أو دقيقتين عن تقويم مسجدك.</div></details>';
