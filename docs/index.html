@@ -2117,6 +2117,7 @@ function lockCfg(){let a={};try{a=JSON.parse(Android.getLock()||'{}');}catch(e){
 function lockSave(a){try{Android.setLock(JSON.stringify(a));}catch(e){}renderPrayerTimes();}
 function lockName(p){if(!lockApps){try{lockApps=JSON.parse(Android.listApps());}catch(e){lockApps=[];}}const x=lockApps.find(z=>z.p===p);return x?x.n:p.split('.').pop();}
 function lockCard(){
+  try{if(window.Android&&Android.isPlay&&Android.isPlay())return '';}catch(e){}
   if(!window.Android)return '';
   if(!Android.setLock)return '<div class="card"><b>🔒 قفل التطبيقات وقت الصلاة</b><div class="muted">نزّل أحدث نسخة من التطبيق لتعمل هذه الميزة.</div><div class="prow"><button class="gold" data-apk>تنزيل التحديث</button></div></div>';
   const a=lockCfg();let u=true,o=true;try{u=Android.lockHasUsage();o=Android.lockHasOverlay();}catch(e){}

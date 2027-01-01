@@ -362,9 +362,9 @@ public class Bridge {
         try { c.startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, android.net.Uri.parse("package:" + c.getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
         catch (Exception e) { try { c.startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception ignored) {} }
     }
-    @JavascriptInterface public void lockTest() { LockService.begin(c, "test", "(تجربة)", 1); }
+    @JavascriptInterface public void lockTest() { if (BuildConfig.PLAY) return; LockService.begin(c, "test", "(تجربة)", 1); }
     @JavascriptInterface public void lockStop() { LockService.unlock(c); }
-    @JavascriptInterface public boolean lockActive() { return LockService.active(c); }
+    @JavascriptInterface public boolean lockActive() { return !BuildConfig.PLAY && LockService.active(c); }
     /** Launchable apps on the phone: [{p: package, n: name}], sorted by name. */
     @JavascriptInterface public String listApps() {
         org.json.JSONArray a = new org.json.JSONArray();

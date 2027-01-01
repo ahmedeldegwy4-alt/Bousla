@@ -139,6 +139,7 @@ final class Scheduler {
 
     /** Next prayer time at which the chosen apps get locked. */
     static void scheduleLock(Context c) {
+        if (BuildConfig.PLAY) return;
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         Intent i = alarmIntent(c, "lock", "", "", 0, 0, false);
         i.putExtra("code", CODE_LOCK);
