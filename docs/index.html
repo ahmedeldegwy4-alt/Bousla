@@ -1163,7 +1163,7 @@ function ptLoc(){const l=locCfg();if(l.mode==='fixed'&&isFinite(l.lat))return [l
   settings.loc=Object.assign(l,{used:[qbLoc[0],qbLoc[1]]});mark('settings');return qbLoc;}
 function kmBetween(a,b,c,d){const R=6371,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
 function locName(lat,lon,cb){const key='geo:'+lat.toFixed(2)+','+lon.toFixed(2);try{const v=localStorage.getItem(key);if(v){cb(v);return;}}catch(e){}
-  fetch('https://nominatim.openstreetmap.org/reverse?format=json&zoom=12&accept-language=ar&lat='+lat+'&lon='+lon).then(r=>r.json()).then(j=>{const a=j.address||{};
+  fetch('https://nominatim.openstreetmap.org/reverse?format=json&zoom=12&accept-language=ar&lat='+lat.toFixed(2)+'&lon='+lon.toFixed(2)).then(r=>r.json()).then(j=>{const a=j.address||{};
     const n=[a.suburb||a.city_district||a.town||a.village||a.city||'',a.state||a.city||''].filter((x,i,arr)=>x&&arr.indexOf(x)===i).join('، ')||j.display_name||'';
     if(n){try{localStorage.setItem(key,n);}catch(e){}cb(n);}}).catch(()=>{});}
 function locCard(){
