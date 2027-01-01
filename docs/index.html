@@ -1852,7 +1852,7 @@ document.addEventListener('click',e=>{
   if(D.adperfile){try{Android.pickAdhanFor(D.adperfile);}catch(e){}return;}
   if(D.wfont){try{if(D.wfont==='pick')Android.pickFont();else{Android.resetWidgetFont();renderEdit();}}catch(e){}return;}
   if(D.adpick){try{Android.pickAdhan();}catch(e){}return;}
-  if(D.bgfix){try{if(D.bgfix==='bat')Android.askBattery();else Android.openAutostart();}catch(e){}return;}
+  if(D.bgfix){try{if(D.bgfix==='exact')Android.askExact();else if(D.bgfix==='bat')Android.askBattery();else Android.openAutostart();}catch(e){}return;}
   if(D.share){shareApp();return;}
   if(D.walpha!==undefined){try{Android.setWidgetAlpha(+D.walpha);}catch(e){}renderEdit();return;}
   if(D.adprev){try{Android.setAdhanScreen(true);Android.testAdhan(adhanCfg().sheikh);}catch(e){}return;}
@@ -2023,8 +2023,10 @@ function bgGuard(){
   if(!window.Android||!Android.isBatteryFree)return '';
   let free=true,mk='';try{free=Android.isBatteryFree();mk=Android.getMaker();}catch(e){}
   const tr=/infinix|tecno|itel|xiaomi|redmi|poco|oppo|realme|vivo|huawei|honor/.test(mk);
-  if(free&&!tr)return '';
+  let ex=true;try{if(Android.canExact)ex=Android.canExact();}catch(e){}
+  if(free&&!tr&&ex)return '';
   return '<div class="card due" style="margin-top:10px"><b>⚠ لضمان الأذان في وقته</b><div class="muted">بعض الهواتف (مثل إنفينكس وتكنو وشاومي وريلمي) توقف التطبيقات في الخلفية لتوفير البطارية، فلا يعمل الأذان.</div>'+
+    (ex?'':'<div class="muted">اسمح للتطبيق بضبط المنبهات في وقتها بالضبط حتى لا يتأخر الأذان.</div><div class="prow"><button class="gold" data-bgfix="exact">⏰ السماح بالمنبهات الدقيقة</button></div>')+
     (free?'<div class="muted">✓ مسموح للتطبيق بالعمل في الخلفية.</div>':'<div class="prow"><button class="gold" data-bgfix="bat">🔋 السماح بالعمل في الخلفية</button></div>')+
     (tr?'<div class="muted">ثم فعّل «التشغيل التلقائي» للتطبيق، واجعل البطارية «بلا قيود».</div><div class="prow"><button class="ghost" data-bgfix="auto">🚀 التشغيل التلقائي</button></div>':'')+'</div>';
 }
@@ -2213,7 +2215,7 @@ window.apkPrompt=function(){
   openDlg('<h3>⬆ يوجد تحديث جديد</h3><div>صدرت نسخة جديدة من بوصلة قلبك. حدّث الآن لتحصل على أحدث المزايا.</div><div class="muted">لن تُحذف بياناتك.</div><div class="prow"><button class="gold" data-apk>حدّث الآن</button><button class="ghost" data-close>لاحقًا</button></div>');
 };
 (function(){let n=0;const iv=setInterval(()=>{n++;apkPrompt();if(apkAsked||n>20)clearInterval(iv);},3000);})();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{renderAdhan();renderPrayerTimes();}catch(e){}apkAsked=false;setTimeout(apkPrompt,2500);}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){try{let ex=true;if(window.Android&&Android.canExact)ex=Android.canExact();if(ex&&window._exWas===false){adhanSent='';syncAdhan();}window._exWas=ex;}catch(e){}try{renderAdhan();renderPrayerTimes();}catch(e){}apkAsked=false;setTimeout(apkPrompt,2500);}});
 
 initDb();
 </script>

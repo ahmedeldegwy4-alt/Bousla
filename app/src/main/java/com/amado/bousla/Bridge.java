@@ -399,6 +399,23 @@ public class Bridge {
     }
     @JavascriptInterface public String getMaker() { return (Build.MANUFACTURER + " " + Build.MODEL).toLowerCase(java.util.Locale.ROOT); }
     @JavascriptInterface
+    public boolean canExact() {
+        if (Build.VERSION.SDK_INT < 31) return true;
+        android.app.AlarmManager am = (android.app.AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        return am != null && am.canScheduleExactAlarms();
+    }
+    @JavascriptInterface
+    public void askExact() {
+        if (Build.VERSION.SDK_INT < 31) return;
+        try {
+            Intent i = new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, android.net.Uri.parse("package:" + c.getPackageName()));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            c.startActivity(i);
+        } catch (Exception e) {
+            try { Intent i = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + c.getPackageName())); i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); c.startActivity(i); } catch (Exception ignored) {}
+        }
+    }
+    @JavascriptInterface
     public boolean isBatteryFree() {
         if (Build.VERSION.SDK_INT < 23) return true;
         android.os.PowerManager pm = (android.os.PowerManager) c.getSystemService(Context.POWER_SERVICE);
