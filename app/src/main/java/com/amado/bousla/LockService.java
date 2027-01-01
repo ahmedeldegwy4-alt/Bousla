@@ -98,23 +98,59 @@ public class LockService extends Service {
         return START_STICKY;
     }
 
+    private android.view.View overlay;
+
     private final Runnable tick = new Runnable() {
         @Override public void run() {
-            if (!active(LockService.this)) { stopSelf(); return; }
+            if (!active(LockService.this)) { hideOverlay(); stopSelf(); return; }
             String fg = foreground();
-            if (fg != null && apps.contains(fg)) {
-                long now = System.currentTimeMillis();
-                if (!fg.equals(lastShown) || now - lastShownAt > 1500 || !LockActivity.visible) {
-                    lastShown = fg; lastShownAt = now;
-                    Intent i = new Intent(LockService.this, LockActivity.class)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                            .putExtra("pkg", fg);
-                    try { startActivity(i); } catch (Exception ignored) {}
-                }
-            }
-            h.postDelayed(this, 700);
+            boolean locked = fg != null && apps.contains(fg);
+            if (locked) showLock(fg);
+            else if (fg != null && !fg.equals(getPackageName())) hideOverlay();
+            h.postDelayed(this, 500);
         }
     };
+
+    /** Cover the locked app: an overlay window when allowed (never blocked by Android), otherwise the lock activity. */
+    private void showLock(String pkg) {
+        if (hasOverlay(this)) {
+            if (overlay != null && pkg.equals(lastShown)) return;
+            hideOverlay();
+            lastShown = pkg;
+            try {
+                android.view.WindowManager wm = (android.view.WindowManager) getSystemService(WINDOW_SERVICE);
+                int type = Build.VERSION.SDK_INT >= 26 ? android.view.WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+                        : android.view.WindowManager.LayoutParams.TYPE_PHONE;
+                android.view.WindowManager.LayoutParams lp = new android.view.WindowManager.LayoutParams(-1, -1, type,
+                        android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | android.view.WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
+                                | android.view.WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, android.graphics.PixelFormat.OPAQUE);
+                overlay = LockUi.build(this, pkg, new LockUi.Actions() {
+                    @Override public void done() { hideOverlay(); unlock(LockService.this); }
+                    @Override public void pray() {
+                        hideOverlay();
+                        Intent i = new Intent(LockService.this, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                                .putExtra("kind", "prayer").putExtra("id", "");
+                        try { startActivity(i); } catch (Exception ignored) {}
+                    }
+                });
+                wm.addView(overlay, lp);
+                return;
+            } catch (Exception e) { overlay = null; }
+        }
+        long now = System.currentTimeMillis();
+        if (LockActivity.visible && pkg.equals(lastShown) && now - lastShownAt < 1500) return;
+        lastShown = pkg; lastShownAt = now;
+        Intent i = new Intent(this, LockActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra("pkg", pkg);
+        try { startActivity(i); } catch (Exception ignored) {}
+    }
+
+    private void hideOverlay() {
+        if (overlay == null) return;
+        try { ((android.view.WindowManager) getSystemService(WINDOW_SERVICE)).removeView(overlay); } catch (Exception ignored) {}
+        overlay = null;
+        lastShown = "";
+    }
 
     private String lastFg = null;
 
@@ -123,7 +159,7 @@ public class LockService extends Service {
         try {
             UsageStatsManager um = (UsageStatsManager) getSystemService(Context.USAGE_STATS_SERVICE);
             long now = System.currentTimeMillis();
-            UsageEvents ev = um.queryEvents(now - 10000, now);
+            UsageEvents ev = um.queryEvents(lastFg == null ? now - 3600000L : now - 10000, now);
             UsageEvents.Event e = new UsageEvents.Event();
             while (ev.hasNextEvent()) {
                 ev.getNextEvent(e);
@@ -138,6 +174,7 @@ public class LockService extends Service {
     @Override
     public void onDestroy() {
         running = false;
+        hideOverlay();
         h.removeCallbacks(tick);
         super.onDestroy();
     }
