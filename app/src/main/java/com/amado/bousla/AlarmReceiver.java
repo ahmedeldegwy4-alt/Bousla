@@ -68,8 +68,7 @@ public class AlarmReceiver extends BroadcastReceiver {
             long when = in.getLongExtra("when", 0);
             Scheduler.scheduleLock(c);
             if (when > 0 && System.currentTimeMillis() - when > 15 * 60 * 1000L) return;
-            String title = in.getStringExtra("title");
-            LockService.begin(c, in.getStringExtra("id"), title, 0);
+            LockService.begin(c, in.getStringExtra("id"), in.getStringExtra("title"), 0);
             return;
         }
 
