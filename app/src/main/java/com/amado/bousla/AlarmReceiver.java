@@ -64,6 +64,15 @@ public class AlarmReceiver extends BroadcastReceiver {
         }
         if ("hush".equals(kind)) { Speaker.stopAll(); return; }
 
+        if ("lock".equals(kind)) {
+            long when = in.getLongExtra("when", 0);
+            Scheduler.scheduleLock(c);
+            if (when > 0 && System.currentTimeMillis() - when > 15 * 60 * 1000L) return;
+            String title = in.getStringExtra("title");
+            LockService.begin(c, in.getStringExtra("id"), title, 0);
+            return;
+        }
+
         if ("adhan".equals(kind)) {
             long when = in.getLongExtra("when", 0);
             Scheduler.scheduleAdhan(c);

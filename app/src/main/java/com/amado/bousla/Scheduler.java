@@ -20,6 +20,7 @@ final class Scheduler {
     static final int CODE_UPD = 900060;
     static final int CODE_OCC = 900061;
     static final int CODE_WDATE = 900062;
+    static final int CODE_LOCK = 900063;
     static final int CODE_FAST = 900063;
 
     /** Cancel every alarm we set before and set them again from the saved schedule. */
@@ -136,7 +137,38 @@ final class Scheduler {
         setClock(c, CODE_WAKE_SNOOZE, i, at);
     }
 
+    /** Next prayer time at which the chosen apps get locked. */
+    static void scheduleLock(Context c) {
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        Intent i = alarmIntent(c, "lock", "", "", 0, 0, false);
+        i.putExtra("code", CODE_LOCK);
+        am.cancel(broadcast(c, CODE_LOCK, i));
+        try {
+            JSONObject l = LockService.cfg(c);
+            if (!l.optBoolean("on", false)) return;
+            JSONArray apps = l.optJSONArray("apps");
+            if (apps == null || apps.length() == 0) return;
+            JSONObject en = l.optJSONObject("prayers");
+            JSONArray t = new JSONObject(Store.p(c).getString("adhan", "{}")).optJSONArray("times");
+            if (t == null) return;
+            long now = System.currentTimeMillis();
+            for (int k = 0; k < t.length(); k++) {
+                JSONArray e = t.getJSONArray(k);
+                long ts = e.getLong(0);
+                String key = e.getString(1);
+                if (ts <= now + 3000) continue;
+                if (en != null && !en.optBoolean(key, true)) continue;
+                i.putExtra("id", key);
+                i.putExtra("title", e.optString(2, ""));
+                i.putExtra("when", ts);
+                setClock(c, CODE_LOCK, i, ts);
+                return;
+            }
+        } catch (Exception ignored) {}
+    }
+
     static void scheduleAdhan(Context c) {
+        scheduleLock(c);
         schedulePre(c);
         scheduleWake(c);
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);

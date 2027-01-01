@@ -339,6 +339,42 @@ public class Bridge {
     @JavascriptInterface public void setOcc(boolean on) { Store.p(c).edit().putBoolean("occOn", on).apply(); }
     @JavascriptInterface public void testOcc() { Occasions.check(c, true); }
     @JavascriptInterface public String occData() { return Occasions.data(c); }
+    /* ---------- قفل التطبيقات وقت الصلاة ---------- */
+    @JavascriptInterface public String getLock() { return LockService.cfg(c).toString(); }
+    @JavascriptInterface public void setLock(String json) {
+        try { new org.json.JSONObject(json); Store.p(c).edit().putString("lock", json).apply(); Scheduler.scheduleLock(c); } catch (Exception ignored) {}
+    }
+    @JavascriptInterface public boolean lockHasUsage() { return LockService.hasUsage(c); }
+    @JavascriptInterface public boolean lockHasOverlay() { return LockService.hasOverlay(c); }
+    @JavascriptInterface public void lockOpenUsage() {
+        try { c.startActivity(new Intent(android.provider.Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception ignored) {}
+    }
+    @JavascriptInterface public void lockOpenOverlay() {
+        if (Build.VERSION.SDK_INT < 23) return;
+        try { c.startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, android.net.Uri.parse("package:" + c.getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
+        catch (Exception e) { try { c.startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception ignored) {} }
+    }
+    @JavascriptInterface public void lockTest() { LockService.begin(c, "test", "(تجربة)", 1); }
+    @JavascriptInterface public void lockStop() { LockService.unlock(c); }
+    @JavascriptInterface public boolean lockActive() { return LockService.active(c); }
+    /** Launchable apps on the phone: [{p: package, n: name}], sorted by name. */
+    @JavascriptInterface public String listApps() {
+        org.json.JSONArray a = new org.json.JSONArray();
+        try {
+            android.content.pm.PackageManager pm = c.getPackageManager();
+            Intent q = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+            java.util.List<android.content.pm.ResolveInfo> l = pm.queryIntentActivities(q, 0);
+            java.util.TreeMap<String, String> m = new java.util.TreeMap<>();
+            for (android.content.pm.ResolveInfo r : l) {
+                String p = r.activityInfo.packageName;
+                if (p.equals(c.getPackageName())) continue;
+                m.put(String.valueOf(r.loadLabel(pm)) + "\t" + p, p);
+            }
+            for (java.util.Map.Entry<String, String> e : m.entrySet())
+                a.put(new org.json.JSONObject().put("p", e.getValue()).put("n", e.getKey().split("\t")[0]));
+        } catch (Exception ignored) {}
+        return a.toString();
+    }
     @JavascriptInterface public void pickFont() { MainActivity a = MainActivity.current; if (a != null) a.pickFont(); }
     @JavascriptInterface public String getWidgetFont() { return new java.io.File(c.getFilesDir(), "wfont").exists() ? Store.p(c).getString("wfont", "خط من الهاتف") : ""; }
     @JavascriptInterface public void resetWidgetFont() { new java.io.File(c.getFilesDir(), "wfont").delete(); Store.p(c).edit().remove("wfont").apply(); Widgets.resetFonts(); Widgets.updateAll(c); }

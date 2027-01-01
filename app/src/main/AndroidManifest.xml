@@ -9,6 +9,12 @@
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"/>
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
+    <queries>
+        <intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent>
+    </queries>
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
@@ -60,6 +66,11 @@
         <receiver android:name=".Installer$Result" android:exported="false"/>
         <service android:name=".RadioService" android:exported="false" android:foregroundServiceType="mediaPlayback"/>
         <service android:name=".AdhanService" android:exported="false" android:foregroundServiceType="mediaPlayback"/>
+        <service android:name=".LockService" android:exported="false" android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Keeps user-chosen distracting apps closed during prayer time"/>
+        </service>
+        <activity android:name=".LockActivity" android:exported="false" android:launchMode="singleTask" android:excludeFromRecents="true"
+            android:taskAffinity=".lock" android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen"/>
         <service android:name=".WakeService" android:exported="false" android:foregroundServiceType="mediaPlayback"/>
         <receiver android:name=".BootReceiver" android:exported="true">
             <intent-filter>
