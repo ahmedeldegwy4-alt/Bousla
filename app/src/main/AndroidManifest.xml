@@ -22,6 +22,7 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <application android:networkSecurityConfig="@xml/net"
         android:allowBackup="true"
+        android:enableOnBackInvokedCallback="false"
         android:fullBackupContent="@xml/backup_rules"
         android:dataExtractionRules="@xml/data_rules"
         android:label="بوصلة قلبك"

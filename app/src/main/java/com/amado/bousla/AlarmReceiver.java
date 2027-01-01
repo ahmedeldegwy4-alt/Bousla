@@ -305,6 +305,7 @@ public class AlarmReceiver extends BroadcastReceiver {
 
     /** Once a day: if a newer version is out, a notification with a voice (only once per version). */
     static void checkUpdate(Context c) throws Exception {
+        if (BuildConfig.PLAY) return;   // Google Play delivers updates itself
         java.net.HttpURLConnection h = (java.net.HttpURLConnection) new java.net.URL(Updater.VERSION_URL + "?t=" + System.currentTimeMillis()).openConnection();
         h.setInstanceFollowRedirects(true); h.setConnectTimeout(15000); h.setReadTimeout(15000);
         String body;

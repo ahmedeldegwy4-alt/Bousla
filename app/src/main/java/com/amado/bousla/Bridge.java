@@ -100,7 +100,7 @@ public class Bridge {
     }
 
     @JavascriptInterface
-    public int getApkUpdate() { return Store.p(c).getInt("remoteApk", 0); }
+    public int getApkUpdate() { return BuildConfig.PLAY ? 0 : Store.p(c).getInt("remoteApk", 0); }
 
     /** Posts a test notification now (delaySec <= 0) or after delaySec seconds. */
     @JavascriptInterface
@@ -144,6 +144,7 @@ public class Bridge {
 
     @JavascriptInterface
     public void updateApk() {
+        if (BuildConfig.PLAY) { openStore(); return; }
         MainActivity a = MainActivity.current;
         if (a != null) a.runOnUiThread(() -> Installer.start(a));
     }
@@ -339,6 +340,13 @@ public class Bridge {
     @JavascriptInterface public void setOcc(boolean on) { Store.p(c).edit().putBoolean("occOn", on).apply(); }
     @JavascriptInterface public void testOcc() { Occasions.check(c, true); }
     @JavascriptInterface public String occData() { return Occasions.data(c); }
+    @JavascriptInterface public boolean isPlay() { return BuildConfig.PLAY; }
+    @JavascriptInterface public void openStore() {
+        try { c.startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=" + c.getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
+        catch (Exception e) {
+            try { c.startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://play.google.com/store/apps/details?id=" + c.getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception ignored) {}
+        }
+    }
     /* ---------- قفل التطبيقات وقت الصلاة ---------- */
     @JavascriptInterface public String getLock() { return LockService.cfg(c).toString(); }
     @JavascriptInterface public void setLock(String json) {
@@ -400,6 +408,7 @@ public class Bridge {
     public void askBattery() {
         if (Build.VERSION.SDK_INT < 23) return;
         try {
+            if (BuildConfig.PLAY) throw new Exception("play");
             c.startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
                     android.net.Uri.parse("package:" + c.getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } catch (Exception e) {

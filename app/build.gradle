@@ -1,15 +1,22 @@
 plugins { id 'com.android.application' }
 android {
     namespace 'com.amado.bousla'
-    compileSdk 34
+    compileSdk 36
     defaultConfig {
         applicationId "com.amado.bousla"
         minSdk 24
-        targetSdk 34
+        targetSdk 36
         versionCode((System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger())
         versionName "1." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
     }
     sourceSets { main { assets.srcDirs = ["$rootDir/docs"] } }
+    buildFeatures { buildConfig true }
+    // site: the APK people download from the link (updates itself). play: the Google Play build (updates only through the store)
+    flavorDimensions "store"
+    productFlavors {
+        site { dimension "store"; buildConfigField "boolean", "PLAY", "false" }
+        play { dimension "store"; buildConfigField "boolean", "PLAY", "true" }
+    }
     // ثابت لكل النسخ عشان التحديث يتثبّت فوق القديم. كلمة السر في GitHub Secret اسمه BOUSLA_KEY_PASS
     signingConfigs {
         bousla {

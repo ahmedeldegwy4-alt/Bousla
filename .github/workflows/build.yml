@@ -21,7 +21,7 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.7'
+          gradle-version: '8.11.1'
       - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
       - name: Restore signing key from secrets
         env:
@@ -31,18 +31,23 @@ jobs:
           if [ -z "$BOUSLA_KEYSTORE_B64" ] || [ -z "$BOUSLA_KEY_PASS" ]; then
             echo "::error::Add BOUSLA_KEYSTORE_B64 and BOUSLA_KEY_PASS in Settings > Secrets and variables > Actions"; exit 1; fi
           echo "$BOUSLA_KEYSTORE_B64" | base64 -d > app/bousla.jks
-      - run: gradle :app:assembleDebug --no-daemon
+      - run: gradle :app:assembleSiteDebug :app:bundlePlayRelease --no-daemon
         env:
           BOUSLA_KEY_PASS: ${{ secrets.BOUSLA_KEY_PASS }}
       - uses: actions/upload-artifact@v4
         with:
           name: bousla-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/site/debug/app-site-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bousla-play-aab
+          path: app/build/outputs/bundle/playRelease/app-play-release.aab
       - name: Publish APK as latest release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk Bousla.apk
+          cp app/build/outputs/apk/site/debug/app-site-debug.apk Bousla.apk
+          cp app/build/outputs/bundle/playRelease/app-play-release.aab Bousla-play.aab
           gh release delete latest --yes --cleanup-tag || true
           echo "${{ github.run_number }}" > version.txt
-          gh release create latest Bousla.apk version.txt --title "بوصلة قلبك — آخر نسخة" --notes "نزّل Bousla.apk وثبّته على الموبايل."
+          gh release create latest Bousla.apk Bousla-play.aab version.txt --title "بوصلة قلبك — آخر نسخة" --notes "نزّل Bousla.apk وثبّته على الموبايل."
